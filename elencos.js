@@ -1,4 +1,4 @@
-// Elencos fictícios. Só entram quando não existe jogadores.json, para o jogo rodar com dados livres.
+// Jogadores fictícios. Completam os clubes que têm poucos jogadores na base livre, ou o jogo todo quando não há base.
 // Tudo sai de um sorteio fixo por clube, então o mesmo clube tem sempre o mesmo elenco.
 'use strict';
 const ELENCOS=(()=>{
@@ -47,9 +47,11 @@ const CONF={E:55,S:59,N:54,A:53,I:52}, QUEDA=[0,0,8,14,19,23];
 const GRANDES=new Set('Flamengo|Palmeiras|Real Madrid|Barcelona|Atlético de Madrid|Manchester City|Manchester United|Liverpool|Arsenal|Chelsea|Tottenham|Bayern de Munique|Borussia Dortmund|Juventus|Inter|Milan|Napoli|Paris Saint-Germain|Marselha|Porto|Benfica|Sporting CP|Ajax|PSV|Feyenoord|Boca Juniors|River Plate|Corinthians|São Paulo|Galatasaray|Fenerbahçe|Celtic|Rangers|Al-Hilal|Olympiacos|Club América|Peñarol|Nacional'.split('|'));
 const VAGAS=['A','A','A','B','BG','C','C','C','CB','D','DH','E','EF','E','F','FE','FI','I','IF','J','JG','K','KH','L','L','LK'];
 function sorteio(s){ return ()=>{ s=s+0x6D2B79F5|0; let t=Math.imul(s^s>>>15,1|s); t=t+Math.imul(t^t>>>7,61|t)^t; return ((t^t>>>14)>>>0)/4294967296; }; }
-function gerar(m,ano=2027){ const o=[]; m.clubes.forEach((c,i)=>{ const l=m.ligas[c[1]], p=m.paises[l[1]], r=sorteio(i*7919+17), um=a=>a[Math.floor(r()*a.length)];
+const MIN=23;
+function gerar(m,reais=[],ano=2027){ const o=reais.slice(), tem=m.clubes.map(()=>[]); reais.forEach(j=>{ if (j[8]>=0) tem[j[8]].push(j); }); m.fic=reais.length>0; m.clubes.forEach((c,i)=>{ const l=m.ligas[c[1]], p=m.paises[l[1]], r=sorteio(i*7919+17), um=a=>a[Math.floor(r()*a.length)];
     const base=(NIV[p]??CONF[m.conf[l[1]]]??54)-(QUEDA[l[2]]??23)+(r()+r()+r()-1.5)*2.6+(GRANDES.has(c[0])?6:0);
-    for (const v of VAGAS){ const fora=r()<(l[2]===1?.24:.1), na=fora?um(['BR','AR','ES','FR','NL','DE','PT','UY','CO','NG','SN','HR','RS','DK','GH','CI','MA','GB-ENG','US','JP']):p, g=N[GR[na]||'en'], id=17+Math.floor(Math.pow(r(),.9)*19), curva=id<21?-7+(id-17)*1.3:id<24?-1.8+(id-21)*.6:id>32?-(id-32)*.9:.6;
+    let vagas=VAGAS; const at=tem[i]; if (at.length){ if (at.length>=MIN) return; vagas=VAGAS.slice(); for (const j of at){ const k=vagas.findIndex(v=>v[0]===j[2][0]); vagas.splice(k>=0?k:vagas.length-1,1); } vagas=vagas.slice(0,MIN-at.length); }
+    for (const v of vagas){ const fora=r()<(l[2]===1?.24:.1), na=fora?um(['BR','AR','ES','FR','NL','DE','PT','UY','CO','NG','SN','HR','RS','DK','GH','CI','MA','GB-ENG','US','JP']):p, g=N[GR[na]||'en'], id=17+Math.floor(Math.pow(r(),.9)*19), curva=id<21?-7+(id-17)*1.3:id<24?-1.8+(id-21)*.6:id>32?-(id-32)*.9:.6;
       const f=Math.round(Math.max(34,Math.min(94,base+curva+(r()+r()+r()-1.5)*7))), pot=id<27?Math.min(97,Math.round(f+Math.pow(r(),1.6)*(27-id)*1.9)):f;
       o.push([um(g[0])+' '+um(g[1]),Math.max(0,m.paises.indexOf(na)),v,ano-id,f,pot,r()<.24?1:0,ano+Math.floor(r()*4),i,-1]); } }); return o; }
 return {gerar};

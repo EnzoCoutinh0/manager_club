@@ -17,6 +17,8 @@ Depois abra `http://localhost:8000`. Abrir o `index.html` com dois cliques não 
 ## O que o jogo tem
 
 - 2.376 clubes em 184 ligas de cerca de 100 países, com copas nacionais e torneios continentais.
+- 57.918 jogadores reais em 2.104 clubes, com os elencos de 2026/27, e cerca de mil jogadores sem clube no mercado.
+- 11.980 fotos reais, com autor e licença na ficha de cada jogador.
 - Calendário que avança dia a dia até o próximo jogo.
 - Treino, evolução, queda de rendimento, aposentadoria e promessas da base.
 - Negociação de jogadores com proposta, contraproposta, salário e multa rescisória.
@@ -38,11 +40,19 @@ Depois abra `http://localhost:8000`. Abrir o `index.html` com dois cliques não 
 | Espaço | Trocar de jogador |
 | P | Pausar |
 
+## De onde vêm os jogadores
+
+Os elencos foram montados com as páginas dos clubes e dos jogadores na Wikipédia em seis línguas e com a Wikidata. Nome, país, posição, nascimento, clube e empréstimo são reais sempre que a fonte informa.
+
+Estes dados são do jogo, não da vida real:
+
+- **Força e potencial** saem de uma fórmula própria, que usa carreira, jogos pela seleção, idade, nível da liga e o quanto a página do jogador é visitada.
+- **Contrato, pé preferido e idade** são sorteados quando nenhuma fonte informa.
+- **Clubes sem elenco nas fontes** recebem jogadores fictícios, sempre iguais para o mesmo clube.
+
 ## O que não está aqui
 
-Este repositório só tem código e dados livres. Ficam de fora os escudos dos clubes, que são marcas registradas, e bases de jogadores de jogos comerciais.
-
-Sem esses arquivos o jogo desenha um escudo simples com as cores do clube e cria elencos fictícios, sempre iguais para o mesmo clube.
+Este repositório só tem código e dados livres. Ficam de fora os escudos dos clubes, que são marcas registradas, e bases de jogadores de jogos comerciais. No lugar do escudo o jogo desenha um símbolo simples com as cores do clube.
 
 ## Arquivos
 
@@ -53,7 +63,10 @@ Sem esses arquivos o jogo desenha um escudo simples com as cores do clube e cria
 | `jogar.js` | Desenho da partida, teclado, toque e som |
 | `telas.js` | Telas do jogo |
 | `uniformes.js` | Desenho e criação dos uniformes |
-| `elencos.js` | Elencos fictícios |
+| `elencos.js` | Jogadores fictícios para completar clubes |
+| `jogadores_livres.json` | Jogadores reais |
+| `fotos_livres.json`, `img/` | Fotos dos jogadores em folhas de 100 rostos |
+| `creditos.json` | Autor, licença e arquivo original de cada foto |
 | `mundo.json` | Países, ligas, clubes e cores |
 | `kits.json` | Cores dos uniformes por temporada |
 | `bandeiras.json` | Bandeiras |
