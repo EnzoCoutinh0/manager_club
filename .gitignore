@@ -1,0 +1,9 @@
+# Dados com dono. O jogo usa se estiverem na pasta, mas eles não vão para o repositório.
+jogadores.json
+escudos.json
+img/esc*.webp
+
+# Sistema e ferramentas
+.DS_Store
+node_modules/
+__pycache__/
