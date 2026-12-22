@@ -36,7 +36,7 @@ function cobrar(J,dt){ const q=J.par,B=J.B; q.t+=dt; const p=J.P[q.cob]; B.vx=B.
   if (q.t>.35){ B.x+=(q.x-B.x)*k; B.y+=(q.y-B.y)*k; B.z*=1-k; const d=J.dir[q.s], ox=q.tipo==='lateral'?0:q.tipo==='penalti'?-d*2.2:-d*.75, oy=q.tipo==='lateral'?(q.y<GY?-.7:.7):q.tipo==='escanteio'?(q.y<GY?-.7:.7):0; const m=Math.min(1,dt*(q.t>1?9:4)); p.x+=(q.x+ox-p.x)*m; p.y+=(q.y+oy-p.y)*m; p.vx=p.vy=0; if (q.t<1){ p.fx=d; p.fy=q.tipo==='lateral'||q.tipo==='escanteio'?(q.y<GY?1:-1):0; } }
   for (const a of J.P){ if (a===p||a.fora) continue; const min=q.tipo==='penalti'?0:q.tipo==='lateral'?3:7.5; if (a.s!==q.s&&!(a.gk&&q.tipo==='penalti')){ const dx=a.x-q.x,dy=a.y-q.y,dd=hyp(dx,dy)||.1; if (dd<min){ a.x+=dx/dd*7*dt; a.y+=dy/dd*7*dt; } } }
   if (q.t<lim) return; B.x=q.x;B.y=q.y;B.z=0; const h=hu(J,q.s), hum=!!h; if (h) h.ctl=q.cob; if (!q.ok){ q.ok=1; if (h) h.oc=0; som(J,'apito1'); }
-  if (hum&&!J.auto&&(J.tr||q.t<lim+18&&(h.oc||0)<ESPERA[q.tipo])){ const e=h.ent; if (e.x||e.y){ const n=hyp(e.x,e.y); p.fx=e.x/n; p.fy=e.y/n; } return; }
+  if (hum&&!J.auto&&(J.tr||q.t<lim+(J.prazo||18)&&(h.oc||0)<ESPERA[q.tipo])){ const e=h.ent; if (e.x||e.y){ const n=hyp(e.x,e.y); p.fx=e.x/n; p.fy=e.y/n; } return; }
   if (q.t<lim+(hum?0:rr(.4,.6))) return; const d=J.dir[q.s];
   if (q.tipo==='penalti'){ soltar(J,q.cob); chutar(J,q.cob,rr(.35,.75),R()<.5?-1:1); }
   else if (q.tipo==='falta'&&Math.abs(gx(J,q.s)-q.x)<27&&Math.abs(q.y-GY)<16){ soltar(J,q.cob); chutar(J,q.cob,rr(.6,.8),R()<.5?-1:1); }
@@ -170,6 +170,9 @@ function passo(J,dt){ J.t+=dt; const M=J.M,B=J.B; if (J.hum>=0) ocio(J,dt); for 
 // a bola que entrou bate na rede e cai lá dentro
 function naRede(J,dt){ const B=J.B, k=Math.exp(-dt*7); B.x=cl(B.x+B.vx*dt,-1.65,L+1.65); B.y=cl(B.y+B.vy*dt,GY-GW+.25,GY+GW-.25); B.vx*=k; B.vy*=k; B.vz=(B.vz||0)-G9*dt; B.z=Math.max(0,B.z+B.vz*dt); if (!B.z) B.vz=B.vz<-1.5?-B.vz*.4:0; }
 function segundoTempo(J){ const pro=J.M.pro; J.dir=pro?[1,-1]:[-1,1]; J.ms=Math.max(J.ms,J.dur/2); J.fase='jogo'; J.B.chute=null; saida(J,pro?0:1); }
+// partida pela internet: a outra pessoa saiu e o jogo segue contra o computador. Quem só assistia aos dados (visita) põe a simulação para andar do ponto em que a tela está
+function assume(J,visita){ const M=J.M,B=J.B; J.h2=null; M.dois=0; J.oc=0; if (!visita) return; J.ms=M.min/90*J.dur; J.inter=M.pro||M.min>=45?1:0; J.posT=[M.pos||50,100-(M.pos||50)]; J.imp.clear(); J.ass=-1; J.trav=0; B.vz=0; B.chute=null; for (const p of J.P) Object.assign(p,{st:0,cd:0,tk:0,car:0,bote:0,dec:.4});
+  if (J.fase==='penfim') return; if (J.pen) return proxPen(J); if (J.fase==='jogo'){ B.rec=-1; if (B.own>=0) dominar(J,B.own); } else if (J.fase==='parada'){ const q=J.par; q.tipo==='saida'?saida(J,q.s):reinicio(J,q.tipo,q.s,q.x,q.y); } }
 function ir(J,p,x,y,dt,f=1,sp=true){ const dx=x-p.x,dy=y-p.y,d=hyp(dx,dy); if (d<.25) return frear(p,dt); const v=Math.min(vmax(J,p,sp)*f,d*4.5); vel(p,dx/d*v,dy/d*v,dt); }
 function vel(p,vx,vy,dt){ const k=Math.min(1,dt*7.5); p.vx+=(vx-p.vx)*k; p.vy+=(vy-p.vy)*k; p.x+=p.vx*dt; p.y+=p.vy*dt; const s=hyp(p.vx,p.vy); if (s>.6){ const m=Math.min(1,dt*12); p.fx+=(p.vx/s-p.fx)*m; p.fy+=(p.vy/s-p.fy)*m; p.run+=s*dt; } p.x=cl(p.x,-2.5,L+2.5); p.y=cl(p.y,-2.5,H+2.5); }
 const frear=(p,dt)=>vel(p,0,0,dt);
@@ -231,6 +234,6 @@ function bola(J,dt){ const B=J.B; if (B.own>=0){ const p=J.P[B.own]; if (p.fora)
 function noPoste(y,z,m=0){ const dy=Math.abs(y-GY)-GW, dz=z-GH; return dy>-.07-m&&dy<.2+m&&dz<.1+m?1:dz>-.07-m&&dz<.2+m&&dy<.1+m?2:0; }
 function naTrave(J){ const B=J.B,c=B.chute, q=noPoste(B.y,B.z); if (!q||!c||J.fase!=='jogo'||J.trav>J.t) return false; const n=J.P[c.i]; som(J,'trave',c.s,cl(hyp(B.vx,B.vy)/26,.5,1)); B.x=cl(B.x,.05,L-.05); if (J.pen){ B.vx*=-.35; fimPen(J,false); return true; } som(J,'uh',c.s,1); fala(J,`${n.nome} acerta ${q===2?'o travessão':'a trave'}!`,'c',c.s,n.id); B.vx*=-rr(.35,.6); B.vy=B.vy*.5+rr(-3,3); if (q===2) B.vz=rr(-2,2.5); B.chute=null; B.rec=-1; c.aviso=1; J.trav=J.t+.4; return true; }
 function fora(J){ const B=J.B; if (J.pen) return fimPen(J,false); if (J.tr){ B.vx=B.vy=0; B.x=cl(B.x,.5,L-.5); B.y=cl(B.y,.5,H-.5); B.chute=null; return nota(J,'perdeu'); } const s=B.own>=0?J.P[B.own].s:B.ultS, r=1-Math.max(0,s); if (B.y<=0||B.y>=H) return reinicio(J,'lateral',r,cl(B.x,1,L-1),B.y<=0?0:H); const lado=B.x<=0?0:1; const defende=(J.dir[0]>0)===(lado===0)?0:1; if (s===defende) reinicio(J,'escanteio',1-defende,lado?L-.4:.4,B.y<GY?.4:H-.4); else reinicio(J,'meta',defende,lado?L-5.5:5.5,GY+(B.y<GY?-6:6)); }
-return {criar,passo,segundoTempo,sincronizar,comando,trocarCtl,fala,vmax,arruma,entrega,batida,L,H,GY,GW,GH,NDIF,cl};
+return {criar,passo,segundoTempo,assume,sincronizar,comando,trocarCtl,fala,vmax,arruma,entrega,batida,L,H,GY,GW,GH,NDIF,cl};
 })();
 if (typeof module!=='undefined') module.exports=CAMPO;

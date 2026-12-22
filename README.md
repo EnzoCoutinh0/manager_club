@@ -9,10 +9,12 @@ Você escolhe um clube, monta o time, treina, negocia, pega empréstimo e joga a
 ```bash
 git clone https://github.com/EnzoCoutinh0/manager_club.git
 cd manager_club
-python3 -m http.server 8000
+node servidor.js
 ```
 
-Depois abra `http://localhost:8000`. Abrir o `index.html` com dois cliques não funciona, porque o navegador bloqueia a leitura dos arquivos de dados.
+Depois abra `http://localhost:8000`. O servidor só precisa do [Node](https://nodejs.org) 18 ou mais novo, sem baixar nenhum pacote. Com o Python também funciona, com `python3 -m http.server 8000`, mas aí não dá para jogar contra um amigo. Abrir o `index.html` com dois cliques não funciona, porque o navegador bloqueia a leitura dos arquivos de dados.
+
+**Para jogar contra um amigo**, a outra pessoa abre no celular ou no computador dela o endereço que o servidor mostra como "No mesmo Wi-Fi", e os dois entram em *Contra um amigo*. No Windows, permita o Node em redes privadas quando o sistema perguntar. Para jogar cada um na sua casa, rode o mesmo comando num serviço de hospedagem que aceite Node: a porta vem da variável `PORT`.
 
 ## O que o jogo tem
 
@@ -78,6 +80,13 @@ Depois abra `http://localhost:8000`. Abrir o `index.html` com dois cliques não 
 - Só os pênaltis: cinco cobranças para cada lado, com a lista de quem bateu. Na hora de defender, você escolhe o canto do goleiro.
 - Dois jogadores no mesmo teclado, cada um com um time, com trocas e postura de cada lado no intervalo.
 - Treino dos controles: onze lições curtas, do passe ao desarme, e depois ataque contra a defesa.
+
+**Contra um amigo**
+
+- Cada um no seu aparelho, com o seu time: quem cria a sala escolhe as regras e joga em casa, quem entra aparece na lista e confirma.
+- Placar, lances, intervalo, trocas, postura, pênaltis, notas e resultado iguais para os dois, e revanche no fim.
+- Os comandos de quem entrou são julgados pelo que a pessoa via na tela dela, então a demora da internet não dá vantagem a ninguém.
+- Se a internet de alguém cai, o jogo espera. Se a pessoa não volta ou sai, quem ficou termina a partida contra o computador.
 
 **Partida**
 
@@ -156,6 +165,8 @@ Este repositório só tem código e dados livres. Ficam de fora os escudos dos c
 | `tecnico.js`, `tecnico_telas.js` | Desenho dos treinadores, com rosto, cabelo e roupa, e a tela para criar o seu ou escolher um real |
 | `ultra.js`, `ultra_telas.js` | Ultraliga: a liga dos times históricos, o mercado das lendas e as telas dela |
 | `amistoso.js`, `amistoso_telas.js` | Partida rápida: junta num jogo só times de épocas diferentes, e as telas dela |
+| `rede.js`, `rede_telas.js` | Partida contra um amigo: a troca de dados entre os dois aparelhos, a sala e as telas dela |
+| `servidor.js`, `sala.js` | Servidor que entrega o jogo e liga os aparelhos, e o lado do navegador dessa ligação |
 | `campo.js` | Partida jogável: física, passes, goleiros e inteligência dos times |
 | `treino.js` | Lições do treino dos controles |
 | `corpo.js` | Desenho dos jogadores: corpo, movimentos, uniforme e cabelo |

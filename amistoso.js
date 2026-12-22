@@ -20,6 +20,8 @@ const pais=cod=>{ const l=D().paises; let k=l.indexOf(cod); if (k<0) k=l.push(co
 function montar(fs,o={}){ const g={modo:'amistoso',v:1,ano:ANO,sem:ri(46),fase:0,dia:0,P:[],C:[],L:[],cups:[],msgs:[],nid:1,not:[],hist:[],rec:[],trans:[],inj:new Set(),vis:{},tb:{},tr:{int:1,pl:0,esp:[],foco:{},pos:{}},tcs:{},livre:0}; x.G=g;
   fs.forEach((f,ci)=>{ const c={...f.c,i:ci,l:0,e:[],p:pais(f.pais),t:[0,0,0,0,0,0],xt:f.xt,fd:f.f,kt:o.kt?.[ci]||0}; g.C.push(c); for (const j of f.js){ const {id,...p}=j; Object.assign(p,{i:g.P.length,p:j.p.slice(),na:pais(j.na),by:ANO-id,c:ci,ce:ANO+3,par:-1,g:0,as:0,j:0,en:100,mo:72,am:0,le:0,su:0}); g.P.push(p); c.e.push(p.i); } g.tcs[ci]=f.tec?.n||''; });
   g.L.push({i:0,n:'Partida rápida',p:g.C[0].p,d:1,c:[0,1],fx:[],sm:{},res:[]}); g.C.forEach(c=>{ c.rep=forca(c).f; }); return dirigir(o.eu||0,o.fm); }
+// forças iguais: os dois elencos sobem ou descem até a média dos dois
+const igualar=l=>{ const m=(l[0].rep+l[1].rep)/2; return l.map(f=>({...f,js:f.js.map(p=>({...p,o:Math.max(30,Math.min(99,p.o+m-f.rep))}))})); };
 function dirigir(l,fm){ const g=G(); g.C.forEach((c,i)=>{ if (i===l) c.sel=1; else delete c.sel; c.r=null; }); const c=g.C[l]; if (!FORM[fm]) fm=c.fm; g.eu={n:g.tcs[l]||'Treinador',rep:70,tit:[],j:0,v:0,em:0,d:0,ini:ANO,c:l}; g.estr={est:x.lugares(c)}; g.tat={fm,xi:x.escalar(c.e,fm),men:2,est:0,press:0,bat:{},prog:[],cap:null}; return g; }
 
 // ---------- o jogo ----------
@@ -33,6 +35,6 @@ const jogo=o=>({h:0,a:1,comp:'Partida rápida',fase:'',am:1,mata:o.emp?1:0,pro:o
 const irmaos=(a,b)=>a.f!=='c'&&b.f!=='c'&&a.c.b===b.c.b||a.f==='c'&&b.f==='c'&&a.c.nac===b.c.nac;
 // sorteio de um duelo parelho entre dois itens da lista {rep,...}
 function duelo(l){ for (let k=0;k<60;k++){ const a=pick(l), p=l.filter(b=>b!==a&&Math.abs(b.rep-a.rep)<3.5); if (p.length) return [a,pick(p)]; } return [l[0],l[1]]; }
-return {tirar,montar,dirigir,jogo,irmaos,duelo,CL};
+return {tirar,montar,dirigir,igualar,jogo,irmaos,duelo,CL};
 };
 if (typeof module!=='undefined') module.exports=AMISTOSO;
