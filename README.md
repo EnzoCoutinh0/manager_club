@@ -65,6 +65,7 @@ Este repositório só tem código e dados livres. Ficam de fora os escudos dos c
 | Arquivo | O que faz |
 |---|---|
 | `motor.js` | Regras: calendário, mercado, treino, finanças e simulação dos jogos |
+| `grupo.js` | Vestiário: personalidade, moral, conversas e quem força a saída |
 | `copas.js`, `copas_telas.js` | Formatos, sorteios e calendário das copas, e as telas delas |
 | `campo.js` | Partida jogável: física, passes, goleiros e inteligência dos times |
 | `jogar.js` | Desenho da partida, teclado e toque |
