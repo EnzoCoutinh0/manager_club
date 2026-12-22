@@ -16,7 +16,10 @@ Depois abra `http://localhost:8000`. Abrir o `index.html` com dois cliques não 
 
 ## O que o jogo tem
 
-- 2.376 clubes em 184 ligas de cerca de 100 países, com copas nacionais e torneios continentais.
+- 2.376 clubes em 184 ligas de cerca de 100 países, cada um com copa nacional.
+- Torneios continentais com o formato e, na primeira temporada, os participantes reais: Liga dos Campeões, Liga Europa e Liga Conferência com fase de liga de 36 clubes, Libertadores e Sul-Americana com prévia, grupos e mata-mata em ida e volta, e as copas da Concacaf, da África e da Ásia.
+- Recopa, Supercopa da UEFA, supercopas nacionais, Copa Intercontinental todo ano e Mundial de Clubes com 32 times em 2029 e 2033.
+- Prorrogação e pênaltis, chave do mata-mata, artilheiros e galeria de campeões de cada copa.
 - 57.918 jogadores reais em 2.104 clubes, com os elencos de 2026/27, e cerca de mil jogadores sem clube no mercado.
 - 11.980 fotos reais, com autor e licença na ficha de cada jogador.
 - Calendário que avança dia a dia até o próximo jogo.
@@ -62,6 +65,7 @@ Este repositório só tem código e dados livres. Ficam de fora os escudos dos c
 | Arquivo | O que faz |
 |---|---|
 | `motor.js` | Regras: calendário, mercado, treino, finanças e simulação dos jogos |
+| `copas.js`, `copas_telas.js` | Formatos, sorteios e calendário das copas, e as telas delas |
 | `campo.js` | Partida jogável: física, passes, goleiros e inteligência dos times |
 | `jogar.js` | Desenho da partida, teclado e toque |
 | `som.js` | Som da partida: torcida, cantos e lances |

@@ -83,7 +83,9 @@ function cabeca(J,i){ const p=J.P[i],B=J.B,X=gx(J,p.s),dg=hyp(X-p.x,GY-p.y), Xd=
 
 // ---------- gol e fim ----------
 function gol(J,s){ const M=J.M,B=J.B; if (J.pen) return fimPen(J,true); let a=B.ultS===s?B.ult:J.ultCh; if (a==null||a<0||J.P[a].s!==s||J.P[a].fora) a=J.P.findIndex(p=>p.s===s&&!p.fora&&p.sec===3); if (a<0) a=J.P.findIndex(p=>p.s===s&&!p.fora); const p=J.P[a]; let as=J.ass>=0&&J.ass!==a&&J.P[J.ass].s===s&&J.t-(J.assT||0)<9&&!J.P[J.ass].fora?J.P[J.ass].id:-1; M.g[s]++; if (B.chute) M.t[s].al++; MC.G.P[p.id].g++; if (as>=0) MC.G.P[as].as++; (M.gols=M.gols||[]).push([s,M.min,p.id,as]); fala(J,`GOL DO ${MC.G.C[M.t[s].c].n}! ${p.nome} marca.${as>=0?' Passe de '+MC.G.P[as].n+'.':''}`,'g',s,p.id); som(J,'rede',s); som(J,'gol',s); J.fase='gol'; J.golT=0; J.golS=s; J.golP=a; J.ass=-1; p.ani='festa'; p.at=3; }
-function fim(J){ const M=J.M; if (M.jg.mata&&M.g[0]===M.g[1]&&!J.pen){ J.pen={g:[0,0],n:[0,0],vez:0,h:[[],[]]}; fala(J,'Empate! A vaga será decidida nos pênaltis.','i'); som(J,'apito'); J.dir=[1,1]; return proxPen(J); } M.fim=true; J.fase='fim'; som(J,'fim'); const [a,b]=M.pen||M.g; som(J,'acabou',a>b?0:b>a?1:-1); fala(J,'Fim de jogo!','i'); }
+function fim(J){ const M=J.M;
+  if (!J.pen&&!M.pro&&MC.prorroga(M)){ MC.iniciarProrrogacao(M); J.ms=J.dur; J.avisou=0; J.fase='meio'; fala(J,'Empate no tempo normal. Vem aí a prorrogação!','i'); som(J,'fim'); return; }
+  if (!J.pen&&MC.empatado(M)){ J.pen={g:[0,0],n:[0,0],vez:0,h:[[],[]]}; fala(J,'Empate! A vaga será decidida nos pênaltis.','i'); som(J,'apito'); J.dir=[1,1]; return proxPen(J); } M.fim=true; J.fase='fim'; som(J,'fim'); const [a,b]=M.pen||M.g; som(J,'acabou',a>b?0:b>a?1:-1); fala(J,'Fim de jogo!','i'); }
 function proxPen(J){ const q=J.pen,s=q.vez; J.dir=[1,1]; J.dir[1-s]=-1; const l=J.P.filter(p=>p.s===s&&!p.fora&&!p.gk).sort((a,b)=>b.chu-a.chu); for (const p of J.P){ if (p.fora) continue; p.vx=p.vy=0; p.st=0; if (p.gk){ p.x=p.s===s?L-17:L-.6; p.y=p.s===s?8:GY; } else { p.x=L/2+(p.s?3:-3); p.y=GY-15+p.k*2.6; } p.fx=1; p.fy=0; } J.B.chute=null; reinicio(J,'penalti',s,L-11,GY); J.par.cob=J.P.indexOf(l[q.n[s]%l.length]); J.penT=0; J.dica=0; J.ctl=J.par.cob; }
 function fimPen(J,ok){ const q=J.pen,s=q.vez; if (J.fase==='penfim') return; q.n[s]++; if (ok) q.g[s]++; q.h[s].push(ok?1:0); if (ok) som(J,'rede',s); som(J,ok?'gol':'uh',s); J.fase='penfim'; J.golT=0; J.B.chute=null; const [a,b]=q.g,[na,nb]=q.n; q.acab=na<=5&&nb<=5?(a>b+5-nb||b>a+5-na):(na===nb&&a!==b); q.vez=1-s; }
 
@@ -94,12 +96,12 @@ function passo(J,dt){ J.t+=dt; const M=J.M,B=J.B; for (const p of J.P){ if (p.st
   if (J.fase==='penfim'){ J.golT+=dt; B.vx*=.92;B.vy*=.92; if (J.golT>1.7){ if (J.pen.acab){ M.pen=J.pen.g.slice(); fala(J,`Nos pênaltis: ${M.pen[0]} a ${M.pen[1]}. ${MC.G.C[M.t[M.pen[0]>M.pen[1]?0:1].c].n} vence!`,'g'); fim(J); } else proxPen(J); } return; }
   if (!J.pen){ J.ms+=dt; const m=J.ms/J.dur*90; while (M.min<m&&!M.fim){ MC.minutoCampo(M,(x,k,l,id)=>fala(J,x,k,l,id)); sincronizar(J); }
     if (!J.inter&&M.min>=45&&(J.fase==='parada'||(B.own>=0&&Math.abs(B.x-L/2)<25)||M.min>=48)){ J.inter=1; J.fase='meio'; for (const t of M.t) for (const id of t.xi) if (id>=0) t.en[id]=Math.min(100,t.en[id]+4); fala(J,'Intervalo de jogo.','i'); som(J,'fim'); return; }
-    if (M.min>=91&&(J.fase==='parada'&&J.par.tipo!=='penalti'||(B.own>=0&&Math.abs(B.x-L/2)<25)||M.min>=95)) return fim(J); }
+    const lim=M.pro?121:91; if (M.min>=lim&&(J.fase==='parada'&&J.par.tipo!=='penalti'||(B.own>=0&&Math.abs(B.x-L/2)<25)||M.min>=lim+4)) return fim(J); }
   if (B.own>=0||B.ultS>=0) J.posT[B.own>=0?J.P[B.own].s:B.ultS]+=dt; M.pos=J.posT[0]/(J.posT[0]+J.posT[1])*100;
   if (J.fase==='parada'){ mover(J,dt); cobrar(J,dt); return; }
   if (J.pen){ J.penT+=dt; if (J.penT>14||(B.chute==null&&J.penT>4.5&&B.own<0&&hyp(B.vx,B.vy)<3)) return fimPen(J,false); }
   humano(J,dt); if (J.fase!=='jogo') return; mover(J,dt); if (J.fase!=='jogo') return; bola(J,dt); }
-function segundoTempo(J){ J.dir=[-1,1]; J.ms=Math.max(J.ms,J.dur/2); J.fase='jogo'; J.B.chute=null; saida(J,1); }
+function segundoTempo(J){ const pro=J.M.pro; J.dir=pro?[1,-1]:[-1,1]; J.ms=Math.max(J.ms,J.dur/2); J.fase='jogo'; J.B.chute=null; saida(J,pro?0:1); }
 function ir(J,p,x,y,dt,f=1,sp=true){ const dx=x-p.x,dy=y-p.y,d=hyp(dx,dy); if (d<.25) return frear(p,dt); const v=Math.min(vmax(J,p,sp)*f,d*4.5); vel(p,dx/d*v,dy/d*v,dt); }
 function vel(p,vx,vy,dt){ const k=Math.min(1,dt*7.5); p.vx+=(vx-p.vx)*k; p.vy+=(vy-p.vy)*k; p.x+=p.vx*dt; p.y+=p.vy*dt; const s=hyp(p.vx,p.vy); if (s>.6){ const m=Math.min(1,dt*12); p.fx+=(p.vx/s-p.fx)*m; p.fy+=(p.vy/s-p.fy)*m; p.run+=s*dt; } p.x=cl(p.x,-2.5,L+2.5); p.y=cl(p.y,-2.5,H+2.5); }
 const frear=(p,dt)=>vel(p,0,0,dt);
