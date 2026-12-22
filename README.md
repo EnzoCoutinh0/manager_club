@@ -36,12 +36,15 @@ Depois abra `http://localhost:8000`. O servidor só precisa do [Node](https://no
 - Contrato e salário do treinador, cursos, vagas em outros clubes e pedido de demissão.
 - Metas na liga e nas copas, desafios, conquistas, recordes, prêmios do ano e sala de troféus.
 - Entrevistas que mexem com o grupo, a diretoria e a torcida, e clássicos reais com peso maior.
+- Cenas desenhadas com o seu elenco: a festa do título com o capitão levantando a taça e o técnico jogado para o alto, a apresentação do reforço, a chegada ao clube, a coletiva e o vestiário. A torcida do clube canta na festa, e um botão desliga o som.
+- Conversa com o time antes do jogo e no intervalo: acalmar, motivar ou cobrar. O efeito vale só naquela partida e depende do placar, do adversário e do momento do grupo.
 
 **Elenco**
 
 - Treino, evolução, queda de rendimento, aposentadoria e promessas da base.
 - Time sub-20 com liga própria, capitão e líderes, personalidade, entrosamento e treino em posição nova.
 - Escalação automática que junta os onze mais fortes, cada um na posição dele. O titular machucado ou suspenso volta sozinho quando pode jogar.
+- Número fixo na camisa de cada jogador, escolhido na contratação ou depois, na ficha dele. Se o número tem dono, os dois trocam.
 - Histórico de cada jogador por temporada e comparação de dois jogadores lado a lado.
 
 **Mercado**

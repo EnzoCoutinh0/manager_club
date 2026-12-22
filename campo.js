@@ -20,7 +20,7 @@ const hu=(J,s)=>J.hum<0?null:s===J.hum?J:J.h2||null;
 const OCIO=1.6, sozinho=(J,h)=>!J.tr&&!J.pen&&(h.oc||0)>OCIO;
 function ocio(J,dt){ for (const h of [J,J.h2]) if (h){ const e=h.ent; h.oc=e.x||e.y||e.cor||e.chute?0:(h.oc||0)+dt; } }
 const en=(J,p)=>J.M.t[p.s].en[p.id]??100;
-const vmax=(J,p,sp)=>{ let v=(5.9+p.rit*.034)*(.84+.16*en(J,p)/100)*(sp?1:ATR_V+.1); if (J.hum>=0&&!hu(J,p.s)) v*=DIF[J.dif].v; if (p.ex>J.t) v*=1.15; return v*J.tp.v; };
+const vmax=(J,p,sp)=>{ let v=(5.9+p.rit*.034)*(.84+.16*en(J,p)/100)*(sp?1:ATR_V+.1); if (J.hum>=0&&!hu(J,p.s)) v*=DIF[J.dif].v; if (p.ex>J.t) v*=1.15; return v*J.tp.v*(1+(J.M.t[p.s].an||0)*.5); };
 // contas de cada jogador para a nota: p passes certos, d bolas recuperadas, s chutes no gol, x dribles e bolas na área
 const conta=(J,p,k)=>{ const a=J.M.ac=J.M.ac||{}, o=a[p.id]=a[p.id]||{p:0,d:0,s:0,x:0}; o[k]++; };
 const outro=s=>1-s;

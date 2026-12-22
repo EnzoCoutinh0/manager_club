@@ -6,7 +6,7 @@ const {ri,pick,forca,FORM}=x, G=()=>x.G, D=()=>x.D, ANO=2027, FORA=26;
 
 // ---------- a ficha de um time ----------
 // f: de onde vem (h hoje, u Ultraliga, c Copa do Mundo). O mundo dele precisa estar aberto; i é a posição lá dentro
-function tirar(f,i){ const g=G(), d=D(), c=g.C[i], r=forca(c), copa=f==='c', P=k=>g.P[k], num=f==='u'?x.UL.camisas(c):null;
+function tirar(f,i){ const g=G(), d=D(), c=g.C[i], r=forca(c), copa=f==='c', P=k=>g.P[k], num=f==='u'?x.UL.camisas(c):c.sel&&g.eu&&!g.modo&&!g.livre?x.camisas():null;
   const xi=c.xi.filter(k=>k>=0), no=new Set(xi), res=c.e.filter(k=>!no.has(k)).map(P).sort((a,b)=>b.o-a.o), gol=res.filter(p=>!p.p[0]).slice(0,2), l=xi.map(P).concat(gol,res.filter(p=>p.p[0])).slice(0,FORA);
   const js=l.map(p=>({n:p.n,na:d.paises[p.na],p:p.p.slice(),o:p.o,pt:p.pt,ft:p.ft,id:g.ano-p.by,bo:p.bo??p.by,pe:x.GR.pers(p),
     ...(p.fc!=null?{fc:p.fc}:{}),...(p.tn!=null?{tn:p.tn}:{}),...(num?{nu:num[p.i]}:p.nu?{nu:p.nu}:{}),...(p.cb?{cb:p.cb}:{}),...(f==='h'?p.y?{y:p.y}:{fj:p.fj??p.i}:{pi:p.pi??-1,...(p.oa?{ui:p.i,...(p.nr?{nr:p.nr}:{})}:{})})}));

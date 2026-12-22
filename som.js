@@ -72,19 +72,32 @@ function ev(k,s=-1,f=1,pan=0){ const j=jogo; if (!j?.d||mudo||parado||A.state!==
 // v de 0 (bola no meio, jogo morno) a 1 (lance de gol)
 const clima=v=>{ if (jogo) jogo.alvo=cl(v,0,1); };
 function pausar(s){ parado=s; if (!A||!jogo) return; vai(bus.abafa.frequency,s?650:19000,.15); vai(bus.torcida.gain,s?.45:1,.2); }
-function fechar(){ clearInterval(rel); rel=0; pararPrevia(); jogo=null; cfg=null; if (A){ A.close().catch(()=>{}); A=null; bus=null; } buf.clear(); }
+function fechar(){ clearInterval(rel); rel=0; pararPrevia(); clearTimeout(festaV?.r); festaV=null; jogo=null; cfg=null; if (A){ A.close().catch(()=>{}); A=null; bus=null; } buf.clear(); }
 // depois do apito final a torcida vai embora aos poucos
-function encerrar(s=5){ const j=jogo; if (!A||!j) return fechar(); clearInterval(rel); rel=0; pausar(false); calar(null,2); const g=bus.torcida.gain; g.cancelScheduledValues(A.currentTime); g.setTargetAtTime(0,A.currentTime+2,s/3); setTimeout(()=>{ if (jogo===j) fechar(); },(s+3)*1000); }
+function encerrar(s=5){ const j=jogo; if (!A||!j) return fechar(); j.saindo=true; clearInterval(rel); rel=0; pausar(false); calar(null,2); const g=bus.torcida.gain; g.cancelScheduledValues(A.currentTime); g.setTargetAtTime(0,A.currentTime+2,s/3); setTimeout(()=>{ if (jogo===j) fechar(); },(s+3)*1000); }
 function emudecer(v){ const c=cfg; mudo=v; if (v){ fechar(); cfg=c; } else if (c) abrir(c.h,c.a,c); }
 // o celular só libera o áudio depois de um toque, e pode calar tudo numa ligação: o próximo toque traz o som de volta
-for (const e of ['pointerup','touchend','click','keydown']) document.addEventListener(e,()=>{ if (jogo||previaV) acorda(); },{capture:true,passive:true});
+for (const e of ['pointerup','touchend','click','keydown']) document.addEventListener(e,()=>{ if (jogo||previaV||festaV) acorda(); },{capture:true,passive:true});
 document.addEventListener('visibilitychange',()=>{ if (!A) return; if (document.hidden) A.suspend().catch(()=>{}); else A.resume().catch(()=>{}); });
 
 // ---------- ouvir fora do jogo e áudio da própria pessoa ----------
 let meus=async()=>[];
-function pararPrevia(){ if (!previaV) return; previaV.v?.calar(.4); const f=previaV.f; previaV=null; f?.(); setTimeout(()=>{ if (!jogo&&!previaV) A?.suspend().catch(()=>{}); },900); }
+function pararPrevia(){ if (!previaV) return; previaV.v?.calar(.4); const f=previaV.f; previaV=null; f?.(); setTimeout(descansa,900); }
+const descansa=()=>{ if (!jogo&&!previaV&&!festaV) A?.suspend().catch(()=>{}); };
 async function previa(id,fim){ const mesmo=previaV?.id===id; pararPrevia(); if (mesmo) return false; mesa(); acorda(); const p=previaV={id,f:fim}; const b=await trecho(id).catch(()=>null); if (previaV!==p) return false; if (!b){ previaV=null; fim?.(); return false; } const lc=typeof id==='object'?[]:(await dados()).t[id].slice(3); p.v=lc.length?voz(b,bus.casa,{ent:.3,sai:1.5,laco:lc,voltas:Math.max(1,Math.round(15/(lc[1]-lc[0])))}):voz(b,bus.casa,{g:typeof id==='object'?nivel(b):1,ent:.1,sai:.8,dur:Math.min(b.duration,30)}); setTimeout(()=>{ if (previaV===p) pararPrevia(); },(p.v.fim-A.currentTime)*1000); return true; }
+
+// ---------- a torcida fora da partida ----------
+// festa: explode e canta até a pessoa sair da tela; apres: palmas para o reforço; chegada: um canto na porta do estádio
+let festaV=null;
+async function festejar(ci,jeito='festa'){ if (mudo||!(ci>=0)||jogo&&!jogo.saindo) return; if (jogo) fechar(); pararFesta(); pararPrevia(); const f=festaV={v:[],n:0}; try{ mesa(); acorda(); const d=await dados(), p=plano(d,ci), seus=await meus(ci).catch(()=>[]);
+    const pega=async id=>{ const b=id?await trecho(id).catch(()=>null):null; return b&&festaV===f&&A?b:null; };
+    const canta=async(seg,g)=>{ const id=seus.length&&Math.random()<.7?sorte(seus):sorte(p.canto), b=await pega(id); if (!b) return; const seu=typeof id==='object', lc=seu?[]:d.t[id].slice(3), v=lc.length?voz(b,bus.casa,{g,ent:1.8,sai:3,laco:lc,voltas:Math.max(1,Math.round(seg/(lc[1]-lc[0])))}):voz(b,bus.casa,{g:(seu?nivel(b):1)*g,ent:1.4,sai:3,dur:Math.min(b.duration,seg*1.5)}); f.v.push(v); if (jeito==='festa'&&++f.n<4) f.r=setTimeout(()=>canta(seg,g),(v.fim-A.currentTime+1.2)*1000); };
+    if (jeito==='chegada') return void await canta(14,.75);
+    const b=await pega(sorte(jeito==='festa'?p.gol:p.palmas)); if (b) f.v.push(voz(b,bus.reac,{g:jeito==='festa'?1.1:.8,ent:.04,sai:2.5}));
+    if (jeito==='festa') await canta(26,.9); else { const o=await pega(sorte(p.gol)); if (o) f.v.push(voz(o,bus.reac,{g:.4,ent:.5,sai:2.5,quando:A.currentTime+.9})); }
+  }catch(e){ console.warn('som',e); } }
+function pararFesta(){ const f=festaV; if (!f) return; festaV=null; clearTimeout(f.r); if (A) f.v.forEach(v=>v.calar(.9)); setTimeout(descansa,1800); }
 // confere se o navegador consegue abrir um arquivo e devolve a duração em segundos
 async function testar(b){ mesa(); try{ return (await A.decodeAudioData(b.slice(0))).duration; }catch{ return 0; } }
-return {trovao,abrir,preparar,ev,clima,pausar,fechar,encerrar,testar,previa,pararPrevia,acorda,mudo:emudecer,dados,doClube:async ci=>(await dados()).clube[MC.G?.C[ci]?.b??ci]||null,set meus(f){ meus=f; },get aberto(){ return !!jogo; },get mesa(){ return A&&{A,bus,jogo}; }};
+return {festejar,pararFesta,get festa(){ return festaV; },trovao,abrir,preparar,ev,clima,pausar,fechar,encerrar,testar,previa,pararPrevia,acorda,mudo:emudecer,dados,doClube:async ci=>(await dados()).clube[MC.G?.C[ci]?.b??ci]||null,set meus(f){ meus=f; },get aberto(){ return !!jogo; },get mesa(){ return A&&{A,bus,jogo}; }};
 })();

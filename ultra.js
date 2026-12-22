@@ -45,7 +45,7 @@ function enxugar(c,max=28){ if (c.sel||c.e.length<=max+2) return; const s=c.e.ma
 
 // número de cada um: a lenda fica com a camisa dela. Se o número já tem dono, pega um livre da posição
 const COSTUME=[[1,12,22],[2,13],[4,3,14,15],[6,16],[5,8,17],[8,7,18],[7,11,19],[11,8,20],[10,20,8],[11,7,21],[7,11,19],[9,19,18]];
-function camisas(c){ const o={}, u=new Set(), v=[]; for (const p of c.e.map(P).sort((a,b)=>(casaDe(b)===c.i)-(casaDe(a)===c.i)||b.o-a.o)) if (p.nu&&!u.has(p.nu)){ u.add(p.nu); o[p.i]=p.nu; } else v.push(p); for (const p of v){ let n=COSTUME[p.p[0]].find(z=>!u.has(z)); if (!n){ n=12; while (u.has(n)) n++; } u.add(n); o[p.i]=n; } return o; }
+function camisas(c){ const o={}, u=new Set(), v=[], nu=p=>c.sel&&p.cm||p.nu, da=p=>c.sel&&p.cm?1:0; for (const p of c.e.map(P).sort((a,b)=>da(b)-da(a)||(casaDe(b)===c.i)-(casaDe(a)===c.i)||b.o-a.o)) if (nu(p)&&!u.has(nu(p))){ u.add(nu(p)); o[p.i]=nu(p); } else v.push(p); for (const p of v){ let n=COSTUME[p.p[0]].find(z=>!u.has(z)); if (!n){ n=12; while (u.has(n)) n++; } u.add(n); o[p.i]=n; } return o; }
 function boasVindas(){ const g=G(), c=meu(), sul=D().conf[c.p]==='S'; msg('diretoria','Bem-vindo à Ultraliga',`São 50 times e 49 rodadas, sem rebaixamento. ${Art(c,'o')} também disputa a Copa Ultraliga e a ${sul?'Libertadores':'Champions'} das Lendas. Meta: ${g.meta.txt}. No mercado há ${g.P.filter(p=>p.c===-1).length} lendas sem clube: elas não custam passe, só uma taxa da liga. Quem encerra a carreira volta garoto um ano depois.`); }
 
 // ---------- renascimento ----------
@@ -98,6 +98,6 @@ const CONQ=[
 // as que não existem numa liga única e as que já começariam cumpridas
 const FORA=new Set(['rep','cx','nac','ace','ace3','pes','csel','cmu','pai']);
 
-return {on,mundo,vestir,ficha,camisas,boasVindas,lenda,casaDe,meta,taxa,completar,enxugar,renascer,avisarVolta,reedicao,irmaos,historia,vitoria,TEC,CONQ,FORA,NOME};
+return {on,mundo,vestir,ficha,camisas,COSTUME,boasVindas,lenda,casaDe,meta,taxa,completar,enxugar,renascer,avisarVolta,reedicao,irmaos,historia,vitoria,TEC,CONQ,FORA,NOME};
 };
 if (typeof module!=='undefined') module.exports=ULTRA;

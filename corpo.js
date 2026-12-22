@@ -110,6 +110,7 @@ function desenhar(v,pose,ang,k,o={}){
   // pescoço e cabeça
   const olha=q.c[0]-.34*max(0,fy)*(1-min(1,abs(q.r[0])+abs(q.r[1]))), cb=p=>tronco(rz(rx(p,olha),q.c[1])), ce=soma(gola,cb([0,.02,.17])), r=(v.cabecao||.142)*k, cc=proj(ce); capsula(proj(soma(quad,tronco([0,0,.52]))),R(.06),proj(soma(gola,cb([0,.01,.06]))),R(.055),16,v.gola||pele);
   const Fh=cam(cb([0,1,0])),Sh=cam(cb([1,0,0])),Uh=cam(cb([0,0,1])), est=v.est||0, cab=v.cab, ras=est===1?f3(pele,cab,.55):cab, deg=f3(pele,cab,.42), tra=f3(cab,pele,.4), brb=v.barba?f3(pele,v.cabB||cab,v.barba===1?.38:v.barba===6?.6:.8):null;
+  if (!o.semCabeca){
   cabeca(cc,r,Fh,Sh,Uh,17,(f,s,u)=>{ if (v.gorro&&!v.chapeu&&u>.24) return u<.4?v.gorro:v.bone; if (v.fa&&u>.3&&u<.5&&est!==5) return v.fa; const tc=temCabelo(est,f,s,u); if (tc) return tc===2?deg:est===16&&(floor((s+1)*5.5+(f<0?.5:0))&1)?tra:ras; if (v.tiara&&u>.26&&u<.44) return v.tiara; if (brb&&f>-.05&&(v.barba===4?u<-.17&&u>-.36&&abs(s)<.42&&f>.4:v.barba===3||v.barba>4?u<-.02&&f>.0&&!(u>-.42&&abs(s)<.45&&f>.6)||u<-.45:v.barba===2?u<-.4&&f>.2:u<-.18)) return brb; return pele; });
   const vol=(p,ra,id=18)=>capsula(proj(soma(ce,cb(p))),ra,proj(soma(ce,cb(p))),ra,id,cab);
   function vol2(p,ra){ capsula(proj(soma(ce,cb(p))),ra,proj(soma(ce,cb(p))),ra,18,v.gorro); }
@@ -140,9 +141,10 @@ function desenhar(v,pose,ang,k,o={}){
   else if (v.gorro&&!v.chapeu) vol2([0,0,.19],r*.26);
   // olhos, óculos e boca
   const pto=(p,c,t)=>{ const n=cam(cb(p)); if (n[2]<.2) return; const a=proj(soma(ce,cb([p[0]*.135,p[1]*.135,p[2]*.151]))); if (t<1.1){ const x=floor(a[0]),y=floor(a[1]); if (x>=0&&y>=0&&x<W&&y<H&&quem[y*W+x]===17){ cor[y*W+x]=pac(...c); } } else for (let y=floor(a[1]-t);y<=a[1]+t;y++) for (let x=floor(a[0]-t);x<=a[0]+t;x++) if (x>=0&&y>=0&&x<W&&y<H&&quem[y*W+x]>=17&&quem[y*W+x]<19&&hypot(x+.5-a[0],(y+.5-a[1])*(c.f||1))<t) cor[y*W+x]=pac(...c); };
-  if (LISO){ const br=[250,250,248]; for (const s of [.36,-.36]){ pto([s,.9,.06],br,r*.17); pto([s*.96,.92,.05],v.iris||[38,26,20],r*.1); const so=Object.assign(f3(cab,pele,.15),{f:2.6}); pto([s,.86,.32],so,r*.2); } pto([0,.99,-.14],f3(pele,[90,40,20],.25),r*.1); pto([0,.88,-.44],Object.assign([150,70,62],{f:2.4}),r*.2); if (v.oculos) for (const s of [.36,-.36]) anel([s,.92,.05],r*.27); }
+  if (LISO){ const br=[250,250,248]; for (const s of [.36,-.36]){ pto([s,.9,.05],Object.assign([...br],{f:1.45}),r*.165); pto([s*.98,.92,.05],v.iris||[38,26,20],r*.105); const so=Object.assign(f3(cab,pele,.15),{f:2.6}); pto([s,.86,.32],so,r*.2); } pto([0,.99,-.14],f3(pele,[90,40,20],.25),r*.1); pto([0,.88,-.44],Object.assign([150,70,62],{f:2.4}),r*.2); if (v.oculos) for (const s of [.36,-.36]) anel([s,.92,.05],r*.27); }
   else for (const s of [.4,-.4]) pto([s,.88,.04],v.oculos?[12,12,14]:[24,18,16],1);
   function anel(p,t){ const n=cam(cb(p)); if (n[2]<.15) return; const a=proj(soma(ce,cb([p[0]*.14,p[1]*.14,p[2]*.151]))); for (let y=floor(a[1]-t-1);y<=a[1]+t+1;y++) for (let x=floor(a[0]-t-1);x<=a[0]+t+1;x++){ const d=hypot(x+.5-a[0],y+.5-a[1]); if ((v.oculos===2?d<t*1.12:abs(d-t)<max(.7,r*.035))&&x>=0&&y>=0&&x<W&&y<H&&quem[y*W+x]>=17&&quem[y*W+x]<19) cor[y*W+x]=pac(20,20,24); } }
+  }
   // número nas costas
   if (v.num&&F[2]<-.35&&abs(q.r[0])<.6&&abs(q.r[1])<.6) numero(proj(soma(quad,tronco([0,-.12,.36]))),v.num,v.corN,LISO?max(1,round(k/34)):1,F[2]);
   // dobras de contorno entre partes e contorno externo

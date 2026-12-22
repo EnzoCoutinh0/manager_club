@@ -46,7 +46,22 @@ function falar(p,a){ const k=PERS[pers(p)][0], ag=x.semAbs(); p.cv=ag;
   if (a==='elogiar'){ const merece=p.g+p.as>=p.j*.35||(p.mo??70)<60; if (merece){ muda(p,7+x.dom('motivar')); return `${p.n} ficou mais confiante.`; } muda(p,2); return `${p.n} agradeceu, mas achou o elogio exagerado.`; }
   if (a==='cobrar'){ const bom=k==='Profissional'||k==='Líder'||k==='Decisivo'; if (R()<(bom?.8:k==='Intenso'?.3:.5)+x.dom('motivar')*.04){ muda(p,5); p.gas=ag+3; return `${p.n} aceitou a cobrança e vai render mais por 3 semanas.`; } muda(p,-7); return `${p.n} ficou chateado com a cobrança.`; }
   if (a==='vender'){ p.lst=1; p.ins=0; muda(p,3); return `${p.n} está na lista de venda.`; } return ''; }
+// ---------- conversa com o time todo ----------
+// o resultado depende do momento: força do adversário, decisão, placar do intervalo e fase do time.
+// z: {meio, dif (sua força menos a dele), sal (saldo no intervalo), dec, mau (fase ruim)}. Devolve a nota, o que o grupo achou e o quanto pesa na partida
+function preleca(tom,z){ const {dif,sal,dec,mau}=z; let v,t;
+  if (!z.meio){
+    if (tom==='calma') [v,t]=dec?[3,'Em jogo decisivo, tirar o peso das costas ajudou.']:dif<-4?[3,'Contra um time mais forte, jogar sem peso ajudou.']:dif>7?[-1,'Contra um adversário mais fraco, o time ficou relaxado demais.']:[1,'O time vai entrar tranquilo.'];
+    else if (tom==='motivar') [v,t]=dec?[4,'O grupo saiu do vestiário gritando.']:dif>9?[0,'Contra um adversário bem mais fraco, o discurso soou exagerado.']:[2,'O time vai entrar com vontade.'];
+    else [v,t]=mau&&dif>-5?[3,'Depois dos últimos resultados, o grupo aceitou a cobrança.']:dif>6?[2,'O recado acabou com o salto alto.']:dif<-4?[-3,'Contra um favorito, a cobrança só aumentou o medo.']:[-1,'O grupo achou a cobrança fora de hora.']; }
+  else if (sal>0){ if (tom==='calma') [v,t]=sal>1?[1,'O time volta para controlar o jogo.']:[2,'O time volta seguro da vantagem.']; else if (tom==='motivar') [v,t]=[2,'Eles querem fazer mais um.']; else [v,t]=sal>1?[-2,'Vencendo bem, ninguém entendeu a bronca.']:dif>5?[1,'O grupo sabe que pode jogar mais.']:[-1,'Na frente do placar, a bronca caiu mal.']; }
+  else if (!sal){ if (tom==='calma') [v,t]=dif<-3?[2,'O empate é bom, e o time volta sem medo.']:[0,'O time ouviu, mas pouco mudou.']; else if (tom==='motivar') [v,t]=[2,'O time volta para buscar a vitória.']; else [v,t]=dif>4?[3,'Eles sabem que dá para vencer e aceitaram a bronca.']:[-2,'O jogo está igual, e o grupo não gostou da bronca.']; }
+  else if (tom==='calma') [v,t]=sal<-1?[2,'O time parou de se desesperar.']:[1,'O time volta com a cabeça no lugar.']; else if (tom==='motivar') [v,t]=sal<-1?[1,'O time vai tentar, mas sente o placar.']:[3,'O grupo acredita na virada.']; else [v,t]=dif>4?[4,'A bronca acordou o time.']:dif<-4?[-3,'O time está dando o que pode e se abateu.']:[1,'Parte do grupo reagiu bem à bronca.'];
+  if (v>0) v+=x.dom('motivar')*.25; return {v,x:t,an:clamp(v*.0055,-.018,.026)}; }
+// cada um ouve do seu jeito: líderes e profissionais aceitam cobrança, reservados preferem calma
+const OUVE={calma:[0,-1,1,0,-1,0,1,0],motivar:[0,1,0,0,1,1,0,0],cobrar:[1,-1,1,0,-1,-1,-1,1]};
+const ouvir=(p,tom,v)=>muda(p,(v+OUVE[tom][pers(p)])*1.1);
 function responder(m,a){ if (m.ok) return ''; m.ok=1; const p=P(m.p); if (!p||p.c!==G().eu.c) return 'Ele não está mais no clube.'; return falar(p,a); }
-return {PERS,pers,lider,muda,kBanco,kMoral,kTreino,kCartao,kRec,kSal,depoisDoJogo,semana,fimDaJanela,fimDoAno,CONV,podeFalar,falar,responder,exigir};
+return {PERS,pers,lider,muda,preleca,ouvir,kBanco,kMoral,kTreino,kCartao,kRec,kSal,depoisDoJogo,semana,fimDaJanela,fimDoAno,CONV,podeFalar,falar,responder,exigir};
 };
 if (typeof module!=='undefined') module.exports=GRUPO;

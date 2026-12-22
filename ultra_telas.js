@@ -35,7 +35,7 @@ function vitrine(c){ const H=UNI.historico({i:c.b}).find(e=>e.ano===c.ks), n=['C
 // ---------- jogador ----------
 const numero=p=>p.c>=0?UL.camisas(C(p.c))[p.i]:p.nu;
 // linhas a mais na ficha: de que time ele é, quando nasceu de verdade e a camisa
-function dados(p){ if (!on()) return ''; const n=numero(p); return `${UL.lenda(p)?`<div><dt>Época</dt><dd>${esc(p.og)}</dd></div>${p.nr?`<div><dt>Nasceu em</dt><dd>${p.nr}</dd></div>`:''}`:''}${n?`<div><dt>Camisa</dt><dd>${n}</dd></div>`:''}`; }
+function dados(p){ if (!on()) return ''; const n=numero(p); return `${UL.lenda(p)?`<div><dt>Época</dt><dd>${esc(p.og)}</dd></div>${p.nr?`<div><dt>Nasceu em</dt><dd>${p.nr}</dd></div>`:''}`:''}${n&&!(p.c>=0&&C(p.c).sel)?`<div><dt>Camisa</dt><dd>${n}</dd></div>`:''}`; }
 const volta=p=>on()&&MC.G.renas?.[p.i]?'<p class="fra pq">Encerrou a carreira e voltou garoto, para jogar tudo de novo.</p>':'';
 // onde ele está, nas listas: clube ou, para a lenda livre, de onde ela vem
 const onde=p=>p.c>=0?esc(C(p.c).n):on()&&UL.lenda(p)?`${esc(p.og)}, sem clube`:'Sem clube';
