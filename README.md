@@ -24,7 +24,8 @@ Depois abra `http://localhost:8000`. Abrir o `index.html` com dois cliques não 
 - Negociação de jogadores com proposta, contraproposta, salário e multa rescisória.
 - Transfer ban, empréstimos em bancos e investimentos.
 - Partida jogável em pixel art, no teclado ou no celular.
-- Uniformes com as cores de 2026/27. Nas temporadas seguintes o jogo cria modelos novos a partir do histórico de cada clube.
+- Uniformes desenhados como são na vida real, com camisa, calção e meia: 3.932 de 2026/27 e 25.162 de temporadas passadas, desde 1990.
+- Uniformes novos a cada temporada. O jogo olha o que o clube já vestiu, escolhe um entre 600 modelos reais e pinta com as cores dele. De vez em quando o clube relança um uniforme antigo.
 - Salvamento automático no aparelho.
 
 ## Controles
@@ -62,13 +63,15 @@ Este repositório só tem código e dados livres. Ficam de fora os escudos dos c
 | `campo.js` | Partida jogável: física, passes, goleiros e inteligência dos times |
 | `jogar.js` | Desenho da partida, teclado, toque e som |
 | `telas.js` | Telas do jogo |
-| `uniformes.js` | Desenho e criação dos uniformes |
+| `uniformes.js` | Pintura e criação dos uniformes |
 | `elencos.js` | Jogadores fictícios para completar clubes |
 | `jogadores_livres.json` | Jogadores reais |
 | `fotos_livres.json`, `img/` | Fotos dos jogadores em folhas de 100 rostos |
 | `creditos.json` | Autor, licença e arquivo original de cada foto |
 | `mundo.json` | Países, ligas, clubes e cores |
-| `kits.json` | Cores dos uniformes por temporada |
+| `kits.json` | Cores e estilo dos uniformes por temporada |
+| `desenhos.json` | Onde está o desenho de cada uniforme nas folhas `img/u*.webp` |
+| `creditos_uniformes.json` | Autor, licença e arquivo original de cada desenho |
 | `bandeiras.json` | Bandeiras |
 
 Os créditos e as licenças estão em [CREDITOS.md](CREDITOS.md).

@@ -1,6 +1,7 @@
-// Uniformes. A temporada inicial usa as cores reais do clube (kits.json, tirado da Wikipédia).
-// Dali em diante o jogo cria um modelo novo por ano a partir do histórico de cada clube.
-// Clube sem dados na base ganha um modelo estimado pelas cores e pela tradição.
+// Uniformes. A temporada inicial veste o desenho real de cada clube (kits.json traz as cores, desenhos.json diz
+// onde está cada desenho nas folhas img/uc, img/uh e img/um, todos do Wikimedia Commons).
+// Dali em diante o jogo cria uniformes novos por ano: escolhe o estilo pelo histórico do clube e pinta
+// um dos modelos reais com as cores dele. Clube sem dados na base ganha um estimado pelas cores e pela tradição.
 'use strict';
 const UNI=(()=>{
 const T={1:'Grêmio|Atlético-MG|Juventus|Inter|Milan|Barcelona|Botafogo|Newcastle|Sunderland|Atalanta|Sheffield United|Stoke|Southampton|Athletic Bilbao|Real Betis|Real Sociedad|Espanyol|Racing Club|Estudiantes de La Plata|Peñarol|PSV|Porto|Cerro Porteño|Alianza Lima|Atlético de Madrid|Nice|Brentford|Udinese|Chivas|Remo|Paysandu|Fluminense|Crystal Palace|Bournemouth|Brighton|Bologna|Real Valladolid|Sporting de Gijón|Granada|Lens|Nacional-AM|Operário-PR|ABC|Botafogo-PB|Avaí|Confiança|Figueirense|Treze|Unión|San Martín (T)|Talleres|Bayer Leverkusen|Rosario Central|Girona|Sheffield Wednesday|West Bromwich|Huddersfield|Reims|Santos Laguna|Junior|Atlético Nacional|Once Caldas|Pescara|Lecce|Catania|Bari|Rubin|Vitória de Setúbal|CRB|Náutico|Bangu|Fenerbahçe|Rio Ave',
@@ -19,31 +20,133 @@ const dist=(a,b)=>{ const x=rgb(a),y=rgb(b); return Math.hypot((x[0]-y[0])*.9,(x
 const tom=(a,t)=>lum(a)>128?mix(a,'000000',t):mix(a,'ffffff',t);
 const tradicao=c=>TRAD[c.n]??(CASA[c.n]?0:[0,0,0,1,0,2,0,3,4,5,0,1,9,0][hash(c.n)%14]);
 const ALT=['ffffff','111111','0a2550','f4e9c8','8fd3c8','ff7d5c','c9b6ff','e6ff57','2f2f3a','ffb8cc','0e5a4a','d9c27a','5b1230','cfd6dd'];
-// tipo: 0 casa, 1 fora, 2 terceira. Devolve cores, desenho e acabamento da temporada.
+// tipo: 0 casa, 1 fora, 2 terceira. Devolve cores, estilo e desenho da temporada:
+// a camisa, b segunda cor, c terceira, m manga, cal calção, mei meia, des estilo,
+// cel célula do desenho real ou mod número do modelo que será pintado.
 const ANO0=2027; // primeira temporada do jogo: usa os uniformes de 2026/27
-let base=null, memo=new Map();
+let base=null, ind=null, lista={}, memo=new Map();
 function abrir(s){ if (!s) return null; const n=(s.length-1)/5, f=i=>{ const x=s.slice(i*n,i*n+n); return n===3?[...x].map(q=>q+q).join(''):x; }; return {a:f(0),m:f(1),cal:f(2),mei:f(3),b:f(4),des:parseInt(s[s.length-1],36)}; }
-function carregar(d){ memo.clear(); base=d&&{c:d.c,h:d.h,x:{}}; }
+function carregar(d,x){ memo.clear(); base=d&&{c:d.c,h:d.h,x:{}}; ind=x||null; lista={}; (x?.m||'').split(',').forEach((m,n)=>{ if (m){ const g=parseInt(m[0],36); (lista[g]=lista[g]||[]).push([n,+m[1]]); } }); }
 // histórico do clube, do mais novo para o mais velho: [{ano,rot,k:[casa,fora,terceira]}]
-function historico(c){ if (!base||c.i==null) return []; if (base.x[c.i]) return base.x[c.i]; const o=[]; if (base.c[c.i]) o.push({ano:ANO0,rot:'2026/27',k:base.c[c.i].split(',').map(abrir)}); for (const t of (base.h[c.i]||'').split(';').filter(Boolean).reverse()){ const [r,k]=t.split(':'); o.push({ano:+r.slice(0,4),rot:r,k:k.split(',').map(abrir)}); } return base.x[c.i]=o; }
-const acab=(k,s)=>{ const h=hash(s); return {...k,tex:k.des?0:(h>>>12)%3===0?1+(h>>>14)%3:0,gola:(h>>>16)%4,manga:3,larg:[8,10,12][(h>>>20)%3],est:false}; };
-function kit(c,ano,tipo=0){ const s=c.n+'|'+(c.i??'')+'|'+ano+'|'+tipo; let k=memo.get(s); if (k) return k; if (memo.size>6000) memo.clear(); const H=historico(c), at=H.length&&H[0].ano===ANO0?H[0]:null; k=ano<=ANO0&&at?.k[tipo]?acab(at.k[tipo],s):H.length&&H.some(e=>e.k[0])?futuro(c,ano,tipo,H,s):estimado(c,ano,tipo); memo.set(s,k); return k; }
-// modelo novo de uma temporada futura, sorteado do histórico com peso para os anos recentes
-function futuro(c,ano,tipo,H,s){ const h=hash(s), pega=(l,n)=>l[Math.min(l.length-1,Math.floor(Math.pow((n%101)/101,1.5)*l.length))]; const casas=H.map(e=>e.k[0]).filter(Boolean); const x=pega(casas,h>>>3), y=pega(casas,h>>>9);
-  if (tipo===0){ const a=mix(x.a,(h>>>4)%2?'000000':'ffffff',((h>>>5)%6)/100), forte=x.des>=1&&x.des<=6||x.des===11; let des=forte?x.des:(h>>>8)%5===0?[9,10,7,8,12][(h>>>10)%5]:0; return acab({a,b:x.b,des,m:(h>>>13)%4===0?y.m:x.m===x.a?a:x.m,cal:x.cal,mei:(h>>>15)%3===0?y.mei:x.mei},s); }
-  const casa=kit(c,ano,0), fora=H.flatMap(e=>[e.k[1],e.k[2]]).filter(k=>k&&dist(k.a,casa.a)>105); if (fora.length>1&&(h>>>17)%100<(tipo===1?74:46)){ const z=pega(fora,h>>>3), v=pega(fora,h>>>11); if (tipo===1||dist(z.a,kit(c,ano,1).a)>70) return acab({a:mix(z.a,(h>>>4)%2?'000000':'ffffff',((h>>>5)%8)/100),b:dist(v.b,z.a)>90?v.b:z.b,des:z.des||[0,0,0,5,9,10,7,12][(h>>>8)%8],m:z.m,cal:z.cal,mei:z.mei},s); }
-  return estimado(c,ano,tipo,casa); }
+const veste=(l,p)=>(k,n)=>{ if (k&&l?.[n]) k.cel=p+parseInt(l[n],36); return k; };
+function historico(c){
+  if (!base||c.i==null) return [];
+  if (base.x[c.i]) return base.x[c.i];
+  const o=[], h={}; for (const t of (ind?.h[c.i]||'').split(';')) if (t) h[t.slice(0,4)]=t.slice(5).split(',');
+  if (base.c[c.i]) o.push({ano:ANO0,rot:'2026/27',k:base.c[c.i].split(',').map(abrir).map(veste(ind?.c[c.i]?.split(','),'c'))});
+  for (const t of (base.h[c.i]||'').split(';').filter(Boolean).reverse()){ const [r,k]=t.split(':'); o.push({ano:+r.slice(0,4),rot:r,k:k.split(',').map(abrir).map(veste(h[r.slice(0,4)],'h'))}); }
+  return base.x[c.i]=o;
+}
+// sorteio com semente: o mesmo clube, ano e tipo dão sempre o mesmo uniforme
+const sorte=s=>{ let t=hash(s); return ()=>{ t=t+0x6D2B79F5|0; let r=Math.imul(t^t>>>15,1|t); r=r+Math.imul(r^r>>>7,61|r)^r; return ((r^r>>>14)>>>0)/4294967296; }; };
+const pesos=(r,p)=>{ let t=0; for (const k in p) t+=p[k]; t*=r(); for (const k in p) if ((t-=p[k])<0) return +k; return 0; };
+const FORTE=new Set([1,2,3,4,5,6,11]), LISO={0:60,9:13,7:8,10:8,8:4,5:4,6:3}, SOLTO={0:44,13:9,9:9,10:9,7:8,8:6,5:5,1:4,2:3,6:2,3:1};
+// uniforme pronto: acha a terceira cor e, quando não há desenho próprio, escolhe um modelo do estilo pedido
+function pronto(k,s,cores=[]){
+  k={est:false,...k}; k.c=k.c||[...cores,'ffffff','111111','c9a24b'].find(x=>dist(x,k.a)>80&&dist(x,k.b)>80)||k.b;
+  if (k.cel||!lista[0]) return k;
+  const manga=dist(k.m,k.a)>70, l=lista[k.des]||lista[0], f=l.filter(x=>x[1]>0===manga), v=f.length>3?f:l, [n,q]=v[hash('m'+s)%v.length];
+  k.mod=n; k.m=q===1?k.b:q===2?k.c:k.a; return k;
+}
+function kit(c,ano,tipo=0){
+  const s=c.n+'|'+(c.i??'')+'|'+ano+'|'+tipo; let k=memo.get(s); if (k) return k; if (memo.size>6000) memo.clear();
+  const H=historico(c), at=H[0]?.ano===ANO0?H[0]:null;
+  k=ano<=ANO0&&at?.k[tipo]?pronto(at.k[tipo],s):H.some(e=>e.k[0])?futuro(c,ano,tipo,H,s):estimado(c,ano,tipo); memo.set(s,k); return k;
+}
+// estilo que mais se repete no histórico do clube, com peso para os anos recentes
+function estilo(H,t){ const q={}; let n=0; H.forEach((e,i)=>{ const k=e.k[t], p=1/(1+i*.1); if (k){ q[k.des]=(q[k.des]||0)+p; n+=p; } }); const d=Object.keys(q).sort((a,b)=>q[b]-q[a])[0]; return d&&FORTE.has(+d)&&q[d]/n>=.4?+d:null; }
+// uniforme novo de uma temporada futura, tirado do que o clube já vestiu
+function futuro(c,ano,tipo,H,s){
+  const r=sorte(s), pega=l=>l[Math.min(l.length-1,Math.floor(Math.pow(r(),1.6)*l.length))], tomLeve=a=>mix(a,r()<.5?'000000':'ffffff',r()*.05), casa=tipo?kit(c,ano,0):null;
+  // de vez em quando o clube relança um uniforme antigo dele
+  const velhos=tipo===1||ano<=ANO0?[]:H.filter(e=>ano-e.ano>=10&&e.k[tipo]?.cel&&(!tipo||dist(e.k[tipo].a,casa.a)>105));
+  if (velhos.length&&r()<(tipo?.16:.1)){ const e=velhos[Math.floor(r()*velhos.length)]; return pronto({...e.k[tipo],retro:e.rot},s); }
+  const e=estilo(H,tipo), cores=H.slice(0,6).flatMap(e=>e.k[0]?[e.k[0].b,e.k[0].cal,e.k[0].mei,e.k[0].a]:[]).concat(c.k||[]);
+  if (!tipo){
+    const des=e!=null&&r()<.87?e:e===1&&r()<.6?7:pesos(r,LISO), casas=H.map(e=>e.k[0]).filter(Boolean), iguais=casas.filter(k=>k.des===des), x=pega(iguais.length?iguais:casas), y=pega(casas);
+    return pronto({a:tomLeve(x.a),b:x.b,m:x.m,des,cal:x.cal,mei:r()<.3?y.mei:x.mei},s,cores);
+  }
+  const fora=H.flatMap(e=>[e.k[1],e.k[2]]).filter(k=>k&&dist(k.a,casa.a)>105);
+  if (fora.length>1&&r()<(tipo===1?.76:.5)){ const z=pega(fora), v=pega(fora), des=e!=null&&r()<.7?e:pesos(r,SOLTO); if (tipo===1||dist(z.a,kit(c,ano,1).a)>70) return pronto({a:tomLeve(z.a),b:dist(v.b,z.a)>90&&r()<.5?v.b:z.b,m:z.m,des,cal:z.cal,mei:z.mei},s,cores); }
+  return estimado(c,ano,tipo,casa);
+}
 function estimado(c,ano,tipo,casa0){
-  const h=hash(c.n+'|'+ano+'|'+tipo), t=tradicao(c), base=CASA[c.n]||[c.k[0],c.k[1],lum(c.k[0])>205&&lum(c.k[1])<200?c.k[1]:h%5===0?c.k[1]:c.k[0],c.k[0]]; let [a,b,cal,mei]=base, des=t, tex=0;
-  if (tipo===0){ a=mix(a,(h>>>4)%2?'000000':'ffffff',((h>>>5)%7)/100); if (t===0&&(h>>>8)%4===0) des=[9,10,7,8][(h>>>10)%4]; if ((h>>>12)%3===0) tex=1+(h>>>14)%3; }
-  else { const casa=casa0||kit(c,ano,0); let op=tipo===1?[b,'ffffff',a,'111111']:ALT.slice((h>>>3)%5).concat(ALT); a=op.find(x=>dist(x,casa.a)>140&&(casa.des!==1&&casa.des!==2||dist(x,casa.b)>60))||(lum(casa.a)>128?'111111':'ffffff'); b=dist(casa.a,a)>90?casa.a:casa.b; if (dist(a,b)<60) b=lum(a)>128?'111111':'ffffff'; cal=(h>>>6)%3?a:b; mei=a; des=[0,0,5,9,10,7,12,3][(h>>>8)%8]; if ((h>>>12)%2) tex=1+(h>>>14)%3; }
-  return {a,b,des,tex,cal,mei,gola:(h>>>16)%4,manga:(h>>>18)%4,larg:[8,10,12,14][(h>>>20)%4],est:true}; }
-const goleiro=(c,ano,o)=>{ const h=hash('gk'+c.n+ano); return {a:['f5821f','8dd62f','ffd21f','e84fa0','31c3d6','7a7f87'].slice(h%3).concat('f5821f').find(x=>dist(x,o||'000000')>120)||'8dd62f',b:'111111',des:0,tex:1,cal:'111111',mei:'111111',gola:1,manga:0,larg:10}; };
-// desenho em SVG numa caixa 100x100
-function pint(k){ const {a,b,des,larg:w}=k, r=(x,y,l,h,f=b)=>`<rect x="${x}" y="${y}" width="${l}" height="${h}" fill="#${f}"/>`; let s=r(0,0,100,100,a);
-  if (k.tex===1) for (let y=4;y<100;y+=8) s+=r(0,y,100,2,tom(a,.06)); if (k.tex===2) for (let x=0;x<100;x+=12) s+=`<path d="M${x} 0L${x+20} 100" stroke="#${tom(a,.08)}" stroke-width="3"/>`; if (k.tex===3) s+=`<rect width="100" height="100" fill="#${tom(a,.12)}" opacity=".6" style="clip-path:polygon(0 100%,100% 60%,100% 100%)"/>`;
-  if (des===1){ const n=w*2; for (let x=50-w/2-n*3;x<100;x+=n) s+=r(x,0,w,100); } if (des===2) for (let y=20;y<100;y+=w*2+4) s+=r(0,y,100,w+2); if (des===3) s+=`<path d="M14 0H${26+w}L92 100H${80-w}Z" fill="#${b}"/>`; if (des===4) s+=r(50,0,50,100); if (des===5) s+=r(0,40,100,w+9); if (des===6) s+=r(34,0,32,100); if (des===11) s+=r(0,34,100,10)+r(0,46,100,10,lum(a)>128?'111111':'ffffff');
-  if (des===7) for (let x=30;x<74;x+=6) s+=r(x,0,1.4,100); if (des===8) s+=`<path d="M26 60H74V100H26Z" fill="#${tom(a,.16)}"/>`; if (des===10) s+=`<path d="M0 0H100V26L50 18 0 26Z" fill="#${b}"/>`; if (des===12) s+=`<path d="M20 30 50 50 80 30V44L50 64 20 44Z" fill="#${b}"/>`; if (des===9) s+=`<path d="M0 0H30V50H0ZM70 0H100V50H70Z" fill="#${b}"/>`; return s; }
-return {kit,goleiro,pint,dist,lum,mix,tom,hash,tradicao,carregar,historico,pronto:acab,ANO0};
+  const s=c.n+'|'+ano+'|'+tipo, r=sorte(s), t=tradicao(c), cb=CASA[c.n]||[c.k[0],c.k[1],lum(c.k[0])>205&&lum(c.k[1])<200?c.k[1]:hash(c.n)%5===0?c.k[1]:c.k[0],c.k[0]]; let [a,b,cal,mei]=cb, des=t;
+  if (!tipo){ a=mix(a,r()<.5?'000000':'ffffff',r()*.06); if (!t) des=pesos(r,LISO); }
+  else {
+    const casa=casa0||kit(c,ano,0), x=Math.floor(r()*ALT.length), op=tipo===1?[b,'ffffff',a,'111111']:[...ALT.slice(x),...ALT], f1=tipo===2?kit(c,ano,1).a:null;
+    a=op.find(x=>dist(x,casa.a)>140&&(casa.des!==1&&casa.des!==2||dist(x,casa.b)>60)&&(!f1||dist(x,f1)>70))||(lum(casa.a)>128?'111111':'ffffff');
+    b=dist(casa.a,a)>90?casa.a:casa.b; if (dist(a,b)<60) b=lum(a)>128?'111111':'ffffff'; cal=r()<.66?a:b; mei=a; des=pesos(r,SOLTO);
+  }
+  return {...pronto({a,b,m:r()<.25?b:a,des,cal,mei},s,c.k),est:true};
+}
+const goleiro=(c,ano,o)=>{ const h=hash('gk'+c.n+ano), a=['f5821f','8dd62f','ffd21f','e84fa0','31c3d6','7a7f87'].slice(h%3).concat('f5821f').find(x=>dist(x,o||'000000')>120)||'8dd62f', x=h>>>5&1?a:'111111'; return pronto({a,b:'111111',c:'ffffff',m:a,des:h>>>7&3?0:9,cal:x,mei:x},'gk'+c.n+ano); };
+
+// a tela de abertura usa uma folha pequena, só com os clubes que aparecem nela
+const abertura=c=>{ const k=kit(c,ANO0,0), n=ind?.d?.[c.i]; return n!=null?{...k,cel:'d'+n}:k; };
+
+// ---------- pintura ----------
+// Uma célula tem 80x131: a camisa em cima, o calção e as meias embaixo. As folhas têm 20 colunas e 20 linhas.
+const LA=80, AL=131, COL=20, POR=400, AC=57;
+const campos='cel mod a b c m cal mei des'.split(' '), marca=k=>campos.map(x=>k[x]??'').join('|');
+// marcação do uniforme na página; quem pinta é a função pintar, assim que o canvas aparece
+function tela(k,o={}){ const w=o.w||54, d=Math.min(3,Math.max(1.5,globalThis.devicePixelRatio||1)), W=Math.round(w*d); return `<canvas class="camisa" width="${W}" height="${Math.round(W*(o.inteiro?AL:AC)/LA)}" style="width:${o.larg||w+'px'}" data-u="${marca(k)}"${o.inteiro?' data-f="1"':''}${o.t!=null?` data-t="${Math.round(o.t)}"`:''} aria-hidden="true"></canvas>`; }
+const folhas=new Map(), tintas=new Map();
+// quem pede a folha é um canvas da página ou uma função, chamada quando a imagem chega
+function folha(nome,quem){
+  let f=folhas.get(nome);
+  if (!f){ f={im:null,fila:new Set()}; folhas.set(nome,f); const im=new Image(); im.onload=()=>{ f.im=im; const q=[...f.fila]; f.fila.clear(); for (const c of q) if (typeof c==='function') c(); else if (c.isConnected) pintar(c); }; im.onerror=()=>setTimeout(()=>folhas.delete(nome),5000); im.src=`img/${nome}.webp`; }
+  if (!f.im) f.fila.add(quem);
+  return f.im;
+}
+const detalhes=(x,k)=>{ const l=[k.b,k.a,k.c,lum(x)>128?'111111':'ffffff'].filter(y=>dist(y,x)>70); return [l[0]||k.b,l[1]||l[0]||k.c]; };
+// pinta um modelo: vermelho da folha é a parte da segunda cor, verde é a da terceira, azul é a sombra
+function tingir(im,k){
+  const n=k.mod%POR, c=document.createElement('canvas'); c.width=LA; c.height=AL; const g=c.getContext('2d',{willReadFrequently:true}); g.drawImage(im,n%COL*LA,Math.floor(n/COL)*AL,LA,AL,0,0,LA,AL); const d=g.getImageData(0,0,LA,AL), p=d.data;
+  const peca=(y0,y1,x,[y,z])=>{ const A=rgb(x), B=rgb(y), C=rgb(z); for (let q=y0*LA*4;q<y1*LA*4;q+=4){ if (!p[q+3]) continue; const u=p[q]/255, v=p[q+1]/255, t=A.map((a,i)=>a+u*(B[i]-a)+v*(C[i]-a)); let s=p[q+2]-128; if (s){ const l=.299*t[0]+.587*t[1]+.114*t[2]; if (l<34&&s<0||l>238&&s>0) s=-s; } p[q]=t[0]+s; p[q+1]=t[1]+s; p[q+2]=t[2]+s; } };
+  peca(0,54,k.a,[k.b,k.c]); peca(54,92,k.cal,detalhes(k.cal,k)); peca(92,AL,k.mei,detalhes(k.mei,k)); g.putImageData(d,0,0); return c;
+}
+function celula(k,quem){
+  if (k.cel){ const n=+k.cel.slice(1), im=folha('u'+k.cel[0]+Math.floor(n/POR),quem); return im&&[im,n%POR%COL*LA,Math.floor(n%POR/COL)*AL]; }
+  if (k.mod===''||k.mod==null) return null;
+  const s=marca(k); let t=tintas.get(s); if (!t){ const im=folha('um'+Math.floor(k.mod/POR),quem); if (!im) return null; t=tingir(im,k); if (tintas.size>260) tintas.delete(tintas.keys().next().value); tintas.set(s,t); }
+  return [t,0,0];
+}
+// o mesmo desenho em 8x8 para os bonecos da partida: peito em px, mangas em me e md. Cada ponto é a cor que mais aparece ali
+function mini(k,pronta){
+  const t=celula(k,()=>mini(k,pronta)); if (!t) return;
+  const c=document.createElement('canvas'); c.width=LA; c.height=AC; const g=c.getContext('2d',{willReadFrequently:true}); g.drawImage(t[0],t[1],t[2],LA,AC,0,0,LA,AC); const d=g.getImageData(0,0,LA,AC).data, px=[];
+  const moda=(x0,y0,x1,y1,f)=>{ const q={}; let m=null; for (let y=Math.round(y0);y<y1;y++) for (let x=Math.round(x0);x<x1;x++){ const i=(y*LA+x)*4; if (d[i+3]<200) continue; const h=(d[i]>>5)+'.'+(d[i+1]>>5)+'.'+(d[i+2]>>5), e=q[h]=q[h]||[0,0,0,0]; e[0]+=d[i]; e[1]+=d[i+1]; e[2]+=d[i+2]; e[3]++; if (!m||e[3]>m[3]) m=e; } return m?hex([m[0]/m[3],m[1]/m[3],m[2]/m[3]]):f; };
+  for (let y=0;y<8;y++) for (let x=0;x<8;x++) px.push(moda(21+x*4.75,8+y*5.6,21+(x+1)*4.75,8+(y+1)*5.6,k.a));
+  pronta({px,me:moda(4,12,18,28,k.m||k.a),md:moda(62,12,76,28,k.m||k.a)});
+}
+let P=null;
+const FORMAS=()=>{ const camisa=new Path2D('M31 1.3H22.5Q20 1.5 17.8 3.3L3.2 17.6Q1.7 19.3 3.2 20.9L13.4 31.2Q15 32.6 16.6 31.2L20.5 27.6V52.8Q40 55.4 59.5 52.8V27.6L63.4 31.2Q65 32.6 66.6 31.2L76.8 20.9Q78.3 19.3 76.8 17.6L62.2 3.3Q60 1.5 57.5 1.3H49Q40-1.2 31 1.3Z'), tudo=new Path2D(camisa); tudo.addPath(new Path2D('M20.7 54.4Q40 57 59.3 54.4L64 87.6Q54.5 90 44.6 89.2L40.8 78Q40 76.4 39.2 78L35.4 89.2Q25.5 90 16 87.6ZM19.4 100.6Q26.8 99.6 34.2 100.6V127.4Q34.2 130 31.4 130H24Q21.3 130 21.2 127.4ZM45.8 100.6Q53.2 99.6 60.6 100.6L58.8 127.4Q58.7 130 56 130H48.6Q45.8 130 45.8 127.4Z')); return {camisa,tudo}; };
+// sem a folha ainda (ou sem internet), as cores e o estilo já dão a ideia do uniforme
+function chapado(g,k){
+  const r=(x,y,l,h,f=k.b)=>{ g.fillStyle='#'+f; g.fillRect(x,y,l,h); };
+  r(0,0,LA,54,k.m); r(20.5,0,39,54,k.a); r(0,54,LA,40,k.cal); r(0,96,LA,40,k.mei);
+  if (k.des===1) for (let x=24;x<58;x+=11) r(x,0,5.5,54); if (k.des===2) for (let y=12;y<54;y+=14) r(20.5,y,39,7); if (k.des===4) r(40,0,20,54); if (k.des===5) r(20.5,20,39,11); if (k.des===6) r(33,0,14,54); if (k.des===3){ g.beginPath(); g.moveTo(20.5,42); g.lineTo(50,0); g.lineTo(59.5,0); g.lineTo(26,54); g.lineTo(20.5,54); g.fill(); }
+}
+function sombra(g,inteiro){
+  const lado=(x0,x1,y0,h,f)=>{ const d=g.createLinearGradient(x0,0,x1,0); d.addColorStop(0,`rgba(0,0,0,${f})`); d.addColorStop(.16,'rgba(0,0,0,.03)'); d.addColorStop(.34,'rgba(255,255,255,.09)'); d.addColorStop(.58,'rgba(255,255,255,0)'); d.addColorStop(.86,'rgba(0,0,0,.05)'); d.addColorStop(1,`rgba(0,0,0,${f+.05})`); g.fillStyle=d; g.fillRect(x0,y0,x1-x0,h); };
+  lado(20.5,59.5,0,56,.2); g.lineCap='round'; g.strokeStyle='rgba(0,0,0,.26)'; g.lineWidth=.8; g.stroke(new Path2D('M22 2.4Q24.6 14 20.5 27.6M58 2.4Q55.4 14 59.5 27.6'));
+  g.strokeStyle='rgba(0,0,0,.1)'; g.lineWidth=1.6; g.stroke(new Path2D('M22 30Q27 33 29 39M58 30Q53 33 51 39M24 50Q30 47 34 48M56 50Q50 47 46 48M8 22Q12 22 15 27M72 22Q68 22 65 27'));
+  if (inteiro){ lado(16,64,56,34,.2); lado(19.4,34.4,99,32,.22); lado(45.6,60.6,99,32,.22); g.strokeStyle='rgba(0,0,0,.24)'; g.lineWidth=.8; g.stroke(new Path2D('M40 57V77')); }
+}
+function pintar(cv){
+  const v=cv.dataset.u.split('|'), k={}, inteiro=cv.dataset.f==='1', g=cv.getContext('2d'), e=cv.width/LA; campos.forEach((x,i)=>k[x]=v[i]); k.des=+k.des; if (!g) return; P=P||FORMAS(); const fig=inteiro?P.tudo:P.camisa;
+  g.setTransform(e,0,0,e,0,0); g.clearRect(0,0,LA,AL+4); g.lineJoin='round'; g.strokeStyle='rgba(255,255,255,.3)'; g.lineWidth=2.6; g.stroke(fig);
+  g.save(); g.clip(fig); g.fillStyle='#'+mix(k.a,'000000',.6); g.fillRect(0,0,LA,12);
+  const t=celula(k,cv); if (t){ g.imageSmoothingQuality='high'; g.drawImage(t[0],t[1],t[2],LA,inteiro?AL:AC,0,0,LA,inteiro?AL:AC); } else chapado(g,k);
+  sombra(g,inteiro); g.restore(); g.strokeStyle='rgba(0,0,0,.66)'; g.lineWidth=1.3; g.stroke(fig);
+  if (cv.dataset.t){ g.font='800 25px Archivo,sans-serif'; g.textAlign='center'; g.strokeStyle='#111'; g.lineWidth=5.5; g.strokeText(cv.dataset.t,40,40); g.fillStyle='#fff'; g.fillText(cv.dataset.t,40,40); }
+}
+if (typeof document!=='undefined'){
+  const ver=n=>{ if (n.nodeType!==1) return; if (n.matches('canvas.camisa')) pintar(n); else n.querySelectorAll('canvas.camisa').forEach(pintar); };
+  new MutationObserver(l=>{ for (const m of l) m.addedNodes.forEach(ver); }).observe(document.documentElement,{childList:true,subtree:true});
+  document.fonts?.ready.then(()=>document.querySelectorAll('canvas.camisa[data-t]').forEach(pintar));
+}
+return {kit,goleiro,abertura,tela,mini,pintar,dist,lum,mix,tom,hash,tradicao,carregar,historico,pronto,ANO0};
 })();
 if (typeof module!=='undefined') module.exports=UNI;
