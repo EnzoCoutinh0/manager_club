@@ -63,6 +63,7 @@ function kitEpoca(c,tipo){
   k=pronto({...l[tipo]},s,c.k,c.era<1992); memo.set(s,k); return k;
 }
 function kit(c,ano,tipo=0){
+  if (c.ca) ano=c.ca; // time trazido de uma carreira: o uniforme da temporada dela
   if (c.uk) return kitSel(c,c.ka||ano,tipo); if (c.ks||c.ku) return kitEpoca(c,tipo);
   const s=c.n+'|'+(c.b??c.i??'')+'|'+ano+'|'+tipo; let k=memo.get(s); if (k) return k; if (memo.size>6000) memo.clear();
   const H=historico(c), at=H[0]?.ano===ANO0?H[0]:null;

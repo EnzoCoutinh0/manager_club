@@ -44,6 +44,8 @@ function sorteado(nome,ano,tons){ const r=semente(nome), t=tons, esportivo=ano>=
 function deCodigo(v,nome){ const d=[...v].map(z=>parseInt(z,36)); return {pe:d[0],ca:d[1],es:d[2],ba:d[3],tr:TRD[d[4]]||'terno',...cores(semente(nome)),oc:d[5],bo:d[6]}; }
 // agasalho, moletom, jaqueta e polo saem nas cores do clube
 const doClube=(o,k)=>k&&/agas|molet|jaq|polo|camiseta/.test(o.tr)?{...o,c1:k.a,c2:k.b===k.a?'f4f4f2':k.b,c5:k.a}:o;
-return {TRAJES,CABELOS,BARBAS,CORCAB,CHAPEUS,OCULOS,PORTES,PADRAO,visual,pinta,boneco,retrato,sorteado,deCodigo,doClube};
+// aparência que veio da página de outra pessoa: só passa o que existe aqui
+function confere(o){ const r={...PADRAO}; if (!o||typeof o!=='object') return r; for (const [k,m] of [['pe',C.PELE.length-1],['ca',C.CAB.length-1],['es',12],['ba',4],['oc',2],['bo',3],['cc',1],['cr',1],['po',2]]) if (Number.isInteger(o[k])&&o[k]>=0&&o[k]<=m) r[k]=o[k]; if (TRAJES.some(q=>q[0]===o.tr)) r.tr=o.tr; for (const k of ['c1','c2','c3','c4','c5']) if (/^[0-9a-f]{6}$/i.test(o[k])) r[k]=o[k]; return r; }
+return {TRAJES,CABELOS,BARBAS,CORCAB,CHAPEUS,OCULOS,PORTES,PADRAO,confere,visual,pinta,boneco,retrato,sorteado,deCodigo,doClube};
 })();
 if (typeof module!=='undefined') module.exports=TECNICO;

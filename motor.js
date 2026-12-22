@@ -48,7 +48,7 @@ const MU = (typeof MUNDIAL!=='undefined'?MUNDIAL:require('./mundial.js'))({get G
 const PX = (typeof PROXIMA!=='undefined'?PROXIMA:require('./proxima.js'))({MU,get G(){return G},get D(){return D},SETOR,R:()=>R(),ri,rr,pick,clamp,hash,emb,nomeDe:(...a)=>nomeDe(...a)});
 const SL = (typeof SELECAO!=='undefined'?SELECAO:require('./selecao.js'))({MU,PX,CP,SETOR,get G(){return G},set G(v){G=v},get D(){return D},W:46,R:()=>R(),clamp,pick,emb,msg:(...a)=>msg(...a),data:(...a)=>data(...a),diaAbs:()=>diaAbs(),dm:v=>dm(v),escalar:(...a)=>escalar(...a),forca:c=>forca(c),diaClube:()=>diaClube(null),salTec:()=>VD.salTec(meu()),conquistas:()=>VD.conquistas()});
 // partida rápida: dois times de qualquer época num mundo só deles (amistoso.js)
-const AM = (typeof AMISTOSO!=='undefined'?AMISTOSO:require('./amistoso.js'))({MU,UL,GR,FORM,get G(){return G},set G(v){G=v},get D(){return D},ri,pick,forca:c=>forca(c),escalar:(...a)=>escalar(...a),estadio:c=>estadio(c),lugares:c=>lugares(c),tecDe:i=>VD.tecDe(i),paisC:c=>paisC(c)});
+const AM = (typeof AMISTOSO!=='undefined'?AMISTOSO:require('./amistoso.js'))({MU,UL,GR,FORM,get G(){return G},set G(v){G=v},get D(){return D},ri,pick,forca:c=>forca(c),escalar:(...a)=>escalar(...a),estadio:c=>estadio(c),lugares:c=>lugares(c),tecDe:i=>VD.tecDe(i),paisC:c=>paisC(c),ajeitar:()=>ajeitar(),setores:(...a)=>setores(...a)});
 const naCopa=()=>G?.modo==='copa', art=(c,k)=>MU.art(c,k), Art=(c,k)=>{ const s=art(c,k); return s[0].toUpperCase()+s.slice(1); }; // art: "do Brasil", "da França", "do Flamengo"
 
 // ---------- valores ----------

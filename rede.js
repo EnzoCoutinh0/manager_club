@@ -2,7 +2,7 @@
 // cerca de 20 vezes por segundo; quem entra manda os comandos e desenha o que chega, um pouco no passado para o movimento sair liso.
 // O transporte vem de NUVEM.sala() (na cópia que roda com servidor.js, quem oferece é sala.js), que devolve um objeto com:
 //   presence(campos)  publica o meu estado: cada campo substitui o anterior, null apaga, e tudo junto cabe em 4 KB;
-//   peers()           quem está aqui e o estado de cada um: {peer, sameTab, kind, presence, updatedAt};
+//   peers()           quem está aqui e o estado de cada um: {peer, by, sameTab, kind, presence, updatedAt}. by é a conta da pessoa, se houver;
 //   onPeers(fn, erro) avisa quando algo muda e devolve uma função que para de avisar;
 //   connected()       se este aparelho está ligado aos outros agora.
 // Todo mundo fica num lugar só. A sala de um jogo é um código: quem está nela publica o mesmo código em sl e só olha para quem tem ele.
@@ -10,7 +10,7 @@
 // e comandos, lances e pedaços do time levam número para ninguém repetir nem perder.
 'use strict';
 const REDE=(()=>{
-const V=1, PASSO=50, MAX=3400, hyp=Math.hypot, {cl,L}=CAMPO, agora=()=>performance.now(), TAU=Math.PI*2;
+const V=2, PASSO=50, MAX=3400, hyp=Math.hypot, {cl,L}=CAMPO, agora=()=>performance.now(), TAU=Math.PI*2;
 const FASES=['jogo','parada','gol','meio','fim','penfim'], TIPOS=['saida','lateral','escanteio','meta','falta','penalti'], AN=['','carrinho','cai','salto','pulo','chute','festa'];
 const CMD=new Set(['passe','enfiada','cruzamento','chute','bote','carrinho','troca']);
 // em milésimos de segundo: o intervalo quando alguém não volta, o silêncio que para o jogo, o que já deixa seguir sem a outra pessoa
@@ -33,23 +33,26 @@ const times=J=>J.M.t.map(t=>[t.xi,t.sb,t.men,Object.keys(t.am).map(Number),t.ex,
 
 // ---------- a sala comum e a sala do jogo ----------
 // chave: como o outro lado me reconhece se a internet cair e eu voltar com outra ligação. idPar: a ligação de agora da outra pessoa
-let lobby=null, soltaL=null, sala=null, soltaS=null, nick='', papel='', cod='', ouve=()=>{}, envio=null, chega=null, par='', idPar='', nomeP='', ido=0, largou=false, jogo=0;
+let lobby=null, soltaL=null, ap='', quem=null, rzN=0, rzV=0, sala=null, soltaS=null, nick='', papel='', cod='', ouve=()=>{}, envio=null, chega=null, par='', idPar='', nomeP='', ido=0, largou=false, jogo=0;
 const LET='abcdefghjkmnpqrstuvwxyz23456789', novoCod=n=>Array.from({length:n},()=>LET[Math.random()*LET.length|0]).join(''), COD=/^[a-z0-9]{6}$/, CHAVE=/^[a-z0-9]{10}$/, chave=novoCod(10);
 const tx=(s,n)=>String(s??'').replace(/"/g,"'").replace(/[<>"`\\\u0000-\u001f\u007f-\u009f\u00ad\u200b-\u200f\u2028-\u202e\u2060-\u206f\ufeff]/g,'').trim().slice(0,n).trim();
 const pub=(r,o)=>{ try{ r?.presence(o)?.catch?.(e=>console.warn('sala',e?.code||e)); }catch(e){ console.warn('sala',e?.code||e); } };
 const acha=(l,k)=>{ let b=null; for (const p of l) if (!p.sameTab&&p.presence?.k===k&&(!b||p.updatedAt>b.updatedAt)) b=p; return b; };
 const outro=()=>sala&&par?acha(sala.peers(),par):null, nome=()=>nomeP||'a outra pessoa';
 // abre a sala comum. Devolve false quando esta página não consegue falar com as outras
-async function conectar(n,cb){ nick=tx(n,18)||'Treinador'; ouve=cb; if (!lobby){ const r=await self.NUVEM?.sala?.(); if (!r) return false; if (ouve!==cb||lobby) return true; lobby=r; soltaL=r.onPeers(()=>ouve('gente'),e=>{ const f=ouve; sair(); lobby=null; f('caiu',e?.code); }); } pub(lobby,{n:nick,v:V,le:'livre',ls:null}); return true; }
+// q: um código sorteado que este aparelho guarda, para o placar geral reconhecer quem já jogou contra ele
+async function conectar(n,cb,q){ nick=tx(n,18)||'Treinador'; ouve=cb; ap=CHAVE.test(q)?q:''; if (!lobby){ const r=await self.NUVEM?.sala?.(); if (!r) return false; if (ouve!==cb||lobby) return true; lobby=r; soltaL=r.onPeers(()=>ouve('gente'),e=>{ const f=ouve; sair(); lobby=null; f('caiu',e?.code); }); } pub(lobby,{n:nick,v:V,le:'livre',ls:null}); return true; }
 const gente=()=>lobby?lobby.peers().filter(p=>!p.sameTab&&p.kind!=='agent'&&p.presence?.v===V&&p.presence.n).map(p=>({id:p.peer,n:tx(p.presence.n,18)||'Treinador',e:['sala','jogo'].includes(p.presence.le)?p.presence.le:'livre',s:COD.test(p.presence.ls)?p.presence.ls:'',eu:!!p.isMe})):[];
+// uma frase pronta para a outra pessoa: vai só o número dela na lista de rede_telas.js
+const reage=i=>{ if (sala&&par) pub(sala,{rz:[++rzN,i]}); };
 function rebatiza(n){ nick=tx(n,18)||'Treinador'; pub(lobby,{n:nick}); }
 // x: o código da sala de onde a pessoa saiu porque quis, para o outro lado não ficar esperando a internet dela voltar
-const LIMPO={x:null,com:null,f:null,r:null,ok:null,op:null,ini:null,nao:null,w:null,h:null,z:null,s:null,e:null,te:null,go:null,ev:null,i:null,a:null,pr:null};
+const LIMPO={x:null,q:null,rz:null,com:null,f:null,r:null,ok:null,op:null,ini:null,nao:null,w:null,h:null,z:null,s:null,e:null,te:null,go:null,ev:null,i:null,a:null,pr:null};
 const abre=c=>{ const r=lobby; return {presence:o=>r.presence(o),peers:()=>r.peers().filter(p=>p.presence?.sl===c),onPeers:f=>r.onPeers(f),connected:()=>r.connected?.()}; };
-function entra(c,p){ sair(); if (!lobby) return false; const r=sala=abre(c); cod=c; papel=p; pub(r,{...LIMPO,sl:c,p,n:nick,k:chave}); soltaS=r.onPeers(()=>olha(r)); return true; }
+function entra(c,p){ sair(); if (!lobby) return false; const r=sala=abre(c); cod=c; papel=p; pub(r,{...LIMPO,sl:c,p,n:nick,k:chave,q:ap||null}); soltaS=r.onPeers(()=>olha(r)); return true; }
 function criar(){ const c=novoCod(6), ok=entra(c,'a'); if (ok) pub(lobby,{le:'sala',ls:c}); return ok; }
 function juntar(c){ const ok=COD.test(c)&&entra(c,'b'); if (ok) pub(lobby,{le:'jogo',ls:null}); return ok; }
-function sair(){ const r=sala, c=cod; try{ soltaS?.(); }catch{} sala=soltaS=null; par=idPar=papel=cod=''; envio=chega=null; ido=jogo=0; largou=false; if (r) pub(r,{...LIMPO,sl:null,p:null,k:null,x:c}); if (lobby) pub(lobby,{le:'livre',ls:null}); }
+function sair(){ const r=sala, c=cod; try{ soltaS?.(); }catch{} sala=soltaS=null; par=idPar=papel=cod=''; quem=null; envio=chega=null; ido=jogo=0; largou=false; if (r) pub(r,{...LIMPO,sl:null,p:null,k:null,x:c}); if (lobby) pub(lobby,{le:'livre',ls:null}); }
 function desligar(){ sair(); if (lobby) pub(lobby,{n:null,v:null,le:null,ls:null}); try{ soltaL?.(); }catch{} lobby=soltaL=null; ouve=()=>{}; }
 
 // ---------- a dupla e o time de cada um ----------
@@ -59,7 +62,7 @@ const foiEmbora=()=>!!idPar&&lobby.peers().some(({peer,presence:q})=>peer===idPa
 function olha(r){ if (sala!==r) return; const l=r.peers().filter(p=>!p.sameTab&&p.kind!=='agent'&&CHAVE.test(p.presence?.k)&&p.presence.k!==chave), q=par?acha(l,par):null, antes=par;
   if (par){ if (q){ ido=0; largou=false; idPar=q.peer; nomeP=tx(q.presence.n,18)||nomeP; } else { if (foiEmbora()) largou=true; if (!ido){ ido=agora(); setTimeout(()=>olha(r),SOME+100); } if (!jogo&&(largou||agora()-ido>SOME)) par=''; } }
   if (!par&&!jogo){ const c=l.find(p=>p.presence.p===(papel==='a'?'b':'a')); if (c){ par=c.presence.k; idPar=c.peer; ido=0; largou=false; nomeP=tx(c.presence.n,18); } }
-  const o=outro()?.presence; if (papel==='b'&&o?.com&&o.com!==chave){ sair(); return ouve('cheia'); }
+  const w=outro(), o=w?.presence; if (o){ quem={c:typeof w.by==='string'&&!w.isMe?tx(w.by,120):'',q:CHAVE.test(o.q)?o.q:''}; const z=Array.isArray(o.rz)?o.rz:[0]; if (par!==antes) rzV=z[0]; else if (z[0]&&z[0]!==rzV){ rzV=z[0]; ouve('reacao',int(z[1],0,99)); if (sala!==r) return; } } if (papel==='b'&&o?.com&&o.com!==chave){ sair(); return ouve('cheia'); }
   if (par!==antes){ chega=null; if (papel==='a'){ pub(r,{com:par||null}); pub(lobby,par?{le:'jogo',ls:null}:{le:'sala',ls:cod}); } if (envio){ envio.i=0; manda1(); } ouve(par?'chegou':'saiu'); if (sala!==r) return; }
   if (o){ recebeParte(o); if (envio&&o.r?.[0]===envio.v){ if (o.r[1]===-1&&envio.i){ envio.i=0; manda1(); } else if (o.r[1]===envio.i&&envio.i<envio.l.length-1){ envio.i++; manda1(); } } } ouve('sala'); }
 const b64=u=>{ let s=''; for (const b of u) s+=String.fromCharCode(b); return btoa(s); }, unb64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
@@ -75,22 +78,22 @@ function recebeParte(o){ const f=o.f; if (!Array.isArray(f)||typeof f[3]!=='stri
 function puro(x,n=0){ if (typeof x==='string') return tx(x,60); if (typeof x==='number') return Number.isFinite(x)?x:0; if (typeof x==='boolean'||x==null) return x??null; if (n>7) return null; if (Array.isArray(x)) return x.slice(0,40).map(y=>puro(y,n+1)); const o={}; for (const k of Object.keys(x).slice(0,40)) if (/^[a-z0-9]{1,8}$/i.test(k)) o[k]=puro(x[k],n+1); return o; }
 // uniformes: cores de seis letras, o número do desenho (des) e a figura da camisa numa folha (cel)
 const hex=x=>typeof x==='string'&&/^[0-9a-f]{6}$/i.test(x)?x:'8a968f', camisa=u=>Object.fromEntries(Object.entries(u&&typeof u==='object'?{a:0,b:0,m:0,cal:0,mei:0,des:0,...u}:{a:0,b:0,m:0,cal:0,mei:0,des:0}).map(([k,v])=>[k,k==='des'?int(v,0,40,0):k==='cel'?/^[a-z]?\d{1,5}$/.test(v)?v:null:hex(v)]));
-const NUM={i:[0,99999],a:[0,2100],b:[0,99999],era:[0,2100],ka:[0,2100],ks:[0,2100],by:[0,2100],bo:[1800,2100],fc:[0,99999],fj:[0,99999],pi:[-1,99999],ft:[0,2],nu:[1,99],pe:[0,7],tn:[0,41],y:[0,1]}, PAIS=/^[A-Za-z][A-Za-z-]{1,5}$/;
+const NUM={i:[0,99999],a:[0,2100],b:[0,99999],era:[0,2100],ka:[0,2100],ks:[0,2100],by:[0,2100],bo:[1800,2100],fc:[0,99999],fj:[0,99999],pi:[-1,99999],ft:[0,2],nu:[1,99],pe:[0,7],tn:[0,41],y:[0,1],ca:[0,2300],rl:[0,1]}, PAIS=/^[A-Za-z][A-Za-z-]{1,5}$/;
 const inteiros=(o,...ks)=>{ for (const k of ks) if (o[k]!=null) o[k]=int(o[k],...NUM[k]); return o; }, existe=(o,k)=>typeof k==='string'&&Object.hasOwn(o,k);
 // o time de alguém: a ficha feita em amistoso.js, o uniforme, o esquema e quem começa jogando. Passar duas vezes dá o mesmo resultado
 function limpa(d){ d=puro(d); const f=d?.f, c=f?.c; if (!f||!c?.n||!Array.isArray(c.k)||!Array.isArray(f.js)||f.js.length<11) throw Error('time incompleto');
   f.js=f.js.slice(0,26).map(p=>inteiros({...p,n:String(p?.n||'Jogador'),na:PAIS.test(p?.na)?p.na:'BR',p:(Array.isArray(p?.p)&&p.p.length?p.p:[8]).slice(0,4).map(q=>int(q,0,11)),o:cl(+p?.o||50,20,99),pt:cl(+p?.pt||50,20,99),id:int(p?.id,14,60,25)},'bo','fc','fj','pi','ft','nu','pe','tn','y'));
-  f.f=['h','u','c'].includes(f.f)?f.f:'h'; f.rep=cl(+f.rep||50,20,99); f.pais=PAIS.test(f.pais)?f.pais:'BR'; f.xt=[String(f.xt?.[0]||'Estádio'),int(f.xt?.[1],100,200000,30000)]; inteiros(f,'i','a'); inteiros(c,'b','era','ka','ks'); if (f.tec) inteiros(f.tec,'by','fc','tn');
+  f.f=['h','u','c'].includes(f.f)?f.f:'h'; f.rep=cl(+f.rep||50,20,99); f.pais=PAIS.test(f.pais)?f.pais:'BR'; f.xt=[String(f.xt?.[0]||'Estádio'),int(f.xt?.[1],100,200000,30000)]; inteiros(f,'i','a','ca'); inteiros(c,'b','era','ka','ks','ca'); if (f.tec){ inteiros(f.tec,'by','fc','tn','rl'); if (f.tec.vis) f.tec.vis=typeof TECNICO==='undefined'?null:TECNICO.confere(f.tec.vis); }
   c.k=[hex(c.k[0]),hex(c.k[1])]; if (c.uk!=null) c.uk=Array.isArray(c.uk)?c.uk.slice(0,3).map(camisa):null; if (c.ku!=null) c.ku=Array.isArray(c.ku)?c.ku.slice(0,3).map(u=>Array.from({length:7},(_,i)=>i===5?int(u?.[5],0,40,0):hex(u?.[i]))):null; for (const k of ['n','nb','sg','sgl','nac']) if (c[k]!=null) c[k]=String(c[k]); if (!existe(MC.FORM,c.fm)) c.fm='4-4-2';
   const xi=d.xi; return {f,kt:int(d.kt,0,2),fm:existe(MC.FORM,d.fm)?d.fm:c.fm,xi:Array.isArray(xi)&&xi.length===11&&xi.every(i=>Number.isInteger(i)&&i>=0&&i<f.js.length)&&new Set(xi).size===11?xi:null}; }
 // um código curto do conteúdo: se os dois lados têm o mesmo, estão vendo os mesmos times e as mesmas regras
 const marca=o=>{ const s=JSON.stringify(o); let h=2166136261, g=5381; for (let i=0;i<s.length;i++){ const c=s.charCodeAt(i); h=Math.imul(h^c,16777619); g=Math.imul(g,33)^c; } return (h>>>0).toString(36)+(g>>>0).toString(36); };
 
 // ---------- as regras e a partida ----------
-// quem criou a sala escolhe as regras. n é o número do jogo na sala
-const DUR=[240,360,600,900], CLI=['sorte','sol','tarde','noite','chuva','temporal','neve'], regras=o=>({n:int(o?.n,1,9999),emp:int(o?.emp,0,2),neu:int(o?.neu,0,1),ig:int(o?.ig,0,1),dur:DUR.includes(o?.dur)?o.dur:360,cl:CLI.includes(o?.cl)?o.cl:'sorte'});
+// quem criou a sala escolhe as regras. n é o número do jogo na sala; so: 1 para jogar só a disputa de pênaltis
+const DUR=[240,360,600,900], CLI=['sorte','sol','tarde','noite','chuva','temporal','neve'], regras=o=>({n:int(o?.n,1,9999),so:int(o?.so,0,1,0),emp:int(o?.emp,0,2),neu:int(o?.neu,0,1),ig:int(o?.ig,0,1),dur:DUR.includes(o?.dur)?o.dur:360,cl:CLI.includes(o?.cl)?o.cl:'sorte'});
 // o mundo com os dois times e a partida pronta. Os dois aparelhos chegam ao mesmo jogo porque partem das mesmas fichas; o clima sorteado e o clássico vêm de quem criou a sala
-function partida(pac,eu,op,ini){ const fs=pac.map(p=>p.f), AM=MC.AM; AM.montar(op.ig?AM.igualar(fs):fs,{eu,kt:pac.map(p=>p.kt),fm:pac[eu].fm}); const jg=AM.jogo({emp:op.emp,neutro:op.neu,cl:op.cl,cla:ini?.cla?tx(ini.cla,160):null}), c=ini?.cl; jg.comp='Partida pela internet'; if (c) jg.cl={t:Object.hasOwn(MC.CLIMAS,c.t)?c.t:'sol',temp:int(c.temp,-30,50,20),noite:c.noite?1:0,tarde:c.tarde?1:0,v:[0,1].map(i=>cl(+c.v?.[i]||0,-6,6))};
+function partida(pac,eu,op,ini){ const fs=pac.map(p=>p.f), AM=MC.AM; AM.montar(op.ig?AM.igualar(fs):fs,{eu,kt:pac.map(p=>p.kt),fm:pac[eu].fm}); const jg=AM.jogo({emp:op.so?2:op.emp,neutro:op.neu,cl:op.cl,cla:ini?.cla?tx(ini.cla,160):null,...(op.so?{so:'pen'}:{})}), c=ini?.cl; jg.comp='Partida pela internet'; if (c) jg.cl={t:Object.hasOwn(MC.CLIMAS,c.t)?c.t:'sol',temp:int(c.temp,-30,50,20),noite:c.noite?1:0,tarde:c.tarde?1:0,v:[0,1].map(i=>cl(+c.v?.[i]||0,-6,6))};
   const M=MC.criarPartida(jg); M.t.forEach((t,l)=>{ const e=MC.G.C[t.c].e, p=pac[l]; t.fm=p.fm; t.xi=p.xi?p.xi.map(i=>e[i]):MC.escalar(e,p.fm); t.bc=MC.reservas(MC.G.C[t.c],t.xi); for (const i of e) t.en[i]=100; Object.assign(t,{men:2,est:0,press:0,bat:{},cap:MC.capitao(t.xi)?.i??null}); }); return M; }
 
 // ---------- os recados na tela enquanto falta o outro lado ----------
@@ -159,6 +162,6 @@ function visitante(n){ jogo=n; const t0=agora(), J2={ctl:-1,ent:{x:0,y:0,cor:0},
 // a partida acabou deste lado: a sala volta a aceitar mudança e, se a outra pessoa já tinha ido, fica sabendo agora
 function acabou(){ if (!jogo) return; jogo=0; pub(sala,papel==='a'?{s:null,e:null,te:null,go:null,ev:null}:{i:null,a:null,pr:null}); if (sala) olha(sala); }
 
-return {conectar,gente,rebatiza,criar,juntar,sair,desligar,enviarTime,publica:o=>pub(sala,o),anfitriao,visitante,acabou,limpa,marca,regras,partida,DUR,CLI,tx,int,foto,lerFoto,get dele(){return outro()?.presence||null},get nome(){return nome()},get nick(){return nick},get papel(){return papel},get par(){return par},get on(){return !!lobby},get sala(){return !!sala},get cod(){return cod}};
+return {conectar,gente,reage,novoCod,rebatiza,criar,juntar,sair,desligar,enviarTime,publica:o=>pub(sala,o),anfitriao,visitante,acabou,limpa,marca,regras,partida,DUR,CLI,tx,int,foto,lerFoto,get dele(){return outro()?.presence||null},get nome(){return nome()},get quem(){return quem},get nick(){return nick},get papel(){return papel},get par(){return par},get on(){return !!lobby},get sala(){return !!sala},get cod(){return cod}};
 })();
 if (typeof module!=='undefined') module.exports=REDE;

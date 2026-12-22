@@ -76,6 +76,7 @@ Depois abra `http://localhost:8000`. O servidor só precisa do [Node](https://no
 
 - Dois times de qualquer época num jogo só: os 50 da Ultraliga, as seleções de todas as Copas e os clubes de hoje. A busca aceita time, país, ano ou nome de jogador.
 - 15 duelos prontos, como o Flamengo de 1981 contra o de 2019 e a final de 1970 de novo, e um sorteio de confrontos parelhos.
+- O time da sua carreira também entra, com o elenco, os titulares, o esquema e o uniforme de agora.
 - Você escolhe o lado que dirige, os titulares, o esquema, o uniforme, o clima, o estádio, o que vale em caso de empate e se as forças são as reais ou iguais.
 - Só os pênaltis: cinco cobranças para cada lado, com a lista de quem bateu. Na hora de defender, você escolhe o canto do goleiro.
 - Dois jogadores no mesmo teclado, cada um com um time, com trocas e postura de cada lado no intervalo.
@@ -85,6 +86,9 @@ Depois abra `http://localhost:8000`. O servidor só precisa do [Node](https://no
 
 - Cada um no seu aparelho, com o seu time: quem cria a sala escolhe as regras e joga em casa, quem entra aparece na lista e confirma.
 - Placar, lances, intervalo, trocas, postura, pênaltis, notas e resultado iguais para os dois, e revanche no fim.
+- Partida completa ou só os pênaltis. O time da sua carreira também pode jogar.
+- Placar geral com cada pessoa: vitórias, empates, derrotas, gols e o último resultado, guardados no aparelho.
+- Reações rápidas durante o jogo, como "Golaço!" e "Que defesa!". Quem não quiser ver desliga na pausa.
 - Os comandos de quem entrou são julgados pelo que a pessoa via na tela dela, então a demora da internet não dá vantagem a ninguém.
 - Se a internet de alguém cai, o jogo espera. Se a pessoa não volta ou sai, quem ficou termina a partida contra o computador.
 
@@ -119,6 +123,8 @@ Depois abra `http://localhost:8000`. O servidor só precisa do [Node](https://no
 | P | Pausar |
 
 No pênalti, W e S escolhem o canto, tanto para chutar quanto para o seu goleiro. Com a bola na mão do goleiro, aponte: J passa e K lança longe. No celular, os botões aparecem na tela.
+
+Contra um amigo, as teclas de 1 a 8 mandam uma reação. No celular, toque no nome da outra pessoa e escolha.
 
 Dois no mesmo teclado:
 
