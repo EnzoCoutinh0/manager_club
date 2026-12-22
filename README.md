@@ -20,11 +20,12 @@ Depois abra `http://localhost:8000`. O servidor só precisa do [Node](https://no
 
 **Mundo**
 
-- 2.376 clubes em 184 ligas de cerca de 100 países, cada um com copa nacional.
-- 57.918 jogadores reais em 2.104 clubes, com os elencos de 2026/27, e cerca de mil jogadores sem clube no mercado.
-- 11.980 fotos reais, com autor e licença na ficha de cada jogador.
-- Nome, lugares e ano de fundação reais dos estádios e clubes, e 1.964 treinadores reais, que são demitidos e trocam de clube ao longo da carreira.
-- Torneios continentais com o formato e, na primeira temporada, os participantes reais: Liga dos Campeões, Liga Europa e Liga Conferência com fase de liga de 36 clubes, Libertadores e Sul-Americana com prévia, grupos e mata-mata em ida e volta, e as copas da Concacaf, da África e da Ásia.
+- 4.090 clubes em 306 ligas de 224 países e territórios, cada um com copa nacional.
+- 75.108 jogadores reais em 3.150 clubes, com os elencos de 2026/27, e cerca de mil jogadores sem clube no mercado.
+- 14.158 fotos reais, com autor e licença na ficha de cada jogador. Quem não tem foto livre ganha um retrato desenhado, com tom de pele, corte de cabelo, barba e a camisa do clube.
+- Foto e aparência de qualquer jogador podem ser trocadas na ficha dele: uma imagem sua, várias de uma vez pelo nome do arquivo, ou pele, cabelo, barba, faixa e formato do rosto no editor. As imagens ficam só no aparelho.
+- Nome, lugares e ano de fundação reais dos estádios e clubes, e 2.911 treinadores reais, que são demitidos e trocam de clube ao longo da carreira.
+- Torneios continentais com o formato e, na primeira temporada, os participantes reais: Liga dos Campeões, Liga Europa e Liga Conferência com fase de liga de 36 clubes, Libertadores e Sul-Americana com prévia, grupos e mata-mata em ida e volta, e as copas da Concacaf, da América Central, do Caribe, da África, da Ásia e da Oceania.
 - Recopa, Supercopa da UEFA, supercopas nacionais, Copa Intercontinental todo ano e Mundial de Clubes com 32 times em 2029 e 2033.
 - Prorrogação e pênaltis, chave do mata-mata, artilheiros e galeria de campeões de cada copa.
 
@@ -95,7 +96,9 @@ Depois abra `http://localhost:8000`. O servidor só precisa do [Node](https://no
 
 **Partida**
 
-- Partida jogável em pixel art, no teclado ou no celular, com jogadores de corpo inteiro em 48 movimentos, o uniforme real, número, cabelo e sombra.
+- Partida jogável em pixel art, no teclado ou no celular, com jogadores de corpo inteiro em 48 movimentos, o uniforme real e número.
+- Cada boneco se parece com o jogador: pele, altura, barba e 21 tipos de cabelo, lidos da foto dele. A foto de quem você controla fica no canto da tela.
+- Imagem em alta definição, que baixa sozinha em aparelho lento. Na pausa dá para escolher.
 - Estádio com o tamanho do clube, torcida nas cores do time, árbitros, bancos, placas, dia e noite, e chuva, neve, vento e calor que mudam o ritmo do jogo.
 - Passe, enfiada, cruzamento e saída do goleiro calculados pelo tempo da bola e pela corrida de cada jogador. O companheiro vai ao encontro da bola e o rival pode cortar.
 - Drible com corte, pedalada, caneta e lençol, tabela com o companheiro, e gol de cabeça, voleio, bicicleta, peixinho, cavadinha, olímpico ou entrando com a bola nos pés.
@@ -180,6 +183,8 @@ Este repositório só tem código e dados livres. Ficam de fora os escudos dos c
 | `campo.js` | Partida jogável: física, passes, goleiros e inteligência dos times |
 | `treino.js` | Lições do treino dos controles |
 | `corpo.js` | Desenho dos jogadores: corpo, movimentos, uniforme e cabelo |
+| `rosto.js` | Desenho do rosto: pele, olhos, 21 cortes de cabelo e barba |
+| `aparencia.js` | Aparência de cada jogador, fotos da pessoa e o editor |
 | `cena.js` | Desenho do estádio: gramado, torcida, bancos, placas e clima |
 | `jogar.js` | Câmera, replay, teclado e toque |
 | `som.js` | Som da partida: torcida, cantos e lances |
@@ -188,6 +193,7 @@ Este repositório só tem código e dados livres. Ficam de fora os escudos dos c
 | `elencos.js` | Jogadores fictícios para completar clubes |
 | `jogadores_livres.json` | Jogadores reais |
 | `fotos_livres.json`, `img/` | Fotos dos jogadores em folhas de 100 rostos |
+| `caras.json` | Aparência lida das fotos das Copas e da Ultraliga, a de jogadores conhecidos sem foto e uma amostra por país |
 | `creditos.json` | Autor, licença e arquivo original de cada foto |
 | `mundo.json` | Países, ligas, clubes e cores |
 | `clubes.json` | Estádio, lugares, treinador e fundação de cada clube, na ordem de `mundo.json` |

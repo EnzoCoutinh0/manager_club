@@ -9,7 +9,7 @@ const on=()=>!!x.D?.ultra;
 // ---------- o mundo ----------
 // u: ultra.json. M: o mundo normal, de onde vêm os países e as cores dos clubes
 function mundo(u,M){
-  const paises=M.paises.filter(c=>c[0]!=='x'), UL=paises.length, conf=M.conf.slice(0,UL).concat('U'); paises.push('UL'); const cp=u.p.map(c=>paises.indexOf(c)), J=[];
+  const paises=M.paises.slice(0,M.v1?.p).filter(c=>c[0]!=='x'), UL=paises.length, conf=M.conf.slice(0,UL).concat('U'); paises.push('UL'); const cp=u.p.map(c=>paises.indexOf(c)), J=[];
   const linha=(j,c)=>[j[0],cp[j[1]],j[2],ANO-j[4],j[5],j[6],j[7],c<0?ANO:ANO+1+hash(j[0]+j[4])%4,c,-1];
   let k=0; u.t.forEach((t,c)=>{ for (let i=0;i<t[12];i++) J.push(linha(u.j[k++],c)); }); u.l.forEach(j=>J.push(linha(j,-1)));
   const m={paises,conf,ligas:[[NOME,UL,1]],clubes:u.t.map(t=>[t[0]+' '+t[1],0,M.clubes[t[2]][2],M.clubes[t[2]][3]]),reais:null,ultra:1,T:u.t,F:u.j.concat(u.l),O:u.o,H:u.h||[],

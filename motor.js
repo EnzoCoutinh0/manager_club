@@ -135,7 +135,7 @@ const lotacao=(c,oc)=>oc*Math.min(1,capac(c.rep)*1.9/lugares(c));
 const nomeTec=(i,s=0)=>nomeDe(D.ultra?paisC(G.C[i]):D.ligas[G.C[i].l][1],700000+i+s*131,1968+(i*7+s)%22);
 const PAL=[['c8102e','ffffff'],['0a4da2','ffffff'],['00703c','ffffff'],['ffd100','111111'],['111111','ffffff'],['ffffff','c8102e'],['6cc5f0','ffffff'],['f58220','111111'],['7b1e3b','ffffff'],['ffffff','0a4da2'],['582c83','ffffff'],['0a2550','ffd100'],['d6001c','111111'],['ffffff','00703c'],['0057b8','ffd100'],['d6001c','0a2550']];
 function mundoBase(){
-  G={v:1,ano:2027,sem:0,fase:0,P:[],C:[],L:[],cups:[],msgs:[],nid:1,not:[],hist:[],rec:[],trans:[],inj:new Set(),vis:{}};
+  G={v:1,mv:D.mv||1,ano:2027,sem:0,fase:0,P:[],C:[],L:[],cups:[],msgs:[],nid:1,not:[],hist:[],rec:[],trans:[],inj:new Set(),vis:{}};
   D.clubes.forEach((c,i)=>{ const h=hash(c[0]+i), k=c[2]?[c[2],c[3]]:PAL[h%PAL.length]; G.C.push({i,n:c[0],l:c[1],k,e:[],fm:pick(['4-3-3','4-4-2','4-2-3-1','4-2-3-1','4-3-3','3-5-2','4-1-4-1']),t:[0,0,0,0,0,0]}); });
   D.J.forEach((j,i)=>{ const p={i,n:j[0],na:j[1],p:[...j[2]].map(x=>x.charCodeAt(0)-65),by:j[3],o:j[4],pt:j[5],ft:j[6],ce:Math.max(j[7],2027),c:j[8],par:j[9],g:0,as:0,j:0}; G.P.push(p); if (p.c>=0) G.C[p.c].e.push(i); });
   D.ligas.forEach((l,i)=>G.L.push({i,n:l[0],p:l[1],d:l[2],c:[]}));
@@ -175,8 +175,9 @@ const folha = () => meu().e.reduce((s,i)=>s+salario(G.P[i]),0);
 
 // ---------- calendário ----------
 function pernas(n){ return n<=4?8:n<=6?6:n<=10?4:n===12?3:n<=24?2:1; }
-function rodadas(ord){ const n=ord.length, base=[]; let a=ord.slice(); for (let r=0;r<n-1;r++){ const g=[]; for (let i=0;i<n/2;i++){ const x=a[i],y=a[n-1-i]; g.push((i===0?r%2:i%2)?[y,x]:[x,y]); } base.push(g); a=[a[0],a[n-1],...a.slice(1,n-1)]; }
-  const out=[]; for (let k=0;k<pernas(n);k++) base.forEach(g=>out.push(k%2?g.map(([x,y])=>[y,x]):g)); return out; }
+// com número ímpar de clubes entra um lugar vazio (-1): quem cai contra ele folga na rodada
+function rodadas(ord){ const q=ord.length, base=[]; let a=q%2?ord.concat(-1):ord.slice(); const n=a.length; for (let r=0;r<n-1;r++){ const g=[]; for (let i=0;i<n/2;i++){ const x=a[i],y=a[n-1-i]; if (x>=0&&y>=0) g.push((i===0?r%2:i%2)?[y,x]:[x,y]); } base.push(g); a=[a[0],a[n-1],...a.slice(1,n-1)]; }
+  const out=[]; for (let k=0;k<pernas(q);k++) base.forEach(g=>out.push(k%2?g.map(([x,y])=>[y,x]):g)); return out; }
 const semanaDe=(r,R)=>1+Math.round(r*(W-1)/Math.max(1,R-1));
 // l.sm diz qual rodada cai em cada momento do ano (semana*2 + fase). Carreiras antigas terminam a temporada no calendário delas.
 function montarLiga(l){ if (!l.ord) l.ord=emb(l.c.slice()); l.fx=rodadas(l.ord); l.sm={}; const n=l.fx.length; (G.cal===2?CP.rodadasNoAno(n,W,G.ano):l.fx.map((_,r)=>semanaDe(r,n)*2)).forEach((s,r)=>l.sm[s]=r); if (!l.res) l.res=[]; }
@@ -562,7 +563,7 @@ function exportarCar(){ const J=D.J, n0=J.length, P=G.P, meusE=G.livre?[]:meu().
   const nb=P.filter(p=>p.y&&(p.i>=n0||!fora(p))), nv={i:[],n:[],na:[],p:[],by:[],ft:[]}, ex={}; let ant=0; for (const p of nb){ const f=fora(p); nv.i.push(p.i-ant); ant=p.i; nv.n.push(f||p.n===nomeDe(p.na,p.i,p.by)?0:p.n); nv.na.push(f?0:p.na); nv.p.push(f?5:p.p.length>1?p.p.join(' '):p.p[0]); nv.by.push(f?0:p.by-2000); nv.ft.push(f?0:p.ft); } meusE.forEach(i=>{ const p=P[i], z={}; for (const k of EXTRA) if (p[k]!=null) z[k]=p[k]; ex[i]=[p.w,p.en,p.mo,p.le||0,p.su||0,p.am||0,p.lst||0,Math.round(p.o*1000)/1000,...(Object.keys(z).length?[z]:[])]; });
   const pp={}; P.forEach((p,i)=>{ if (p.pp&&!fora(p)) pp[i]=p.p; }); const {P:_,C,L,_cl,inj,vagos,...r}=G;
   return JSON.stringify({r:{...r,_cl},K,nv,ex,pp,inj:[...inj].map(i=>[i,P[i].le||0]),C:C.map(c=>[c.l,c.fm,c.t,Math.round(c.rep*100)/100,c.en==null?-1:Math.round(c.en),c.ud||0,c.ban||0,...(c.sus?.size?[[...c.sus].map(i=>[i,P[i].su||0])]:[])]),L:L.map(l=>[l.c,l.ord,l.res]),n0,f:3}); }
-function importar(s){ const x=JSON.parse(s), J=D.J; if (x.modo==='copa') return void MU.importar(x); if (x.n0!==J.length) throw new Error('versão antiga'); mundoBase(); const n0=x.n0, novo=x.f===3; G.C.forEach(c=>c.e=[]); if (novo){ const v=x.nv; let i=0; v.i.forEach((d,k)=>{ i+=d; const by=v.by[k]+2000; G.P[i]={i,n:v.n[k]||nomeDe(v.na[k],i,by),na:v.na[k],p:String(v.p[k]).split(' ').map(Number),by,ft:v.ft[k],y:1}; }); } else x.nv.forEach((v,k)=>G.P.push({i:n0+k,n:v[0],na:v[1],p:v[2].split(',').map(Number),by:v[3],ft:v[4],y:1}));
+function importar(s){ const x=JSON.parse(s); let J=D.J; if (x.modo==='copa') return void MU.importar(x); if (x.n0!==J.length){ const w=D.outro?.(x.n0); if (!w) throw new Error('versão antiga'); carregar(...w); J=D.J; } mundoBase(); const n0=x.n0, novo=x.f===3; G.C.forEach(c=>c.e=[]); if (novo){ const v=x.nv; let i=0; v.i.forEach((d,k)=>{ i+=d; const by=v.by[k]+2000; G.P[i]={i,n:v.n[k]||nomeDe(v.na[k],i,by),na:v.na[k],p:String(v.p[k]).split(' ').map(Number),by,ft:v.ft[k],y:1}; }); } else x.nv.forEach((v,k)=>G.P.push({i:n0+k,n:v[0],na:v[1],p:v[2].split(',').map(Number),by:v[3],ft:v[4],y:1}));
   const {P,C,L}=G, K=x.K; P.forEach((p,i)=>{ const b=i<n0?J[i]:null;
     if (novo){ p.c=b&&!K.c[i]?b[8]:K.c[i]-3; const f=p.c===-2; p.pt=b?b[5]+K.pt[i]:K.pt[i]; p.ce=(b?Math.max(b[7],2027):2000)+K.ce[i]; p.par=b?(K.par[i]?K.par[i]-2:b[9]):K.par[i]-1; p.g=K.g[i]; p.as=K.as[i]; p.j=K.j[i]; if (K.am[i]) p.am=K.am[i]; p.o=((b?b[4]*10:0)+K.o[i])/10; if (f) p.o=p.pt=0; }
     else { for (const k in K) p[k]=K[k][i]; p.o/=x.f||10; }
