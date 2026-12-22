@@ -30,12 +30,12 @@ function carregar(d,x){ memo.clear(); base=d&&{c:d.c,h:d.h,x:{}}; ind=x||null; l
 // histórico do clube, do mais novo para o mais velho: [{ano,rot,k:[casa,fora,terceira]}]
 const veste=(l,p)=>(k,n)=>{ if (k&&l?.[n]) k.cel=p+parseInt(l[n],36); return k; };
 function historico(c){
-  if (!base||c.i==null) return [];
-  if (base.x[c.i]) return base.x[c.i];
-  const o=[], h={}; for (const t of (ind?.h[c.i]||'').split(';')) if (t) h[t.slice(0,4)]=t.slice(5).split(',');
-  if (base.c[c.i]) o.push({ano:ANO0,rot:'2026/27',k:base.c[c.i].split(',').map(abrir).map(veste(ind?.c[c.i]?.split(','),'c'))});
-  for (const t of (base.h[c.i]||'').split(';').filter(Boolean).reverse()){ const [r,k]=t.split(':'); o.push({ano:+r.slice(0,4),rot:r,k:k.split(',').map(abrir).map(veste(h[r.slice(0,4)],'h'))}); }
-  return base.x[c.i]=o;
+  const n=c.b??c.i; if (!base||n==null) return []; // c.b: o clube de hoje de um time que está em outro mundo
+  if (base.x[n]) return base.x[n];
+  const o=[], h={}; for (const t of (ind?.h[n]||'').split(';')) if (t) h[t.slice(0,4)]=t.slice(5).split(',');
+  if (base.c[n]) o.push({ano:ANO0,rot:'2026/27',k:base.c[n].split(',').map(abrir).map(veste(ind?.c[n]?.split(','),'c'))});
+  for (const t of (base.h[n]||'').split(';').filter(Boolean).reverse()){ const [r,k]=t.split(':'); o.push({ano:+r.slice(0,4),rot:r,k:k.split(',').map(abrir).map(veste(h[r.slice(0,4)],'h'))}); }
+  return base.x[n]=o;
 }
 // sorteio com semente: o mesmo clube, ano e tipo dão sempre o mesmo uniforme
 const sorte=s=>{ let t=hash(s); return ()=>{ t=t+0x6D2B79F5|0; let r=Math.imul(t^t>>>15,1|t); r=r+Math.imul(r^r>>>7,61|r)^r; return ((r^r>>>14)>>>0)/4294967296; }; };
@@ -63,8 +63,8 @@ function kitEpoca(c,tipo){
   k=pronto({...l[tipo]},s,c.k,c.era<1992); memo.set(s,k); return k;
 }
 function kit(c,ano,tipo=0){
-  if (c.uk) return kitSel(c,ano,tipo); if (c.ks||c.ku) return kitEpoca(c,tipo);
-  const s=c.n+'|'+(c.i??'')+'|'+ano+'|'+tipo; let k=memo.get(s); if (k) return k; if (memo.size>6000) memo.clear();
+  if (c.uk) return kitSel(c,c.ka||ano,tipo); if (c.ks||c.ku) return kitEpoca(c,tipo);
+  const s=c.n+'|'+(c.b??c.i??'')+'|'+ano+'|'+tipo; let k=memo.get(s); if (k) return k; if (memo.size>6000) memo.clear();
   const H=historico(c), at=H[0]?.ano===ANO0?H[0]:null;
   k=ano<=ANO0&&at?.k[tipo]?pronto(at.k[tipo],s):H.some(e=>e.k[0])?futuro(c,ano,tipo,H,s):estimado(c,ano,tipo); memo.set(s,k); return k;
 }
@@ -96,8 +96,9 @@ function estimado(c,ano,tipo,casa0){
   return {...pronto({a,b,m:r()<.25?b:a,des,cal,mei},s,c.k),est:true};
 }
 // os dois uniformes de uma partida: o visitante troca se as camisas se parecem
-function par(c0,c1,ano){ const k0=kit(c0,ano,0); let k1=kit(c1,ano,0); if (dist(k0.a,k1.a)<95||k0.des&&dist(k0.b,k1.a)<60||k1.des&&dist(k1.b,k0.a)<60){ k1=kit(c1,ano,1); if (dist(k0.a,k1.a)<95) k1=kit(c1,ano,2); if (dist(k0.a,k1.a)<95) k1={...k1,a:lum(k0.a)>128?'16181d':'ffffff',b:lum(k0.a)>128?'ffffff':'16181d',m:null,cel:null,mod:null,des:0}; } return [k0,k1]; }
-const goleiro=(c,ano,o)=>{ const h=hash('gk'+c.n+ano), a=(c.sg&&ano<1990?['2f3338','f2cf3a','7d868c','2d6a41','1d3f78','a9b0b4']:['f5821f','8dd62f','ffd21f','e84fa0','31c3d6','7a7f87']).slice(h%3).concat('f5821f','2f3338').find(x=>dist(x,o||'000000')>120)||'8dd62f', x=h>>>5&1?a:'111111'; return pronto({a,b:'111111',c:'ffffff',m:a,des:h>>>7&3||c.sg&&ano<1992?0:9,cal:x,mei:x},'gk'+c.n+ano,[],c.sg&&ano<1992); };
+// kt: o uniforme que a pessoa escolheu (0 casa, 1 fora, 2 terceiro); o visitante troca se as cores baterem
+function par(c0,c1,ano){ const k0=kit(c0,ano,c0.kt||0); let k1=kit(c1,ano,c1.kt||0); if (dist(k0.a,k1.a)<95||k0.des&&dist(k0.b,k1.a)<60||k1.des&&dist(k1.b,k0.a)<60){ k1=kit(c1,ano,c1.kt===1?0:1); if (dist(k0.a,k1.a)<95) k1=kit(c1,ano,c1.kt===2?0:2); if (dist(k0.a,k1.a)<95) k1={...k1,a:lum(k0.a)>128?'16181d':'ffffff',b:lum(k0.a)>128?'ffffff':'16181d',m:null,cel:null,mod:null,des:0}; } return [k0,k1]; }
+const goleiro=(c,ano,o)=>{ const y=c.ka||c.era||(c.sg?ano:9999), h=hash('gk'+c.n+ano), a=(y<1990?['2f3338','f2cf3a','7d868c','2d6a41','1d3f78','a9b0b4']:['f5821f','8dd62f','ffd21f','e84fa0','31c3d6','7a7f87']).slice(h%3).concat('f5821f','2f3338').find(x=>dist(x,o||'000000')>120)||'8dd62f', x=h>>>5&1?a:'111111'; return pronto({a,b:'111111',c:'ffffff',m:a,des:h>>>7&3||y<1992?0:9,cal:x,mei:x},'gk'+c.n+ano,[],y<1992); };
 
 // a tela de abertura usa uma folha pequena, só com os clubes que aparecem nela
 const abertura=c=>{ const k=kit(c,ANO0,0), n=ind?.d?.[c.i]; return n!=null?{...k,cel:'d'+n}:k; };

@@ -14,15 +14,15 @@ const SEM=new Set('Angola|Cabo Verde|Camarões|Cuba|Curaçao|El Salvador|Gana|Ho
 const genero=n=>SEM.has(n)?'':/^(Estados|Emirados)/.test(n)?'os':/^(Índias|Ilhas|Filipinas|Comores)/.test(n)?'as':/^(Alemanha|Macedônia|Papua|Costa|Nova|Coreia|RD |África|Arábia|União|Guiné|Bósnia|Irlanda|Sérvia|Rep)/.test(n)||/a$/.test(n)&&!/^(Quênia|Camboja|Sri)/.test(n)?'a':'o';
 const CONT={o:{o:'o ',a:'a ',os:'os ',as:'as ','':''},do:{o:'do ',a:'da ',os:'dos ',as:'das ','':'de '},no:{o:'no ',a:'na ',os:'nos ',as:'nas ','':'em '},ao:{o:'ao ',a:'à ',os:'aos ',as:'às ','':'a '},pelo:{o:'pelo ',a:'pela ',os:'pelos ',as:'pelas ','':'por '}};
 const FEM=new Set('Juventus|Inter|Roma|Lazio|Fiorentina|Atalanta|Sampdoria|Udinese|Salernitana|Cremonese|Reggiana|Casertana|Sambenedettese|Carrarese|Juve Stabia|Virtus Entella|Triestina|Juventus Next Gen|Inter U23|Portuguesa|Portuguesa (RJ)|Ponte Preta|Chapecoense|Ferroviária|Inter de Limeira|Juazeirense|Real Sociedad|Real Sociedad B|Universidad Católica|Universidad Católica (EQU)|Universidad de Chile|LDU Quito|Académica|Oliveirense|Academia Puerto Cabello'.split('|'));
-const art=(c,k)=>CONT[k][c.sg?genero(c.n):FEM.has(c.nb||c.n)?'a':'o']+c.n, plural=c=>!!c.sg&&genero(c.n).length===2;
+const art=(c,k)=>CONT[k][c.sg?genero(c.nb||c.n):FEM.has(c.nb||c.n)?'a':'o']+c.n, plural=c=>!!c.sg&&genero(c.nb||c.n).length===2;
 
 // ---------- regras de cada época ----------
 // pv pontos por vitória · sb trocas · sx troca a mais na prorrogação · am amarelos para suspender · limpa quando os amarelos zeram
-// cr desempate no grupo · rep jogo extra no mata-mata empatado · des jogo desempate na vaga do grupo
-function regras(a,hoje){ const z=hoje?2030:a; return {hoje:hoje?1:0,pv:z<1994?2:3,sb:z<1970?0:z<1998?2:z<2022?3:5,sx:z>=2018?1:0,am:z<1970?0:2,limpa:z<1994?0:z<2010?1:z<2026?2:3,cr:z<1970?'media':z<2026?'saldo':'direto',rep:z<=1938?1:0,des:z<1962?1:0}; }
+// cr desempate no grupo · rep jogo extra no mata-mata empatado · des jogo desempate na vaga do grupo · ouro gol de ouro na prorrogação
+function regras(a,hoje){ const z=hoje?2030:a; return {hoje:hoje?1:0,pv:z<1994?2:3,sb:z<1970?0:z<1998?2:z<2022?3:5,sx:z>=2018?1:0,am:z<1970?0:2,limpa:z<1994?0:z<2010?1:z<2026?2:3,cr:z<1970?'media':z<2026?'saldo':'direto',rep:z<=1938?1:0,des:z<1962?1:0,...(z===1998||z===2002?{ouro:1}:{})}; }
 const CRIT={media:'média de gols (feitos divididos por sofridos)',saldo:'saldo de gols, depois gols marcados',direto:'confronto direto, depois saldo de gols'};
 function txRegras(r,a){ const o=[`Vitória vale ${r.pv} pontos.`, r.sb?`${r.sb} substituições por jogo${r.sx?', mais uma na prorrogação':''}.`:'Ninguém pode ser substituído: quem se machuca deixa o time com um a menos.', r.am?`Dois amarelos ou um vermelho suspendem por um jogo.${[' Os amarelos nunca zeram.',' Os amarelos zeram depois dos grupos.',' Os amarelos zeram depois das quartas.',' Os amarelos zeram depois dos grupos e depois das quartas.'][r.limpa]}`:'Ainda não existiam cartões. O árbitro só expulsava.', `Desempate no grupo: ${CRIT[r.cr]}.`];
-  if (r.des) o.push('Dois times empatados em pontos na última vaga do grupo fazem um jogo desempate.'); if (r.rep) o.push('Mata-mata empatado depois da prorrogação tem outro jogo, dias depois.'); else o.push(a<1978&&!r.hoje?'Mata-mata empatado vai para a prorrogação e depois para os pênaltis. Na época a vaga saía em sorteio ou jogo extra.':'Mata-mata empatado vai para a prorrogação e depois para os pênaltis.'); return o; }
+  if (r.des) o.push('Dois times empatados em pontos na última vaga do grupo fazem um jogo desempate.'); if (r.rep) o.push('Mata-mata empatado depois da prorrogação tem outro jogo, dias depois.'); else if (r.ouro) o.push('Mata-mata empatado vai para a prorrogação com gol de ouro, em que o primeiro gol acaba com o jogo. Sem gol, a vaga sai nos pênaltis.'); else o.push(a<1978&&!r.hoje?'Mata-mata empatado vai para a prorrogação e depois para os pênaltis. Na época a vaga saía em sorteio ou jogo extra.':'Mata-mata empatado vai para a prorrogação e depois para os pênaltis.'); return o; }
 const ESQ=a=>a<1950?['2-3-5']:a<1958?['WM','4-2-4']:a<1967?['4-2-4','WM','4-3-3']:a<1980?['4-3-3','4-4-2','4-2-4']:a<1990?['4-4-2','4-3-3','3-5-2','4-3-1-2']:['4-4-2','4-3-3','4-2-3-1','3-5-2','4-3-1-2','5-3-2','4-1-4-1','3-4-3'];
 
 // ---------- seleções ----------
@@ -79,7 +79,7 @@ function jogos(){ const o=[], k=G().cups[0]; k.et.forEach((E,e)=>{
 const doDia=d=>jogos().filter(z=>z.d===d);
 const nomeGrupo=(E,g)=>E.rn?.[g]||'Grupo '+LT[g];
 function faseTx(z){ const E=G().cups[0].et[z.e]; if (z.xt) return 'Jogo desempate do '+nomeGrupo(E,z.gr); if (E.t==='g'){ const g=E.gr.findIndex(q=>q.includes(z.h)); return `${E.gr.length>1?(E.m?E.f+', ':'')+nomeGrupo(E,g):E.f}, rodada ${z.r+1}`; } return (E.m==='finais'&&z.i===1?'Disputa do 3º lugar':E.f)+(z.ex?', jogo extra':''); }
-function jgDe(z){ const g=G(), k=g.cups[0], E=k.et[z.e], rg=g.rg, mata=E.t==='m'||z.xt?1:0, hh=C(z.h).h, ha=C(z.a).h; return {h:z.h,a:z.a,comp:k.n,fase:faseTx(z),k:'mundo',mata,pro:mata,neutro:1,anf:hh&&!ha?0:ha&&!hh?1:null,sb:rg.sb,sx:rg.sx,sc:rg.am?0:1,gf:g.gf,onde:g.est[z.es]||null,dec:E.m==='finais'&&!z.i?2:mata,...(rg.rep&&E.t==='m'&&!z.ex?{rep:1}:{}),z,dia:z.d}; }
+function jgDe(z){ const g=G(), k=g.cups[0], E=k.et[z.e], rg=g.rg, mata=E.t==='m'||z.xt?1:0, hh=C(z.h).h, ha=C(z.a).h; return {h:z.h,a:z.a,comp:k.n,fase:faseTx(z),k:'mundo',mata,pro:mata,neutro:1,anf:hh&&!ha?0:ha&&!hh?1:null,sb:rg.sb,sx:rg.sx,sc:rg.am?0:1,gf:g.gf,onde:g.est[z.es]||null,dec:E.m==='finais'&&!z.i?2:mata,...(rg.rep&&E.t==='m'&&!z.ex?{rep:1}:{}),...(rg.ouro?{ouro:1}:{}),z,dia:z.d}; }
 const doTime=(c,l=jogos())=>l.filter(z=>z.h===c||z.a===c).sort((a,b)=>a.d-b.d||a.e-b.e);
 const proximo=c=>doTime(c).find(z=>!z.x);
 const agenda=(n=5)=>G().eu?doTime(G().eu.c).filter(z=>!z.x).slice(0,n).map(jgDe):[];
@@ -105,7 +105,7 @@ function gravar(k,z,r){ const E=k.et[z.e], gl=(r.gols||[]).map(q=>q.slice(0,5));
   if (z.xt){ const t=E.xt[z.i]; t.x=[r.h,r.a,r.ph??null,r.pa??null]; t.gl=gl; const v=r.ph!=null?r.ph>r.pa:r.h>r.a; E.dz=E.dz||{}; E.dz[v?z.h:z.a]=1; return; }
   if (E.t==='g'){ for (const [c,p,q] of [[z.h,r.h,r.a],[z.a,r.a,r.h]]){ const t=E.gt[c]; t[0]+=p>q?E.pv:p===q?1:0; t[p>q?1:p===q?2:3]++; t[4]+=p; t[5]+=q; } (E.rg[z.r]=E.rg[z.r]||[])[z.i]=[r.h,r.a]; E.gl[z.r*100+z.i]=gl; return; }
   const j=E.js[z.i]; if (r.h===r.a&&r.ph==null){ (E.jx=E.jx||{})[z.i]=[r.h,r.a]; E.dt[0][z.i]=G().hoje+(k.e<k.et.length-1&&G().a===1934?1:2); return; } // empate: joga de novo
-  j[2]=r.h; j[3]=r.a; if (r.ph!=null){ j[4]=r.ph; j[5]=r.pa; } if (r.pro) E.pr[z.i]=1; E.gl[z.i]=gl; }
+  j[2]=r.h; j[3]=r.a; if (r.ph!=null){ j[4]=r.ph; j[5]=r.pa; } if (r.pro) E.pr[z.i]=G().rg.ouro&&r.ph==null?2:1; E.gl[z.i]=gl; }
 // quantos de cada grupo seguem na próxima fase
 function passam(k,e){ const p=k.et[e+1]; if (!p) return 1; const u=(p.mapa||[]).flat().filter(y=>typeof y==='string'&&y[0]!=='3').map(y=>+y[0]); return u.length?Math.max(...u):2; }
 function desempates(k,E){ if (!G().rg.des||E.xt) return false; const q=passam(k,k.e), ult=Math.max(...E.dt.flat()), novos=[]; E.gr.forEach((g,n)=>{ const t=CP.tabela(E,n); if (t.length<=q) return; const pts=t[q-1].t[0]; if (t[q].t[0]!==pts||t.filter(z=>z.t[0]===pts).length!==2) return; novos.push({g:n,h:t[q-1].c,a:t[q].c,d:Math.max(ult,G().hoje)+2,es:E.es[0][n%E.es[0].length]}); }); if (!novos.length) return false; E.xt=novos; for (const z of novos) if (C(z.h).sel||C(z.a).sel) x.msg('trofeu','Jogo desempate',`${C(z.h).n} e ${C(z.a).n} terminaram com os mesmos pontos e decidem a vaga em mais um jogo.`,{pare:1}); return true; }
@@ -131,10 +131,13 @@ function passarDia(M){ const g=G(), k=g.cups[0], out={outros:[]}; if (k.camp!=nu
 // quantos dias até o próximo jogo de alguém
 const semJogo=()=>{ const g=G(), l=jogos().filter(z=>!z.x); return l.length?Math.max(0,Math.min(...l.map(z=>z.d))-g.hoje):0; };
 
+// onde foi a decisão daquela Copa
+const palco=a=>{ const z=edicao(a).et.at(-1), j=z.t==='g'?z.j.flat().at(-1):z.j.at(-1), e=B.est[j[1]]; return [e[0]+', '+e[1],80000]; };
+
 // ---------- o que aconteceu de verdade ----------
 const autores=(s,ti,e)=>s?s.split(' ').map(t=>{ const [,k,q,c]=t.match(/^([0-9a-z]+?)(?:\*(\d+))?(c?)$/)||[]; return k?{n:B.p[n36(k)][0],q:+q||1,c:c?1:0}:null; }).filter(Boolean):[];
 function reais(a=G()?.a){ const e=edicao(a), o=[]; if (!e) return o; for (const E of e.et){ const add=(j,f)=>o.push({d:j[0],h:j[2],a:j[3],g:[j[4],j[5]],pen:j[6]>=0?[j[6],j[7]]:null,pro:j[8],gh:j[9],ga:j[10],ex:j[11],f}); if (E.t==='g'){ E.j.flat().forEach(j=>add(j,E.f)); (E.ex||[]).forEach(j=>add(j,'Jogo desempate')); } else { E.j.forEach(j=>add(j,E.f)); if (E.ter) add(E.ter,'Disputa do 3º lugar'); } } return o; }
-function real(h,a,mata){ const l=reais().filter(j=>j.h===h&&j.a===a||j.h===a&&j.a===h); if (!l.length) return null; const j=(mata?l.filter(j=>!/grupos/.test(j.f)):l)[0]||l[0], v=j.h!==h; return {...j,g:v?j.g.slice().reverse():j.g,pen:j.pen&&(v?j.pen.slice().reverse():j.pen),au:[autores(v?j.ga:j.gh),autores(v?j.gh:j.ga)]}; }
+function real(h,a,mata,ano){ const l=reais(ano).filter(j=>j.h===h&&j.a===a||j.h===a&&j.a===h); if (!l.length) return null; const j=(mata?l.filter(j=>!/grupos/.test(j.f)):l)[0]||l[0], v=j.h!==h; return {...j,g:v?j.g.slice().reverse():j.g,pen:j.pen&&(v?j.pen.slice().reverse():j.pen),au:[autores(v?j.ga:j.gh),autores(v?j.gh:j.ga)]}; }
 const naFase=f=>(/^(Quartas|Oitavas)/.test(f)?'nas ':/^Jogo/.test(f)?'no ':'na ')+f.toLowerCase();
 const campeaDe=n=>({a:'campeã',os:'campeões',as:'campeãs'})[genero(n)]||'campeão';
 function campanhaReal(ti,a=G()?.a){ const e=edicao(a); if (!e) return null; const l=reais(a).filter(j=>j.h===ti||j.a===ti).sort((p,q)=>p.d-q.d), n=e.pod.indexOf(e.t[ti][0]); return {jogos:l.map(j=>{ const v=j.a===ti; return {op:v?j.h:j.a,g:v?[j.g[1],j.g[0]]:j.g,pen:j.pen&&(v?[j.pen[1],j.pen[0]]:j.pen),f:j.f}; }),pos:n>=0?[campeaDe(C(ti).n).replace('c','C'),'Vice-'+campeaDe(C(ti).n),'3º lugar','4º lugar'][n]:l.length?`${plural(C(ti))?'Caíram':'Caiu'} ${naFase(l[l.length-1].f)}`:'Sem jogar',n}; }
@@ -155,6 +158,6 @@ const daBase=i=>{ const j=D().J[i]; return j?[['n',j[0]],['na',j[1]],['by',j[3]]
 function exportar(){ const {inj,...g}=G(); return JSON.stringify({modo:'copa',f:1,G:{...g,C:g.C.map(({r,xi,f,...c})=>c),P:g.P.map(p=>{ const {mo,en,am,le,su,g:gl,as,j,pt,par,ce,...q}=p; for (const [k,v,d] of [['mo',Math.round(mo),72],['en',Math.round(en),100],['am',am,0],['le',le,0],['su',su,0],['g',gl,0],['as',as,0],['j',j,0]]) if (v!==d&&v!=null) q[k]=v; if (q.fj!=null) for (const [k,v] of daBase(q.fj)) if (q[k]===v) delete q[k]; return q; })}}); }
 function importar(o){ const g=o.G; g.inj=new Set(); g.P.forEach(p=>{ for (const [k,d] of [['mo',72],['en',100],['am',0],['le',0],['su',0],['g',0],['as',0],['j',0]]) p[k]=p[k]??d; if (p.fj!=null) for (const [k,v] of daBase(p.fj)) p[k]=p[k]??v; p.pt=p.o; p.par=-1; p.ce=g.ano; }); x.G=g; g.C.forEach(c=>x.forca(c)); return g; }
 
-return {usar,get B(){return B},edicao,edicoes:()=>B.c,nac,nomeHist,genero,art,plural,regras,txRegras,CRIT,abrir,comandar,jogos,doDia,doTime,proximo,agenda,jogoHoje,vivo,jgDe,faseTx,dataDe,passarDia,aposJogo,semJogo,reais,real,campanhaReal,autores,outrasCopas,hashDe:n=>hash(n)>>>4,naFase,campeaDe,fase,META,metaDe,metaOk,premios,nota,classico,exportar,importar,passam,nomeGrupo,ESQ,ajustarPos,numerar,kitDe,criarTime,novoP,peDe,base,fecharMontagem,tecDe,dist,reescalar:c=>escolherEsquema(c,G().a),tem2030:1};
+return {usar,get B(){return B},edicao,edicoes:()=>B.c,nac,nomeHist,genero,art,plural,regras,txRegras,CRIT,abrir,comandar,jogos,doDia,doTime,proximo,agenda,palco,jogoHoje,vivo,jgDe,faseTx,dataDe,passarDia,aposJogo,semJogo,reais,real,campanhaReal,autores,outrasCopas,hashDe:n=>hash(n)>>>4,naFase,campeaDe,fase,META,metaDe,metaOk,premios,nota,classico,exportar,importar,passam,nomeGrupo,ESQ,ajustarPos,numerar,kitDe,criarTime,novoP,peDe,base,fecharMontagem,tecDe,dist,reescalar:c=>escolherEsquema(c,G().a),tem2030:1};
 };
 if (typeof module!=='undefined') module.exports=MUNDIAL;

@@ -47,6 +47,8 @@ const euC = () => G.livre?-1:G.eu.c;
 const MU = (typeof MUNDIAL!=='undefined'?MUNDIAL:require('./mundial.js'))({get G(){return G},set G(v){G=v},get D(){return D},CP,GR,get VD(){return VD},FORM,SETOR,SIM,R:()=>R(),ri,rr,pick,clamp,hash,emb,escalar:(...a)=>escalar(...a),setores:(...a)=>setores(...a),forca:c=>forca(c),energia:c=>energia(c),diaAbs:()=>diaAbs(),poisson:l=>poisson(l),rapida:(...a)=>rapida(...a),criarPartida:j=>criarPartida(j),minuto:M=>minuto(M),msg:(...a)=>msg(...a)});
 const PX = (typeof PROXIMA!=='undefined'?PROXIMA:require('./proxima.js'))({MU,get G(){return G},get D(){return D},SETOR,R:()=>R(),ri,rr,pick,clamp,hash,emb,nomeDe:(...a)=>nomeDe(...a)});
 const SL = (typeof SELECAO!=='undefined'?SELECAO:require('./selecao.js'))({MU,PX,CP,SETOR,get G(){return G},set G(v){G=v},get D(){return D},W:46,R:()=>R(),clamp,pick,emb,msg:(...a)=>msg(...a),data:(...a)=>data(...a),diaAbs:()=>diaAbs(),dm:v=>dm(v),escalar:(...a)=>escalar(...a),forca:c=>forca(c),diaClube:()=>diaClube(null),salTec:()=>VD.salTec(meu()),conquistas:()=>VD.conquistas()});
+// partida rápida: dois times de qualquer época num mundo só deles (amistoso.js)
+const AM = (typeof AMISTOSO!=='undefined'?AMISTOSO:require('./amistoso.js'))({MU,UL,GR,FORM,get G(){return G},set G(v){G=v},get D(){return D},ri,pick,forca:c=>forca(c),escalar:(...a)=>escalar(...a),estadio:c=>estadio(c),lugares:c=>lugares(c),tecDe:i=>VD.tecDe(i),paisC:c=>paisC(c)});
 const naCopa=()=>G?.modo==='copa', art=(c,k)=>MU.art(c,k), Art=(c,k)=>{ const s=art(c,k); return s[0].toUpperCase()+s.slice(1); }; // art: "do Brasil", "da França", "do Flamengo"
 
 // ---------- valores ----------
@@ -124,9 +126,9 @@ function completar(c){ // garante elenco mínimo com garotos da base (na Ultrali
 // ---------- nova carreira ----------
 function carregar(mundo, jog, ext){ D={...mundo,J:jog,X:ext||mundo.X||[]}; if (!mundo.ultra&&NOMDE!==jog){ NOMDE=jog; indexarNomes(); } }
 // lugares do estádio: o número real quando existe, senão uma estimativa pela força. O do seu clube cresce com as obras
-const lugares=c=>c.sel&&!G.livre?G.estr.est:G.cps?.[c.i]||D.X[c.i]?.[1]||capac(c.rep);
+const lugares=c=>c.xt?.[1]||(c.sel&&!G.livre?G.estr.est:G.cps?.[c.i]||D.X[c.i]?.[1]||capac(c.rep));
 const lugRef=c=>capac(c.rep)*(G.kc||1);
-const estadio=c=>D.X[c.i]?.[0]||'Estádio '+art(c,'do'), fundado=c=>D.X[c.i]?.[3]||0;
+const estadio=c=>c.xt?.[0]||D.X[c.i]?.[0]||'Estádio '+art(c,'do'), fundado=c=>D.X[c.i]?.[3]||0;
 // gente que cabe e quer ir: um clube pequeno não enche um estádio enorme
 const lotacao=(c,oc)=>oc*Math.min(1,capac(c.rep)*1.9/lugares(c));
 const nomeTec=(i,s=0)=>nomeDe(D.ultra?paisC(G.C[i]):D.ligas[G.C[i].l][1],700000+i+s*131,1968+(i*7+s)%22);
@@ -204,7 +206,7 @@ function xiDe(c){ if (c.sel){ return ajeitar(); } forca(c); return c.xi; }
 const mando=(o,i)=>o.anf!=null?(o.anf===i?1.11:.91):o.neutro?1:i?.89:1.13;
 function rapida(h,a,o={}){ // jogo sem narração
   const H=G.C[h],A=G.C[a],rh=forcaJogo(H),ra=forcaJogo(A); const kh=mando(o,0)*(o.gf||1), ka=mando(o,1)*(o.gf||1); let gh=poisson(xg(rh,ra,kh)),ga=poisson(xg(ra,rh,ka));
-  const ag=o.ag||[0,0], igual=()=>gh+ag[0]===ga+ag[1]; let pro=0, px=[0,0]; if (o.mata&&o.pro&&igual()){ pro=1; px=[poisson(xg(rh,ra,.33)),poisson(xg(ra,rh,.33))]; gh+=px[0]; ga+=px[1]; }
+  const ag=o.ag||[0,0], igual=()=>gh+ag[0]===ga+ag[1]; let pro=0, px=[0,0]; if (o.mata&&o.pro&&igual()){ pro=1; const lh=xg(rh,ra,.33), la=xg(ra,rh,.33); px=[poisson(lh),poisson(la)]; if (o.ouro&&px[0]+px[1]) px=R()*(lh+la)<lh?[1,0]:[0,1]; gh+=px[0]; ga+=px[1]; }
   const r={h:gh,a:ga}; if (pro) r.pro=1; if (o.mata&&!o.rep&&igual()){ const s=penaltis(rh,ra); r.ph=s[0]; r.pa=s[1]; }
   r.gols=marcar(H,gh,0,px[0]).concat(marcar(A,ga,1,px[1])).sort((x,y)=>x[1]-y[1]); for (const c of [H,A]){ for (const id of xiDe(c)) if (id>=0) G.P[id].j++; if (!c.sel) depoisDoJogo(c); } return r; }
 function forcaJogo(c){ if (c.sel) return minhaForca(xiDe(c),G.tat.fm); const r=forca(c), k=.87+.13*energia(c)/100; return {g:r.g,d:r.d*k,m:r.m*k,a:r.a*k,f:r.f*k}; }
@@ -223,9 +225,12 @@ function depoisDoJogo(c,am,ex,les){ if (naCopa()) return MU.aposJogo(c,am,ex,les
 function curarRivais(){ for (const i of G.inj){ const p=G.P[i], c=G.C[p.c]; if (p.c<0||c?.sel){ G.inj.delete(i); continue; } if (p.le>0) p.le--; if (!p.le){ G.inj.delete(i); if (c) suja(c); } } }
 // ex: quantos dos n gols saíram na prorrogação
 function marcar(c,n,lado,ex=0){ const xi=xiDe(c),fm=c.sel?G.tat.fm:c.fm,out=[]; for (let i=0;i<n;i++){ const id=sorteia(xi,fm,PESO); G.P[id].g++; let as=-1; if (R()<.72){ as=sorteia(xi,fm,PASS,id); if (as!=null&&as>=0) G.P[as].as++; } out.push([lado,i<ex?91+ri(30):1+ri(92),id,as]); } return out; }
-function penaltis(rh,ra,q){ const r=[rh,ra], g=q?q.g.slice():[0,0], n=q?q.n.slice():[0,0]; let v=q?q.vez:0; const fim=()=>n[0]<=5&&n[1]<=5?g[0]>g[1]+5-n[1]||g[1]>g[0]+5-n[0]:n[0]===n[1]&&g[0]!==g[1];
-  while (!fim()){ if (R()<clamp(.76+(r[v].a-r[1-v].g)*.004,.55,.92)) g[v]++; n[v]++; v=1-v; } return g; }
-function terminarPenaltis(M,q){ const r=M.t.map(t=>setores(t.xi,t.fm,t)); M.pen=penaltis(r[0],r[1],q); M.fim=true; const e={m:M.min,x:`Nos pênaltis: ${M.pen[0]} a ${M.pen[1]}. ${G.C[M.t[M.pen[0]>M.pen[1]?0:1].c].n} vence!`,k:'g'}; M.ev.push(e); return M.pen; }
+// reg: recebe o lado e o resultado de cada cobrança, para a lista de batedores
+function penaltis(rh,ra,q,reg){ const r=[rh,ra], g=q?q.g.slice():[0,0], n=q?q.n.slice():[0,0]; let v=q?q.vez:0; const fim=()=>n[0]<=5&&n[1]<=5?g[0]>g[1]+5-n[1]||g[1]>g[0]+5-n[0]:n[0]===n[1]&&g[0]!==g[1];
+  while (!fim()){ const ok=R()<clamp(.76+(r[v].a-r[1-v].g)*.004,.55,.92); if (ok) g[v]++; reg?.(v,ok,n[v]); n[v]++; v=1-v; } return g; }
+// quem bate: os de linha que terminaram o jogo, do melhor chute para o pior
+function anotaPen(M){ M.pq=M.pq||[]; const l=M.t.map(t=>t.xi.filter((id,k)=>id>=0&&FORM[t.fm][k][0]).sort((a,b)=>atributos(G.P[b])[1]-atributos(G.P[a])[1])); return (v,ok,n)=>M.pq.push([v,l[v].length?l[v][n%l[v].length]:-1,ok?1:0]); }
+function terminarPenaltis(M,q){ const r=M.t.map(t=>setores(t.xi,t.fm,t)); M.pen=penaltis(r[0],r[1],q,anotaPen(M)); M.fim=true; const e={m:M.min,x:`Nos pênaltis: ${M.pen[0]} a ${M.pen[1]}. ${G.C[M.t[M.pen[0]>M.pen[1]?0:1].c].n} vence!`,k:'g'}; M.ev.push(e); return M.pen; }
 function ajeitar(){ // corrige a escalação do usuário (lesões, suspensões, vendidos)
   const c=meu(), t=G.tat, tem=new Set(c.e), vis=new Set(); let falta=false; t.xi=t.xi.map(i=>{ if (i>=0&&tem.has(i)&&disp(G.P[i])&&!vis.has(i)){ vis.add(i); return i; } falta=true; return -1; });
   if (falta){ const sl=FORM[t.fm]; t.xi.forEach((id,k)=>{ if (id>=0) return; let b=-1,bv=0; for (const q of c.e){ if (vis.has(q)) continue; const p=G.P[q]; if (!disp(p)) continue; const v=p.o*fit(p,sl[k][0])*(.7+.3*p.en/100); if (v>bv){bv=v;b=q;} } if (b>=0){ t.xi[k]=b; vis.add(b); } }); }
@@ -242,7 +247,7 @@ function climaDe(jg,s=G.sem,f=G.fase){ if (naCopa()){ const d=MU.dataDe(jg.dia??
   let t=a<pc?(tp<=1?'neve':a<pc*.2?'temporal':'chuva'):tp>=31?'calor':b<.11?'vento':b<.42?'nublado':'sol'; const w=(h>>>5)%628/100; return {t,temp:tp,noite:naCopa()?(G.ano>1966&&(h>>>7)%5<2?1:0):f===1||(h>>>7)%5===0?1:0,tarde:(h>>>7)%5===1?1:0,v:t==='vento'||t==='temporal'?[Math.cos(w)*2.6,Math.sin(w)*2.6]:[0,0]}; }
 // partida ao vivo do usuário
 function criarPartida(jg){ const [h,a]=[G.C[jg.h],G.C[jg.a]]; const lado=c=>{ const xi=(c.sel?ajeitar():(forca(c),c.xi)).slice(), en={}; const eq=c.sel?0:energia(c), tit=new Set(xi); c.e.forEach(i=>{ const p=G.P[i]; en[i]=c.sel?p.en:clamp(eq+(tit.has(i)?rr(-5,3)-Math.max(0,idade(p)-31)*1.5:14),50,100); }); return {c:c.i,fm:c.sel?G.tat.fm:c.fm,xi,bc:reservas(c,xi),en,am:{},ex:[],sb:jg.sb??5,ch:0,al:0,men:c.sel?G.tat.men:2,est:c.sel?G.tat.est:ri(3),press:c.sel?G.tat.press:0,sai:[],bat:c.sel?{...G.tat.bat}:{},cap:c.sel?G.tat.cap:null}; };
-  const M={jg,min:0,g:[0,0],t:[lado(h),lado(a)],ev:[],pos:50,fim:false,eu:h.sel?0:1,les:[],bola:[50,50],sd:ri(1e6),cl:climaDe(jg),cla:naCopa()?MU.classico(jg.h,jg.a):VD.classico(jg.h,jg.a)}; M.dec=decisivo(jg); if (M.dec||M.cla) M.t.forEach(t=>t.dec=1); if (M.cl.t!=='sol'||M.cl.noite) M.ev.push({m:0,x:`${CLIMAS[M.cl.t]}, ${M.cl.temp}°C${M.cl.noite?', jogo à noite':''}.`,k:'i'}); M.ev.push({m:0,x:'Bola rolando! '+h.n+' e '+a.n+' em campo.',k:'i'}); for (const t of M.t) for (const id of t.xi) if (id>=0) G.P[id].j++; return M; }
+  const M={jg,min:0,g:[0,0],t:[lado(h),lado(a)],ev:[],pos:50,fim:false,eu:h.sel?0:1,les:[],bola:[50,50],sd:ri(1e6),cl:jg.cl||climaDe(jg),cla:jg.am?jg.cla:naCopa()?MU.classico(jg.h,jg.a):VD.classico(jg.h,jg.a)}; M.dec=decisivo(jg); if (M.dec||M.cla) M.t.forEach(t=>t.dec=1); if (M.cl.t!=='sol'||M.cl.noite) M.ev.push({m:0,x:`${CLIMAS[M.cl.t]}, ${M.cl.temp}°C${M.cl.noite?', jogo à noite':''}.`,k:'i'}); M.ev.push({m:0,x:'Bola rolando! '+h.n+' e '+a.n+' em campo.',k:'i'}); for (const t of M.t) for (const id of t.xi) if (id>=0) G.P[id].j++; return M; }
 // 2 na decisão de um torneio, 1 nos outros mata-matas
 function decisivo(jg){ if (!jg.mata) return 0; if (jg.dec!=null) return jg.dec; const k=G.cups.find(z=>z.id===jg.k); return k&&k.e===k.et.length-1&&!(jg.fase||'').includes('ida')?2:1; }
 const MA=[.66,.84,1,1.15,1.31], MB=[.78,.89,1,1.12,1.27], MC_=[.95,.98,1,1.04,1.1]; // ataque, defesa e cansaço de cada postura
@@ -259,26 +264,28 @@ const BATE={pen:a=>a[1],fal:a=>a[1]*.5+a[2]*.5,esc:a=>a[2]};
 function batedor(t,k){ const q=t.bat?.[k]; if (q!=null&&t.xi.includes(q)) return q; let b=-1,bv=0; t.xi.forEach((id,n)=>{ if (id<0||!n) return; const v=BATE[k](atributos(G.P[id])); if (v>bv){ bv=v; b=id; } }); return b; }
 // "DO {t}", "do {t}" e "para o {t}" mudam com o gênero da seleção
 const fr=(k,o)=>pick(FR[k]).replace(/(DO|do|para o) \{t\}/g,(_,w)=>{ const c=o.c; if (!c?.sg) return w+' '+o.t; const s=w==='para o'?'para '+art(c,'o'):art(c,'do'); return w==='DO'?s.slice(0,s.length-c.n.length).toUpperCase()+c.n:s; }).replace(/\{(\w)\}/g,(_,x)=>o[x]);
-function minuto(M){ if (M.fim) return []; M.min++; const novo=[]; const add=(x,k,l,id)=>{ const e={m:M.min,x,k,l,id}; M.ev.push(e); novo.push(e); };
+function minuto(M){ if (M.fim) return []; if (ouro(M)){ M.fim=true; return []; } M.min++; const novo=[], acabou=()=>{ if (!ouro(M)) return false; add('Gol de ouro! Fim de jogo!','i'); M.fim=true; return true; }; const add=(x,k,l,id)=>{ const e={m:M.min,x,k,l,id}; M.ev.push(e); novo.push(e); };
   const tx=taxas(M), r=tx[2]; const pm=clamp(50+(r[0].m-r[1].m)*1.6+(M.t[0].est===1?5:0)-(M.t[1].est===1?5:0)+(M.jg.anf!=null?(M.jg.anf?-2:2):M.jg.neutro?0:2),24,76); M.pos+=(pm-M.pos)*.08+rr(-1.2,1.2);
   const cansa=(M.min>45?1.15:1); for (let i=0;i<2;i++) M.t[i].xi.forEach((id,k)=>{ if (id<0) return; M.t[i].en[id]=Math.max(5,(M.t[i].en[id]??100)-(FORM[M.t[i].fm][k][0]===0?.06:.29)*cansa*(CLE[M.cl?.t]||1)*(M.t[i].press?1.32:1)*MC_[M.t[i].men]*(1+Math.max(0,idade(G.P[id])-30)*.03)); });
-  for (const i of [0,1]){ const z=R(); if (z>.0048) continue; const t=M.t[i],u=M.t[1-i], pen=z<.00155, j=batedor(t,pen?'pen':'fal'); if (j<0) continue; const p=G.P[j], a=atributos(p), gk=u.xi[0]>=0?G.P[u.xi[0]]:null, o={j:p.n,t:G.C[t.c].n,c:G.C[t.c],g:gk?.n||'o goleiro'}; t.ch++; if (pen){ const ok=R()<clamp(.77+(a[1]-72)*.004-((gk?.o||50)-72)*.003,.55,.93); if (ok) golDe(M,i,j,-1,1,add,fr('pen',o)); else { (M.pd=M.pd||{})[j]=1; const d=R()<.7; if (d) t.al++; add(fr(d?'peng':'penf',o),'c',i,j); } } else if (R()<clamp(.09+(a[1]-68)*.003+(a[2]-68)*.003,.02,.24)) golDe(M,i,j,-1,2,add,fr('fal',o)); else { t.al++; add(fr('falf',o),'c',i,j); } }
+  for (const i of [0,1]){ const z=R(); if (z>.0048) continue; const t=M.t[i],u=M.t[1-i], pen=z<.00155, j=batedor(t,pen?'pen':'fal'); if (j<0) continue; const p=G.P[j], a=atributos(p), gk=u.xi[0]>=0?G.P[u.xi[0]]:null, o={j:p.n,t:G.C[t.c].n,c:G.C[t.c],g:gk?.n||'o goleiro'}; t.ch++; if (pen){ const ok=R()<clamp(.77+(a[1]-72)*.004-((gk?.o||50)-72)*.003,.55,.93); if (ok) golDe(M,i,j,-1,1,add,fr('pen',o)); else { (M.pd=M.pd||{})[j]=1; const d=R()<.7; if (d) t.al++; add(fr(d?'peng':'penf',o),'c',i,j); } } else if (R()<clamp(.09+(a[1]-68)*.003+(a[2]-68)*.003,.02,.24)) golDe(M,i,j,-1,2,add,fr('fal',o)); else { t.al++; add(fr('falf',o),'c',i,j); } if (acabou()) return novo; }
   const li=R()*100<M.pos?0:1; M.bola=[rr(20,80),li?rr(45,82):rr(18,55)];
   for (const i of [0,1]){ const t=M.t[i],u=M.t[1-i], v=tx[i]/92;
     if (R()<v*3.1+.018){ t.ch++; const id=sorteia(t.xi,t.fm,PESO); if (id==null) continue; const gk=u.xi[0]>=0?G.P[u.xi[0]].n:'o goleiro', o={j:G.P[id].n,t:G.C[t.c].n,c:G.C[t.c],g:gk}; const pg=v/(v*3.1+.018); M.bola=[rr(38,62),i?92:8];
-      if (R()<pg){ const be=R()<.17?batedor(t,'esc'):-1; if (be>=0&&be!==id) golDe(M,i,id,be,0,add,fr('esc',{...o,a:G.P[be].n})); else { const as=R()<.72?sorteia(t.xi,t.fm,PASS,id)??-1:-1; golDe(M,i,id,as,0,add,fr('gol',o)+(as>=0?' Passe de '+G.P[as].n+'.':'')); } }
+      if (R()<pg){ const be=R()<.17?batedor(t,'esc'):-1; if (be>=0&&be!==id) golDe(M,i,id,be,0,add,fr('esc',{...o,a:G.P[be].n})); else { const as=R()<.72?sorteia(t.xi,t.fm,PASS,id)??-1:-1; golDe(M,i,id,as,0,add,fr('gol',o)+(as>=0?' Passe de '+G.P[as].n+'.':'')); } if (acabou()) return novo; }
       else if (R()<.5){ t.al++; add(fr('def',o),'c',i,id); } else add(fr('fora',o),'c',i,id); }
     if (R()<.019*(t.press?1.25:1)*(M.cla?1.35:1)*(CLE[M.cl?.t]>1.04?1.1:1)){ const k=sorteiaCartao(t); if (k<0) continue; const id=t.xi[k],p=G.P[id]; if (M.jg.sc){ if (R()<.035){ t.ex.push(id); t.xi[k]=-1; add(fr('exp',{j:p.n}),'v',i,id); } } else if (t.am[id]||R()<.02){ t.ex.push(id); t.xi[k]=-1; add(fr('verm',{j:p.n}),'v',i,id); } else if (R()<.8){ t.am[id]=1; add(fr('am',{j:p.n}),'a',i,id); } }
     if (R()<.00154*(i===M.eu?1-dom('fisico')*.06:1)*(t.sb||!naCopa()?1:.4)){ const ks=t.xi.map((id,k)=>k).filter(k=>t.xi[k]>=0); const k=pick(ks); if (k!=null){ const id=t.xi[k]; add(fr('les',{j:G.P[id].n}),'l',i,id); M.les.push(id); const s=t.sb>0&&t.bc.length?melhorRes(t,k):-1; t.xi[k]=-1; t.bc=t.bc.filter(x=>x!==id); if (s>=0) trocar(M,i,k,s,add); } } }
   bancoIA(M,add);
   if (M.min===45){ add('Intervalo de jogo.','i'); for (const t of M.t) for (const id of t.xi) if (id>=0) t.en[id]=Math.min(100,t.en[id]+4); M.meio=true; }
-  if (M.min>=93&&!M.pro&&prorroga(M)){ iniciarProrrogacao(M); add('Empate no tempo normal. Vem aí a prorrogação!','i'); M.meio=true; return novo; }
-  if (M.min>=(M.pro?121:93)){ M.fim=true; if (empatado(M)){ M.pen=penaltis(r[0],r[1]); add(`Nos pênaltis: ${M.pen[0]} a ${M.pen[1]}. ${G.C[M.t[M.pen[0]>M.pen[1]?0:1].c].n} vence!`,'g'); } add('Fim de jogo!','i'); }
+  if (M.min>=93&&!M.pro&&prorroga(M)){ iniciarProrrogacao(M); add(txProrroga(M),'i'); M.meio=true; return novo; }
+  if (M.min>=(M.pro?121:93)){ M.fim=true; if (empatado(M)){ M.pen=penaltis(r[0],r[1],null,anotaPen(M)); add(`Nos pênaltis: ${M.pen[0]} a ${M.pen[1]}. ${G.C[M.t[M.pen[0]>M.pen[1]?0:1].c].n} vence!`,'g'); } add('Fim de jogo!','i'); }
   return novo; }
 // mata-mata: em ida e volta vale a soma dos dois jogos
 const soma2=M=>M.g.map((g,i)=>g+(M.jg.ag?.[i]||0)), igualado=M=>{ const [a,b]=soma2(M); return !!M.jg.mata&&a===b; };
 // rep: empate depois da prorrogação leva a outro jogo, e não aos pênaltis
 const empatado=M=>igualado(M)&&!M.jg.rep, prorroga=M=>!!M.jg.pro&&igualado(M);
+// gol de ouro: na prorrogação, o primeiro gol acaba com o jogo
+const ouro=M=>!!(M.pro&&M.jg.ouro&&!igualado(M)), txProrroga=M=>'Empate no tempo normal. Vem aí a prorrogação'+(M.jg.ouro?', com gol de ouro: quem marcar primeiro vence.':'!');
 function iniciarProrrogacao(M){ M.pro=1; M.min=90; for (const t of M.t){ t.sb=M.jg.sx!=null?t.sb+M.jg.sx:Math.max(t.sb,1); for (const id of t.xi) if (id>=0) t.en[id]=Math.min(100,t.en[id]+5); } }
 // um minuto de jogo na partida jogada no campo: cansaço, trocas da IA e postura
 function minutoCampo(M,add){ M.min++; const cansa=(M.min>45?1.15:1); for (let i=0;i<2;i++) M.t[i].xi.forEach((id,k)=>{ if (id<0) return; const t=M.t[i]; t.en[id]=Math.max(5,(t.en[id]??100)-(FORM[t.fm][k][0]===0?.06:.29)*cansa*(CLE[M.cl?.t]||1)*(t.press?1.32:1)*MC_[t.men]*(1+Math.max(0,idade(G.P[id])-30)*.03)); });
@@ -365,7 +372,7 @@ function rotinaDia(){ if (G.livre){ if (janela()){ mercadoIA(D.ultra?1:24); rumo
 // ---------- atributos e treino ----------
 const ATR=['Ritmo','Chute','Passe','Drible','Defesa','Físico'];
 const PERF=[[-25,-45,-12,-30,-30,0],[6,-16,-1,0,1,0],[-8,-28,-9,-14,4,5],[6,-16,-1,0,1,0],[-5,-10,1,-4,2,4],[-2,-4,4,2,-6,0],[6,-3,2,5,-16,-3],[6,-3,2,5,-16,-3],[0,1,4,5,-22,-6],[9,0,-1,6,-26,-6],[9,0,-1,6,-26,-6],[3,5,-8,1,-34,2]];
-function atributos(p){ const h=hash(p.n+p.by), b=G.tb?.[p.i], a=idade(p); return ATR.map((_,k)=>clamp(Math.round(p.o+PERF[p.p[0]][k]+((h>>>(k*4))%11)-5+(b?b[k]:0)-(k===0?Math.max(0,a-29)*1.6:0)),12,99)); }
+function atributos(p){ const h=hash(p.n+(p.bo??p.by)), b=G.tb?.[p.i], a=idade(p); return ATR.map((_,k)=>clamp(Math.round(p.o+PERF[p.p[0]][k]+((h>>>(k*4))%11)-5+(b?b[k]:0)-(k===0?Math.max(0,a-29)*1.6:0)),12,99)); }
 const PLANOS=['Equilibrado','Físico','Finalização','Passe','Drible','Defesa','Recuperação'];
 const INT=['Leve','Normal','Pesado'], PLK=[null,5,1,2,3,4,null];
 // semanas para aprender uma posição: quanto mais parecida com a dele e quanto mais novo, mais rápido
@@ -556,6 +563,6 @@ function importar(s){ const x=JSON.parse(s), J=D.J; if (x.modo==='copa') return 
 // lugares livres na lista de jogadores: criados pelo jogo e aposentados há pelo menos um ano
 function vagar(){ G.vagos=[]; for (let i=0;i<G.P.length;i++){ const p=G.P[i]; if (p.c===-2&&p.ce<G.ano&&!UL.lenda(p)) G.vagos.push(i); } if (!G.vagos.length) return; const s=new Set(G.vagos); for (const m of G.msgs){ if (s.has(m.p)) delete m.p; if (m.ps) m.ps=m.ps.filter(i=>!s.has(i)); } for (const q of ['vis','tb','hp','fora','opc','rev']) for (const i of G.vagos) if (G[q]) delete G[q][i]; if (G.fav) G.fav=G.fav.filter(i=>!s.has(i)); }
 
-return {MU,PX,SL,UL,paisC,art,Art,naCopa,lugares,estadio,fundado,lotacao,GR,VD,JV,NG,OUV:MC_OUV,SE,CLIMAS,climaDe,decisivo,golDe,batedor,pares,laco,entrosamento,capitao,minhaForca,euC,ficarLivre,pedirDemissao,semanasPos,posicoesNovas,treinarPos,taxaEmp,relatorioDe,xiDe,xg,poisson,dom,custoFixo,limiteCaixa,repasse,val,bonus,teto,conhece,tx,dm,banTx,criterio,CRIT,terminarPenaltis,remanejar,energia,semAbs,diaAbs,dataTx,limAm,suspender,machucar,minutoCampo,lesaoCampo,passarDia,jogoHoje,data,diaJogo,dabs,ATR,atributos,PLANOS,INT,bancos,parcela,dividaTotal,pegarEmprestimo,quitacao,quitar,APL,aplicar,resgatar,NEGOC,custoNeg,rendaNeg,investirNeg,banido,responderEvento,multaDe,proporPrazo,fecharCompra,promessas,custoOlheiro,mandarOlheiro,trocarClube,agenda,POS,POSN,SETOR,FORM,MENT,ESTILO,W,JAN,CP,empatado,prorroga,iniciarProrrogacao,soma2,get D(){return D},get G(){return G},set G(v){G=v},carregar,preparar,assumir,meu,folha,valor,salario,idade,fit,disp,escalar,setores,forca,forcaJogo,ajeitar,reservas,tabela,ordemTab,posicao,vagas,jogoDoUsuario,criarPartida,minuto,trocar,rodarFase,fimTemporada,virarAno,janela,pedida,interesse,pedidaSalario,proporClube,proporJogador,contratar,podeEmprestar,emprestar,dispensar,renovar,pedidaRenov,responderOferta,artilheiros,melhorar,custo,exportar,importar,din,hash,rankNoClube,clamp,capac,participa,semanaDe,nego,convites,venceu,jogoNaCopa};
+return {MU,PX,SL,UL,AM,paisC,art,Art,naCopa,lugares,estadio,fundado,lotacao,GR,VD,JV,NG,OUV:MC_OUV,SE,CLIMAS,climaDe,decisivo,golDe,batedor,pares,laco,entrosamento,capitao,minhaForca,euC,ficarLivre,pedirDemissao,semanasPos,posicoesNovas,treinarPos,taxaEmp,relatorioDe,xiDe,xg,poisson,dom,custoFixo,limiteCaixa,repasse,val,bonus,teto,conhece,tx,dm,banTx,criterio,CRIT,terminarPenaltis,ouro,txProrroga,remanejar,energia,semAbs,diaAbs,dataTx,limAm,suspender,machucar,minutoCampo,lesaoCampo,passarDia,jogoHoje,data,diaJogo,dabs,ATR,atributos,PLANOS,INT,bancos,parcela,dividaTotal,pegarEmprestimo,quitacao,quitar,APL,aplicar,resgatar,NEGOC,custoNeg,rendaNeg,investirNeg,banido,responderEvento,multaDe,proporPrazo,fecharCompra,promessas,custoOlheiro,mandarOlheiro,trocarClube,agenda,POS,POSN,SETOR,FORM,MENT,ESTILO,W,JAN,CP,empatado,prorroga,iniciarProrrogacao,soma2,get D(){return D},get G(){return G},set G(v){G=v},carregar,preparar,assumir,meu,folha,valor,salario,idade,fit,disp,escalar,setores,forca,forcaJogo,ajeitar,reservas,tabela,ordemTab,posicao,vagas,jogoDoUsuario,criarPartida,minuto,trocar,rodarFase,fimTemporada,virarAno,janela,pedida,interesse,pedidaSalario,proporClube,proporJogador,contratar,podeEmprestar,emprestar,dispensar,renovar,pedidaRenov,responderOferta,artilheiros,melhorar,custo,exportar,importar,din,hash,rankNoClube,clamp,capac,participa,semanaDe,nego,convites,venceu,jogoNaCopa};
 })();
 if (typeof module!=='undefined') module.exports=MC;

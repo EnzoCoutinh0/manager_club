@@ -64,10 +64,18 @@ Depois abra `http://localhost:8000`. Abrir o `index.html` com dois cliques não 
 
 - As 23 edições de 1930 a 2026 e a de 2030, para dirigir qualquer seleção do primeiro jogo à final.
 - 9.727 jogadores e técnicos convocados na vida real, 5.992 deles com foto, e os grupos, as datas, os estádios e os uniformes de cada edição.
-- Regras da época ou as de hoje: pontos por vitória, jogos desempate, prorrogação, substituições, cartões e critérios de desempate mudam conforme o ano.
+- Regras da época ou as de hoje: pontos por vitória, jogos desempate, prorrogação, gol de ouro em 1998 e 2002, substituições, cartões e critérios de desempate mudam conforme o ano.
 - Copa de 2030 com eliminatórias, sorteio dos grupos, convocação de 26 jogadores e 104 jogos nas sedes anunciadas.
 - Copa dentro da carreira a cada quatro anos: as seleções convidam você conforme a sua reputação, ou você se oferece a uma delas. Dá para convocar os 26, dirigir a Copa na pausa das ligas e voltar ao clube, com lesões, cansaço e evolução dos convocados. Quem recusa acompanha os jogos.
 - Cartaz próprio para cada edição, artilharia, seleção e prêmios da Copa, e a comparação com o que aconteceu de verdade.
+
+**Partida rápida**
+
+- Dois times de qualquer época num jogo só: os 50 da Ultraliga, as seleções de todas as Copas e os clubes de hoje. A busca aceita time, país, ano ou nome de jogador.
+- 15 duelos prontos, como o Flamengo de 1981 contra o de 2019 e a final de 1970 de novo, e um sorteio de confrontos parelhos.
+- Você escolhe o lado que dirige, os titulares, o esquema, o uniforme, o clima, o estádio, o que vale em caso de empate e se as forças são as reais ou iguais.
+- Só os pênaltis: cinco cobranças para cada lado, com a lista de quem bateu. Na hora de defender, você escolhe o canto do goleiro.
+- Treino dos controles: dez lições curtas, do passe ao desarme, e depois ataque contra a defesa.
 
 **Partida**
 
@@ -80,7 +88,7 @@ Depois abra `http://localhost:8000`. Abrir o `index.html` com dois cliques não 
 
 **Uniformes**
 
-- Desenhados como são na vida real, com camisa, calção e meia: 3.932 de 2026/27 e 25.162 de temporadas passadas, desde 1990.
+- Desenhados como são na vida real, com camisa, calção e meia: 3.932 de 2026/27 e 24.949 de temporadas passadas, desde 1990.
 - Uniformes novos a cada temporada. O jogo olha o que o clube já vestiu, escolhe um entre 600 modelos reais e pinta com as cores dele. De vez em quando o clube relança um uniforme antigo.
 
 ## Controles
@@ -95,6 +103,8 @@ Depois abra `http://localhost:8000`. Abrir o `index.html` com dois cliques não 
 | K | Chute, segure para dar força (sem a bola: carrinho) |
 | Espaço | Trocar de jogador |
 | P | Pausar |
+
+No pênalti, W e S escolhem o canto, tanto para chutar quanto para o seu goleiro. No celular, os botões aparecem na tela.
 
 ## De onde vêm os jogadores
 
@@ -128,7 +138,9 @@ Este repositório só tem código e dados livres. Ficam de fora os escudos dos c
 | `cartazes.js` | Cartazes desenhados para cada Copa |
 | `tecnico.js`, `tecnico_telas.js` | Desenho dos treinadores, com rosto, cabelo e roupa, e a tela para criar o seu ou escolher um real |
 | `ultra.js`, `ultra_telas.js` | Ultraliga: a liga dos times históricos, o mercado das lendas e as telas dela |
+| `amistoso.js`, `amistoso_telas.js` | Partida rápida: junta num jogo só times de épocas diferentes, e as telas dela |
 | `campo.js` | Partida jogável: física, passes, goleiros e inteligência dos times |
+| `treino.js` | Lições do treino dos controles |
 | `corpo.js` | Desenho dos jogadores: corpo, movimentos, uniforme e cabelo |
 | `cena.js` | Desenho do estádio: gramado, torcida, bancos, placas e clima |
 | `jogar.js` | Câmera, replay, teclado e toque |

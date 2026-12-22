@@ -38,9 +38,9 @@ function voz(b,para,{g=1,vel=1,pan=0,ent=.004,sai=.05,de=0,dur=0,laco=null,volta
   return {fim:t+fim,calar:(q=.5)=>{ const n=A.currentTime; try{ v.gain.cancelScheduledValues(n); v.gain.setTargetAtTime(0,n,q/3); s.stop(n+q*1.6); }catch{} },ganho:v.gain}; }
 
 // ---------- partida ----------
-// h e a são os índices dos clubes; neutro deixa as duas torcidas com o mesmo peso
-async function abrir(h,a,{neutro=false}={}){ fechar(); cfg={h,a,neutro}; if (mudo) return; const j=jogo={clima:.35,alvo:.35,prox:[0,0],ult:[null,null],canta:[null,null],calado:0,vaia:-9,uh:-9,gol:-9,neutro}; parado=false;
-  try{ mesa(); acorda(); const d=await dados(); if (jogo!==j) return; j.d=d; j.t=[plano(d,h),plano(d,a)]; for (const i of [0,1]) for (const x of await meus(i?a:h)) (j.t[i].seus??=[]).push(x); if (jogo!==j) return;
+// h e a são os índices dos clubes; neutro deixa as duas torcidas com o mesmo peso; vazio só tem os barulhos do campo
+async function abrir(h,a,{neutro=false,vazio=false}={}){ fechar(); cfg={h,a,neutro,vazio}; if (mudo) return; const j=jogo={clima:.35,alvo:.35,prox:[0,0],ult:[null,null],canta:[null,null],calado:0,vaia:-9,uh:-9,gol:-9,neutro,vazio}; parado=false;
+  try{ mesa(); acorda(); const d=await dados(); if (jogo!==j) return; j.d=d; if (vazio){ for (const l of Object.values(d.campo)) for (const id of l) trecho(id).catch(()=>{}); return; } j.t=[plano(d,h),plano(d,a)]; for (const i of [0,1]) for (const x of await meus(i?a:h)) (j.t[i].seus??=[]).push(x); if (jogo!==j) return;
     const q=j.t[0]; vai(bus.fundo.gain,.55+.45*q.tam,.1); vai(bus.casa.gain,.62+.38*q.tam,.1); vai(bus.reac.gain,.55+.45*q.tam,.1); vai(bus.fora.gain,neutro?.9:.42,.1); bus.longe.frequency.value=neutro?7000:3200;
     for (const l of Object.values(d.campo)) for (const id of l) trecho(id).catch(()=>{});
     const [c,v]=await Promise.all([trecho(sorte(q.calmo)),trecho(sorte(q.quente))].map(p=>p.catch(()=>null))); if (jogo!==j) return; const base=(b,l)=>b&&voz(b,bus.fundo,{g:0,laco:[.3,b.duration-.3],de:entre(.4,Math.max(.5,b.duration-1))}); j.calmo=base(c); j.quente=base(v); volume(1.2);
@@ -62,6 +62,7 @@ const FORTE={apito1:.34,apito:.42,fim:.45,chute:.8,passe:.42,quique:.3,rede:.6,t
 // k: o que houve; s: o lado que fez (0 mandante, 1 visitante); f: força de 0 a 1; pan: lado da tela
 function ev(k,s=-1,f=1,pan=0){ const j=jogo; if (!j?.d||mudo||parado||A.state!=='running') return; const C=j.d.campo, t=A.currentTime, casa=s===0||j.neutro;
   if (C[k]){ const ap=k.startsWith('apito')||k==='fim'; um(C[k],bus.campo,{g:FORTE[k]*(.35+.65*f),vel:ap?1:entre(.93,1.07),pan:pan*.5}); }
+  if (j.vazio) return;
   if (k==='gol'){ if (t-j.gol<3) return; j.gol=t; calar(null,.35); j.calado=t+4; j.alvo=1; if (casa){ j.clima=1; volume(.15); um(j.t[s<0?0:s].gol,bus.reac,{g:1.4,sai:2.5}); j.prox=j.neutro&&s===1?[t+30,t+5]:[t+5,t+30]; }
     else { j.clima=.1; volume(.5); um(j.t[0].uh,bus.reac,{g:.35}); um(j.t[1].gol,bus.fora,{g:1.05,sai:2.5}); j.prox=[t+entre(16,24),t+5]; } }
   else if (k==='uh'||k==='trave'){ if (t-j.uh<1.2) return; j.uh=t; if (casa) um(j.t[0].uh,bus.reac,{g:k==='trave'?.85:.5+.4*f}); else { um(j.t[1].uh,bus.fora,{g:1.1}); if (k==='uh'&&Math.random()<.5) um(j.t[0].palmas,bus.reac,{g:.5,quando:t+.5}); } }

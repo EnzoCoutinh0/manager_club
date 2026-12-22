@@ -1,0 +1,44 @@
+// Treino guiado: uma lição por vez, conferida pelo que a pessoa faz em campo. Sem DOM, roda também no Node.
+// campo.js anota em J.tr.ev o que aconteceu; aqui cada lição prepara o campo e decide quando está cumprida.
+'use strict';
+const TREINO=(()=>{
+const C=CAMPO, {L,GY}=C;
+// n: nome; k: texto para o teclado; d: texto para o toque (o que está entre colchetes vira tecla ou botão);
+// b: botão que brilha no celular; pre: arruma o campo; ok: diz se a lição foi cumprida
+const segura=(t,sim,dt,s)=>{ if (sim) t.v+=dt; return t.v>s; };
+const LICOES=[
+ {n:'Correr',k:'Corra com [W] [A] [S] [D] ou com as setas.',d:'Use o direcional para correr.',b:'pad',pre:t=>t.com(L/2-14,GY),ok:(t,ev,dt)=>segura(t,t.J.ent.x||t.J.ent.y,dt,1.4)},
+ {n:'Arrancar',k:'Segure [Shift] enquanto corre. Cansa mais.',d:'Segure [Correr] e use o direcional. Cansa mais.',b:'cor',pre:t=>t.com(L/2-22,GY),ok:(t,ev,dt)=>segura(t,t.J.ent.cor&&(t.J.ent.x||t.J.ent.y),dt,1.1)},
+ {n:'Passe',k:'Aponte para um colega e aperte [J].',d:'Aponte para um colega e toque em [Passe].',b:'passe',pre:t=>t.com(L/2-10,GY),ok:(t,ev)=>{ if (ev.includes('passe')) t.v=1; return t.v&&ev.includes('recebeu'); }},
+ {n:'Enfiada',k:'Aperte [I] para lançar a bola na frente de um colega.',d:'Toque em [Enfiada] para lançar a bola na frente de um colega.',b:'enfiada',pre:t=>t.com(L/2+4,GY-6),ok:(t,ev)=>ev.includes('enfiada')},
+ {n:'Cruzamento',k:'Você está na ponta. Aperte [L] para jogar a bola na área.',d:'Você está na ponta. Toque em [Cruzar] para jogar a bola na área.',b:'cruzamento',pre:t=>t.com(L-17,7),ok:(t,ev)=>ev.includes('cruzamento')},
+ {n:'Chute',k:'Segure [K] e solte. Quanto mais tempo, mais forte.',d:'Segure [Chute] e solte. Quanto mais tempo, mais forte.',b:'chute',pre:t=>t.com(L-21,GY+3),ok:(t,ev)=>ev.includes('chute')},
+ {n:'Gol',k:'Agora faça um gol. [W] e [S] escolhem o canto do chute.',d:'Agora faça um gol. O direcional escolhe o canto do chute.',b:'chute',pre:t=>t.com(L-Math.max(11,24-t.nt*4),GY-4),ok:(t,ev)=>ev.includes('gol')},
+ {n:'Pênalti',k:'Escolha o canto com [W] ou [S] e segure [K].',d:'Escolha o canto com o direcional e segure [Chute].',b:'chute',pre:t=>t.penalti(),ok:(t,ev)=>ev.includes('chute')},
+ {n:'Trocar de jogador',k:'O rival tem a bola. Aperte [Espaço] para controlar outro jogador.',d:'O rival tem a bola. Toque em [Trocar] para controlar outro jogador.',b:'passe',pre:t=>t.rival(true),ok:(t,ev)=>ev.includes('troca')},
+ {n:'Tirar a bola',k:'Chegue perto do rival e dê o bote com [J]. O carrinho é no [K].',d:'Chegue perto do rival e toque em [Bote].',b:'chute',pre:t=>t.rival(false),ok:(t,ev)=>ev.includes('roubou')}];
+const LIVRE='Ataque contra a defesa. Marcou ou perdeu, a bola volta para você.';
+
+// J: o jogo do campo. aviso(t): chamado quando muda o que a tela mostra
+function criar(J,aviso){ const h=J.hum, r=1-h, eu=J.M.t[h], ele=J.M.t[r], xi=[eu.xi.slice(),ele.xi.slice()], setor=(t,k)=>MC.SETOR[MC.FORM[t.fm][k][0]];
+  // nt: quantas vezes a lição da vez já voltou ao ponto de partida (o gol começa mais perto a cada tentativa)
+  const t={J,n:0,nt:0,v:0,ok:0,rz:0,par:0,fim:false,total:LICOES.length,licao:()=>LICOES[t.n],LIVRE};
+  const monta=(meus,deles)=>{ eu.xi=xi[0].map((id,k)=>meus(k)?id:-1); ele.xi=xi[1].map((id,k)=>deles(k)?id:-1); for (const id of eu.xi) if (id>=0) eu.en[id]=100; C.sincronizar(J); };
+  const melhor=(s,nota)=>{ let b=-1,bv=-1e9; J.P.forEach((p,i)=>{ if (p.s!==s||p.fora||p.gk) return; const v=nota(p); if (v>bv){ bv=v; b=i; } }); return b; };
+  // seu time inteiro contra o goleiro (e contra a defesa, no treino livre), com a bola no pé de quem joga mais perto do ponto
+  t.com=(x,y,def)=>{ if (J.dir[h]<0) x=L-x; monta(()=>true,k=>!k||def&&setor(ele,k)===1); C.arruma(J,x,y,h); C.entrega(J,melhor(h,p=>(p.sec===3?14:0)-Math.hypot(p.x-x,p.y-y)),x,y); };
+  t.penalti=()=>{ monta(()=>true,k=>!k); C.arruma(J); C.batida(J,'penalti',h); };
+  // rival com a bola: contra o seu time todo, para trocar de jogador; só com um zagueiro seu, para tirar a bola
+  t.rival=todos=>{ const at=xi[1].length-1, zg=xi[0].findIndex((id,k)=>setor(eu,k)===1), x=J.dir[r]<0?L*.62:L*.38; monta(k=>!k||todos||k===zg,k=>!k||k===at); C.arruma(J,x,GY,r); C.entrega(J,J.P.findIndex(p=>p.s===r&&p.k===at),x,GY); const m=todos?melhor(h,p=>Math.hypot(p.x-x,p.y-GY)):J.P.findIndex(p=>p.s===h&&p.k===zg), q=J.P[m]; if (!todos){ q.x=x+J.dir[r]*13; q.y=GY+3; } J.ctl=m; };
+  const prepara=()=>{ t.rz=t.par=0; t.nt++; J.tr.ev.length=0; J.tr.livre=t.fim; if (t.fim) t.com(L*.6,GY,true); else LICOES[t.n].pre(t); };
+  const abre=()=>{ t.v=t.ok=0; t.nt=-1; t.fim=t.n>=LICOES.length; prepara(); t.novo=true; aviso(t); t.novo=false; };
+  t.pula=()=>{ if (!t.fim){ t.n++; abre(); } }; t.volta=()=>{ t.n=0; abre(); };
+  t.passo=dt=>{ const ev=J.tr.ev.splice(0), B=J.B; if (t.ok){ if ((t.ok-=dt)<=0){ t.n++; abre(); } return; }
+    if (!t.fim&&LICOES[t.n].ok(t,ev,dt)){ t.ok=ev.includes('gol')?3.4:1.7; return aviso(t); }
+    // bola perdida ou parada longe de todos: um instante para ver o lance e tudo volta ao ponto de partida
+    if (ev.includes('volta')) return prepara(); if (ev.includes('perdeu')&&!t.rz) t.rz=1.2; if (t.rz&&(t.rz-=dt)<=0) return prepara();
+    if (J.fase==='jogo'&&B.own<0&&Math.hypot(B.vx,B.vy)<.4){ if ((t.par+=dt)>4) prepara(); } else t.par=0; };
+  abre(); return t; }
+return {criar,LICOES};
+})();
+if (typeof module!=='undefined') module.exports=TREINO;
