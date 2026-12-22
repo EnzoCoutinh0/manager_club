@@ -136,9 +136,10 @@ function mundoBase(){
   G.C.forEach(c=>G.L[c.l].c.push(c.i));
 }
 function preparar(){ mundoBase(); G.C.forEach(completar); G.C.forEach(c=>{ forca(c); c.rep=c.r.f; }); }
-function assumir(cid, nome){
-  G.livre=0; G.eu={n:nome||'Treinador',rep:G.C[cid].rep,tit:[],j:0,v:0,em:0,d:0,ini:G.ano};
-  G.tcs={}; if (D.X.length) for (const c of G.C) if (c.rep>=68&&D.X[c.i]&&!D.X[c.i][2]) VD.entraTec(c.i,9); garantirV2(); tomarClube(cid); novaTemporada(true); G.msgs=[];
+// t: o nome ou o técnico escolhido {n, na país, by nascimento, vis aparência, rl real, rep, dom cursos, fm esquema}
+function assumir(cid, t){
+  t=t&&typeof t==='object'?t:{n:t}; const rc=G.C[cid].rep; G.livre=0; G.eu={n:t.n||'Treinador',rep:t.rep?clamp(Math.max(t.rep,rc-6),35,95):rc,tit:[],j:0,v:0,em:0,d:0,ini:G.ano}; for (const k of ['na','by','vis','rl']) if (t[k]!=null) G.eu[k]=t[k]; if (t.dom) G.eu.dom={...t.dom};
+  G.tcs={}; if (D.X.length) for (const c of G.C) if (c.rep>=68&&D.X[c.i]&&!D.X[c.i][2]) VD.entraTec(c.i,9); garantirV2(); tomarClube(cid); const antes=t.rl?VD.unico():null; if (t.fm&&FORM[t.fm]&&t.fm!==G.tat.fm){ const l=meu().e, xi=escalar(l,t.fm); if (minhaForca(xi,t.fm).f>minhaForca(G.tat.xi,G.tat.fm).f-3){ G.tat.fm=t.fm; G.tat.xi=xi; } } novaTemporada(true); G.msgs=[]; if (antes) noticia(`${G.eu.n} deixa o ${G.C[antes[0]].n}, que contrata ${antes[1]}.`);
   const c=G.C[cid]; msg('diretoria','Bem-vindo ao '+c.n,`A diretoria confia no seu trabalho. Meta da temporada: ${G.meta.txt}. Você tem ${dm(G.cx)} para contratações e a janela está aberta até a semana ${JAN[0][1]}.`);
 }
 function largar(){ const a=meu(); a.sel=0; (G.cps=G.cps||{})[a.i]=G.estr.est; VD.entraTec(a.i); a.ban=G.ban?Math.max(G.ban.ate,semAbs()+8):0; a.e.forEach(i=>sairDoMeu(G.P[i],a)); suja(a); }

@@ -38,6 +38,10 @@ function entraTec(i,f=0){ const g=G(), c=C(i), l=tecLivres(); const rg=reg(i), p
   // sem um bom nome livre, o clube tira o técnico de um time um pouco menor, que por sua vez vai atrás de outro
   if (f<4&&c.rep>58&&(b<0||R()<.35)) for (let k=0;k<140&&!n;k++){ const d=pick(g.C), q=c.rep-d.rep; if (q<2||q>11||k<40&&reg(d.i)!==rg||k<25&&R()<.75&&pz(d.i)!==pa||d.i===g.eu?.c&&!g.livre||g.vg?.some(v=>v.c===d.i)) continue; const t=tecDe(d.i); if (!t) continue; n=t; (g.tcs=g.tcs||{})[d.i]=''; entraTec(d.i,f+1); }
   if (!n) n=b>=0?l.splice(b,1)[0][0]:x.nomeTec(i,g.ano*52+g.sem); (g.tcs=g.tcs||{})[i]=n; return n; }
+// a pessoa escolheu um técnico real: ele sai da lista de livres e do clube que dirigia, que contrata outro
+function unico(){ const g=G(), k=chN(g.eu.n); g.tl=tecLivres().filter(t=>chN(t[0])!==k); const c=g.C.find(c=>c.i!==g.eu.c&&chN(tecDe(c.i)||'')===k); if (!c) return null; saiTec(c.i);
+  // se for do mesmo nível, o técnico que perdeu o lugar para a pessoa assume o clube que ela deixou
+  const s=g.tl.findIndex(t=>t[2]===g.eu.c), q=g.tl[s]; if (q&&Math.abs(C(g.eu.c).rep-c.rep)<10){ g.tl.splice(s,1); g.tcs[c.i]=q[0]; return [c.i,q[0]]; } return [c.i,entraTec(c.i,1)]; }
 // no fim do ano parte dos clubes troca de técnico
 function dancaTec(){ const g=G(), f=g.C.filter(c=>c.i!==g.eu.c&&!g.vg.some(v=>v.c===c.i)&&(g.tcs?.[c.i]===''||R()<.1)); const v=f.map(c=>[c,saiTec(c.i)]), o=[]; for (const [c,n] of v.sort((a,b)=>b[0].rep-a[0].rep)){ const e=entraTec(c.i); if (o.length<8&&n&&n!==e) o.push(`${e} assume o ${c.n} no lugar de ${n}.`); } return o; }
 
@@ -169,6 +173,6 @@ function semana(){ const g=G(), e=g.eu, ag=semAbs(); if (e.cur&&ag>=e.cur.ate){ 
   if (!g.livre&&g.sem%4===0&&g.sem>0&&e.ct) e.din+=e.ct.w; if (!g.livre) g.tor=clamp(g.tor+(60-g.tor)*.012,0,100); vagasSemana(); metasCopas(); conquistas();
   for (const m of g.msgs) if (m.ev==='vaga'&&!m.ok&&ag>m.lim) m.ok=1; }
 function garantir(){ const g=G(), e=g.eu; if (!e) return; e.dom=e.dom||{}; g.cnt=g.cnt||{}; if (!g.an) zeraAno(); g.conq=g.conq||{}; g.vg=g.vg||[]; g.cand=g.cand||[]; g.metas=g.metas||[]; g.recs=g.recs||{}; g.tor=g.tor??clamp(g.conf||60,40,80); g.ing=g.ing||1; e.cl=e.cl||[...new Set((g.hist||[]).map(h=>h.c).concat(e.c??[]))]; if (e.c!=null&&!g.livre&&!e.ct) assinar(2); if (e.din==null&&e.ct) e.din=mil((e.ct?.w||5000)*4); if (!g.des&&!g.livre&&g.L[0]?.fx) sortearDesafios(); }
-return {tecDe,saiTec,entraTec,classico,rivaisDe,DOM,dom,salTec,assinar,multaRescisao,custoCurso,tempoCurso,estudar,renovacao,pedirMais,aceitarRen,aoDemitir,chance,candidatar,vagasSemana,metasCopas,PRECOS,ocupacao,humor,notas,selecaoRodada,ENT,responderEnt,DESAF,sortearDesafios,escolherDesafio,premioDes,progresso,CONQ,conquistas,aposPartida,zeraAno,fimDoAno,semana,garantir};
+return {tecDe,saiTec,entraTec,unico,classico,rivaisDe,DOM,dom,salTec,assinar,multaRescisao,custoCurso,tempoCurso,estudar,renovacao,pedirMais,aceitarRen,aoDemitir,chance,candidatar,vagasSemana,metasCopas,PRECOS,ocupacao,humor,notas,selecaoRodada,ENT,responderEnt,DESAF,sortearDesafios,escolherDesafio,premioDes,progresso,CONQ,conquistas,aposPartida,zeraAno,fimDoAno,semana,garantir};
 };
 if (typeof module!=='undefined'){ globalThis.CLASSICOS=require('./classicos.js'); module.exports=VIDA; }

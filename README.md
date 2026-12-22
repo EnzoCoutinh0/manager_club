@@ -45,6 +45,12 @@ Depois abra `http://localhost:8000`. Abrir o `index.html` com dois cliques não 
 - Empréstimo com opção de compra, empréstimo dos seus jogadores, favoritos e teto salarial.
 - Transfer ban, empréstimos em bancos e investimentos.
 
+**Técnico**
+
+- Antes de começar, crie o seu técnico: país, idade, rosto, 13 cortes de cabelo, barba, óculos, chapéu, 11 roupas e as cores de cada peça. Ele aparece à beira do campo nos jogos.
+- Ou escolha um dos 765 técnicos reais, dos históricos aos atuais e aos das Copas, 746 deles com foto.
+- O visual pode mudar no meio da carreira.
+
 **Copas do Mundo**
 
 - As 23 edições de 1930 a 2026 e a de 2030, para dirigir qualquer seleção do primeiro jogo à final.
@@ -111,7 +117,7 @@ Este repositório só tem código e dados livres. Ficam de fora os escudos dos c
 | `proxima.js` | Eliminatórias, sorteio e convocação da próxima Copa |
 | `selecao.js`, `selecao_telas.js` | Seleção dentro da carreira: convites, candidatura, convocação e a Copa na pausa das ligas |
 | `cartazes.js` | Cartazes desenhados para cada Copa |
-| `tecnico.js` | Desenho dos treinadores à beira do campo |
+| `tecnico.js`, `tecnico_telas.js` | Desenho dos treinadores, com rosto, cabelo e roupa, e a tela para criar o seu ou escolher um real |
 | `campo.js` | Partida jogável: física, passes, goleiros e inteligência dos times |
 | `corpo.js` | Desenho dos jogadores: corpo, movimentos, uniforme e cabelo |
 | `cena.js` | Desenho do estádio: gramado, torcida, bancos, placas e clima |
@@ -128,6 +134,7 @@ Este repositório só tem código e dados livres. Ficam de fora os escudos dos c
 | `kits.json` | Cores e estilo dos uniformes por temporada |
 | `desenhos.json` | Onde está o desenho de cada uniforme nas folhas `img/u*.webp` |
 | `creditos_uniformes.json` | Autor, licença e arquivo original de cada desenho |
+| `tecnicos.json`, `creditos_tecnicos.json` | Técnicos reais, e autor, licença e arquivo original de cada retrato |
 | `sons.json`, `som/` | Gravações cortadas em trechos e juntas em pacotes MP3 |
 | `creditos_sons.json` | Autor, licença e página original de cada gravação |
 | `copas.json` | Elencos, técnicos, jogos, estádios e cores das Copas do Mundo |

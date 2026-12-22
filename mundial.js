@@ -66,7 +66,8 @@ function numerar(c){ if (c.e.some(i=>P(i).nu)) { const u=new Set(c.e.map(i=>P(i)
 // ---------- comando ----------
 const META=[['ser campeão',4],['chegar à semifinal',3],['chegar às quartas',2],['passar da primeira fase',1],['vencer um jogo',0]];
 function metaDe(c,n){ const r=c.rk; return r<=2?0:r<=5?1:r<=Math.max(8,n*.27)?2:r<=n*.62?3:4; }
-function comandar(ti,nome,vis){ const g=G(), c=C(ti); c.sel=1; g.eu={n:nome||'Treinador',rep:70,tit:[],j:0,v:0,em:0,d:0,ini:g.ano,c:ti,...(vis?{vis}:{})}; g.conf=60; g.tat={fm:c.fm,xi:x.escalar(c.e,c.fm),men:2,est:0,press:0,bat:{},prog:[],cap:null}; g.meta=metaDe(c,g.C.length);
+// t: o nome ou o técnico escolhido. Se ele já dirigia outra seleção nesta Copa, os dois técnicos trocam de lugar
+function comandar(ti,t,vis){ t=t&&typeof t==='object'?t:{n:t,vis}; const g=G(), c=C(ti), ns=[t.n,...(t.copas||[]).map(k=>B.p[k]?.[0])], ele=k=>!!k.tec&&ns.includes(k.tec.n), o=ele(c)?null:g.C.find(ele); c.sel=1; g.eu={n:t.n||'Treinador',rep:t.rep||70,tit:[],j:0,v:0,em:0,d:0,ini:g.ano,c:ti,...(t.vis?{vis:t.vis}:{}),...(t.rl?{rl:1}:{}),...(t.na!=null?{na:t.na}:{})}; if (o) o.tec=c.tec; g.conf=60; g.tat={fm:c.fm,xi:x.escalar(c.e,c.fm),men:2,est:0,press:0,bat:{},prog:[],cap:null}; g.meta=metaDe(c,g.C.length);
   x.msg('diretoria',`Bem-vindo à Copa de ${g.a}`,`Meta: ${META[g.meta][0]}. ${art(c,'o').replace(/^./,l=>l.toUpperCase())} ${plural(c)?'são':'é'} a ${c.rk>1?c.rk+'ª ':''}seleção mais forte entre as ${g.C.length}.`); return g; }
 
 // ---------- jogos ----------
