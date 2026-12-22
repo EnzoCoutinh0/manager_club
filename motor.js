@@ -38,7 +38,7 @@ const CP = (typeof COPAS!=='undefined'?COPAS:require('./copas.js'))({get G(){ret
 const GR = (typeof GRUPO!=='undefined'?GRUPO:require('./grupo.js'))({get G(){return G},R:()=>R(),ri,rr,pick,clamp,hash,idade:p=>idade(p),valor:p=>valor(p),msg:(...a)=>msg(...a),noticia:t=>noticia(t),dm:v=>dm(v),meu:()=>meu(),semAbs:()=>semAbs(),mover:(...a)=>mover(...a),vender:(...a)=>vender(...a),compradorPara:(...a)=>compradorPara(...a),dom:k=>dom(k),art:(c,k)=>art(c,k)});
 const UL = (typeof ULTRA!=='undefined'?ULTRA:require('./ultra.js'))({get G(){return G},get D(){return D},R:()=>R(),ri,rr,pick,clamp,hash,POS,FORM,fit:(p,q)=>fit(p,q),forca:c=>forca(c),valor:p=>valor(p),idade:p=>idade(p),msg:(...a)=>msg(...a),noticia:t=>noticia(t),mover:(...a)=>mover(...a),meu:()=>meu(),art:(c,k)=>art(c,k),Art:(c,k)=>Art(c,k)});
 const dom = k => G.eu?.dom?.[k]||0; // habilidades do treinador, de 0 a 5
-const VD = (typeof VIDA!=='undefined'?VIDA:require('./vida.js'))({get G(){return G},get D(){return D},CP,GR,W,R:()=>R(),ri,rr,pick,clamp,hash,emb,SETOR,POS,FORM,idade:p=>idade(p),valor:p=>valor(p),salBase:o=>salBase(o),msg:(...a)=>msg(...a),noticia:t=>noticia(t),dm:v=>dm(v),caixa:(...a)=>caixa(...a),meu:()=>meu(),semAbs:()=>semAbs(),posicao:c=>posicao(c),tabela:l=>tabela(l),janela:()=>janela(),artilheiros:(...a)=>artilheiros(...a),paisLiga:l=>G.L[l].p,paisC:c=>paisC(c),UL,aoConquistar:l=>MC_OUV.conquista?.(l),nomeTec:(i,s)=>nomeTec(i,s),art:(c,k)=>art(c,k),Art:(c,k)=>Art(c,k)});
+const VD = (typeof VIDA!=='undefined'?VIDA:require('./vida.js'))({get G(){return G},get D(){return D},CP,GR,W,R:()=>R(),ri,rr,pick,clamp,hash,emb,SETOR,POS,FORM,idade:p=>idade(p),valor:p=>valor(p),salBase:o=>salBase(o),msg:(...a)=>msg(...a),noticia:t=>noticia(t),dm:v=>dm(v),caixa:(...a)=>caixa(...a),meu:()=>meu(),semAbs:()=>semAbs(),posicao:c=>posicao(c),comecou:l=>comecou(l),tabela:l=>tabela(l),janela:()=>janela(),artilheiros:(...a)=>artilheiros(...a),paisLiga:l=>G.L[l].p,paisC:c=>paisC(c),UL,aoConquistar:l=>MC_OUV.conquista?.(l),nomeTec:(i,s)=>nomeTec(i,s),art:(c,k)=>art(c,k),Art:(c,k)=>Art(c,k)});
 const JV = (typeof JOVENS!=='undefined'?JOVENS:require('./jovens.js'))({get G(){return G},get D(){return D},R:()=>R(),ri,rr,pick,clamp,hash,emb,SETOR,POS,msg:(...a)=>msg(...a),meu:()=>meu(),dom:k=>dom(k),nomeDe:(...a)=>nomeDe(...a),novoJogador:(...a)=>novoJogador(...a),entrarNoMeu:p=>entrarNoMeu(p),pais:c=>{ const na=paisC(c); return D.paises[na]==='ZZ'?NOMES.all:na; }});
 const NG = (typeof NEGOCIOS!=='undefined'?NEGOCIOS:require('./negocios.js'))({get G(){return G},get D(){return D},R:()=>R(),ri,rr,pick,clamp,hash,idade:p=>idade(p),valor:p=>valor(p),salBase:o=>salBase(o),msg:(...a)=>msg(...a),noticia:t=>noticia(t),dm:v=>dm(v),caixa:(...a)=>caixa(...a),meu:()=>meu(),semAbs:()=>semAbs(),dabs:()=>dabs(),mover:(...a)=>mover(...a),dom:k=>dom(k),janela:()=>janela(),folha:()=>folha(),pedida:p=>pedida(p),paisC:c=>paisC(c),UL,banido:()=>banido(),compradorPara:(...a)=>compradorPara(...a),art:(c,k)=>art(c,k),Art:(c,k)=>Art(c,k)});
 const MC_OUV = {}; // avisos para a tela
@@ -74,14 +74,15 @@ const disp = p => !p.le && !p.su;
 const PW=[[0,0,.05,0,.3,.12],[.2,.02,.15,.1,.25,.13],[.1,0,.08,.02,.38,.2],[.2,.02,.15,.1,.25,.13],[.08,.04,.22,.07,.27,.17],[.08,.1,.32,.15,.12,.12],[.17,.1,.22,.2,.06,.1],[.17,.1,.22,.2,.06,.1],[.1,.17,.3,.22,.02,.06],[.24,.17,.15,.25,.02,.06],[.24,.17,.15,.25,.02,.06],[.15,.35,.08,.13,0,.16]];
 const bonus = (p,pos) => { const b=G.tb?.[p.i]; if (!b) return 0; const w=PW[pos]; let s=0; for (let k=0;k<6;k++) s+=b[k]*w[k]; return s*.6; };
 const val = (p,pos) => (p.o+bonus(p,pos))*fit(p,pos);
+// os onze que somam mais força, cada um na sua vaga (método húngaro). Fora de posição só entra quem é bem melhor
 function escalar(ids, form, usarEnergia){
-  const sl=FORM[form], out=new Array(11).fill(-1), use=new Set(), l=[]; for (const id of ids){ const p=G.P[id]; if (disp(p)) l.push(p); }
-  const F={}; for (const [q] of sl) F[q]=F[q]||l.map(p=>{ const f=fit(p,q); let v=(p.o+bonus(p,q))*f; if (usarEnergia) v*=.75+.25*(p.en??100)/100; return [f,v]; });
-  const ord=[0,...sl.map((_,i)=>i).filter(i=>i).sort((a,b)=>(sl[b][0]===11)-(sl[a][0]===11)||sl[a][0]-sl[b][0])];
-  for (const passo of [1,.9,0]) for (const i of ord) { if (out[i]>=0) continue; const Z=F[sl[i][0]]; let b=-1,bv=0;
-    for (let k=0;k<l.length;k++){ if (Z[k][0]<passo*(passo===1?.98:1)||use.has(k)) continue; if (Z[k][1]>bv){bv=Z[k][1];b=k;} }
-    if (b>=0){ out[i]=l[b].i; use.add(b); } }
-  return out;
+  const sl=FORM[form], n=11, l=[], F={}; for (const id of ids){ const p=G.P[id]; if (disp(p)) l.push(p); } const N=l.length, m=Math.max(N,n);
+  for (const [q] of sl) if (!F[q]){ const z=F[q]=new Float64Array(m+1); for (let k=0;k<N;k++){ const p=l[k], f=fit(p,q); let v=(p.o+bonus(p,q))*f; if (usarEnergia) v*=.75+.25*(p.en??100)/100; z[k+1]=(1-f)*20-v; } }
+  const u=new Float64Array(n+1), v=new Float64Array(m+1), dono=new Int32Array(m+1), de=new Int32Array(m+1), mn=new Float64Array(m+1), us=new Uint8Array(m+1);
+  for (let i=1;i<=n;i++){ dono[0]=i; let j=0; mn.fill(1e9); us.fill(0);
+    do { us[j]=1; const w=dono[j], a=F[sl[w-1][0]]; let d=1e9, pr=0; for (let k=1;k<=m;k++) if (!us[k]){ const c=a[k]-u[w]-v[k]; if (c<mn[k]){ mn[k]=c; de[k]=j; } if (mn[k]<d){ d=mn[k]; pr=k; } } for (let k=0;k<=m;k++) if (us[k]){ u[dono[k]]+=d; v[k]-=d; } else mn[k]-=d; j=pr; } while (dono[j]);
+    do { const k=de[j]; dono[j]=dono[k]; j=k; } while (j); }
+  const out=new Array(n).fill(-1); for (let k=1;k<=N;k++) if (dono[k]) out[dono[k]-1]=l[k-1].i; return out;
 }
 function setores(xi, form, live){
   const sl=FORM[form]; let s=[0,0,0,0],n=[0,0,0,0];
@@ -145,7 +146,7 @@ function preparar(){ mundoBase(); G.C.forEach(completar); G.C.forEach(c=>{ forca
 function assumir(cid, t, extra){
   t=t&&typeof t==='object'?t:{n:t}; const rc=G.C[cid].rep; G.livre=0; G.eu={n:t.n||'Treinador',rep:t.rep?clamp(Math.max(t.rep,rc-6),35,95):rc,tit:[],j:0,v:0,em:0,d:0,ini:G.ano}; for (const k of ['na','by','vis','rl']) if (t[k]!=null) G.eu[k]=t[k]; if (t.dom) G.eu.dom={...t.dom};
   G.tcs={}; if (D.X.length) for (const c of G.C) if (c.rep>=68&&D.X[c.i]&&!D.X[c.i][2]) VD.entraTec(c.i,9); garantirV2(); tomarClube(cid); const antes=t.rl&&!D.ultra?VD.unico():null; if (t.rl&&D.ultra) G.tl=VD.tecLivres().filter(z=>z[0]!==G.eu.n); if (t.fm&&FORM[t.fm]&&t.fm!==G.tat.fm){ const l=meu().e, xi=escalar(l,t.fm); if (minhaForca(xi,t.fm).f>minhaForca(G.tat.xi,G.tat.fm).f-3){ G.tat.fm=t.fm; G.tat.xi=xi; } } novaTemporada(true); G.msgs=[]; if (D.ultra) UL.boasVindas(); if (antes) noticia(`${G.eu.n} deixa ${art(G.C[antes[0]],'o')}, que contrata ${antes[1]}.`);
-  extra=injetar(extra); const c=G.C[cid]; msg('diretoria','Bem-vindo '+art(c,'ao'),`A diretoria confia no seu trabalho. Meta da temporada: ${G.meta.txt}. Você tem ${dm(G.cx)} para contratações${extra?`, com os ${dm(extra)} de verba extra,`:''} e a janela está aberta até a semana ${JAN[0][1]}.`);
+  extra=injetar(extra); const c=G.C[cid]; msg('diretoria','Bem-vindo '+art(c,'ao'),`A diretoria confia no seu trabalho. Meta da temporada: ${G.meta.txt}. Você tem ${dm(G.cx)} para contratações${extra?`, com os ${dm(extra)} de verba extra,`:''} e a janela está aberta até ${fimJanela(0)}.`);
 }
 // verba extra, por escolha da pessoa e só no começo da carreira. Entra no caixa sem dívida, o teto da folha sobe junto e a diretoria não mexe nela no fim do ano.
 // G.vxa: o que entrou neste clube; G.eu.vx: o total da carreira, que aparece no ranking
@@ -190,6 +191,9 @@ function tabela(l){ const cr=criterio(l), t=l.c.map(i=>G.C[i]).sort((x,y)=>ordem
   for (let i=0;i<t.length;){ let j=i+1; while (j<t.length&&t[j].t[0]===t[i].t[0]) j++; const n=j-i; if (n>1&&t[i].t[0]){ const g=t.slice(i,j), S=new Map(g.map(c=>[c.i,[0,0,0,0,0,0]])); let k=0; l.fx.forEach((r,q)=>{ const z=l.res[q]; if (z) r.forEach(([h,a],m)=>{ if (S.has(h)&&S.has(a)){ const x=Math.floor(z[m]/20),y=z[m]%20; somar(S.get(h),x,y); somar(S.get(a),y,x); k++; } }); }); if (k>=n*(n-1)/2*pernas(l.c.length)) g.sort((x,y)=>{ const a=S.get(x.i),b=S.get(y.i); return b[0]-a[0]||saldo(a,b)||ordemTab(x,y,'s'); }).forEach((c,m)=>t[i+m]=c); } i=j; }
   return t; }
 const posicao = c => tabela(G.L[c.l]).indexOf(c)+1;
+// a liga já teve jogo? antes disso a tabela é só ordem alfabética
+const comecou = l => l.c.some(i=>{ const t=G.C[i].t; return t[1]+t[2]+t[3]>0; });
+const fimJanela = i => data(JAN[i][1],6).toLocaleDateString('pt-BR',{day:'numeric',month:'long',timeZone:'UTC'});
 function vagas(l){ // sobe/desce
   const irm=G.L.filter(x=>x.p===l.p); const cima=irm.filter(x=>x.d===l.d-1), baixo=irm.filter(x=>x.d===l.d+1), lado=irm.filter(x=>x.d===l.d);
   const lim=Math.max(1,Math.min(...irm.map(x=>Math.floor(x.c.length/4))));
@@ -236,8 +240,12 @@ function penaltis(rh,ra,q,reg){ const r=[rh,ra], g=q?q.g.slice():[0,0], n=q?q.n.
 function anotaPen(M){ M.pq=M.pq||[]; const l=M.t.map(t=>t.xi.filter((id,k)=>id>=0&&FORM[t.fm][k][0]).sort((a,b)=>atributos(G.P[b])[1]-atributos(G.P[a])[1])); return (v,ok,n)=>M.pq.push([v,l[v].length?l[v][n%l[v].length]:-1,ok?1:0]); }
 function terminarPenaltis(M,q){ const r=M.t.map(t=>setores(t.xi,t.fm,t)); M.pen=penaltis(r[0],r[1],q,anotaPen(M)); M.fim=true; const e={m:M.min,x:`Nos pênaltis: ${M.pen[0]} a ${M.pen[1]}. ${G.C[M.t[M.pen[0]>M.pen[1]?0:1].c].n} vence!`,k:'g'}; M.ev.push(e); return M.pen; }
 function ajeitar(){ // corrige a escalação do usuário (lesões, suspensões, vendidos)
-  const c=meu(), t=G.tat, tem=new Set(c.e), vis=new Set(); let falta=false; t.xi=t.xi.map(i=>{ if (i>=0&&tem.has(i)&&disp(G.P[i])&&!vis.has(i)){ vis.add(i); return i; } falta=true; return -1; });
-  if (falta){ const sl=FORM[t.fm]; t.xi.forEach((id,k)=>{ if (id>=0) return; let b=-1,bv=0; for (const q of c.e){ if (vis.has(q)) continue; const p=G.P[q]; if (!disp(p)) continue; const v=p.o*fit(p,sl[k][0])*(.7+.3*p.en/100); if (v>bv){bv=v;b=q;} } if (b>=0){ t.xi[k]=b; vis.add(b); } }); }
+  const c=meu(), t=G.tat, tem=new Set(c.e), vis=new Set(); let falta=false;
+  // t.vt guarda quem está no lugar de quem: s é o reserva, o é o titular, k é a vaga na formação fm
+  const vt=(t.vt||[]).filter(r=>{ if (r.fm!==t.fm){ r.k=t.xi.indexOf(r.s); r.fm=t.fm; } if (r.k<0||t.xi[r.k]!==r.s||!tem.has(r.o)||t.xi.includes(r.o)) return false; if (!disp(G.P[r.o])) return true; t.xi[r.k]=r.o; return false; }), era=t.xi.slice();
+  t.xi=t.xi.map(i=>{ if (i>=0&&tem.has(i)&&disp(G.P[i])&&!vis.has(i)){ vis.add(i); return i; } falta=true; return -1; });
+  if (falta){ const sl=FORM[t.fm]; t.xi.forEach((id,k)=>{ if (id>=0) return; let b=-1,bv=0; for (const q of c.e){ if (vis.has(q)) continue; const p=G.P[q]; if (!disp(p)) continue; const v=val(p,sl[k][0])*(.7+.3*p.en/100); if (v>bv){bv=v;b=q;} } if (b>=0){ const r=vt.findIndex(z=>z.k===k), o=r>=0?vt.splice(r,1)[0].o:era[k]; t.xi[k]=b; vis.add(b); if (o>=0&&tem.has(o)&&!disp(G.P[o])) vt.push({s:b,o,k,fm:t.fm}); } }); }
+  if (vt.length) t.vt=vt; else delete t.vt;
   return t.xi; }
 function reservas(c,xi){ const s=new Set(xi), l=c.e.filter(i=>!s.has(i)&&disp(G.P[i])).sort((a,b)=>G.P[b].o-G.P[a].o); const g=l.filter(i=>G.P[i].p[0]===0).slice(0,1); return g.concat(l.filter(i=>G.P[i].p[0]!==0).slice(0,11)); }
 
@@ -309,7 +317,7 @@ function fecharPartida(M){ const eu=M.t[M.eu], c=meu(), g=M.g[M.eu], s=M.g[1-M.e
   c.e.forEach(i=>{ const p=G.P[i]; p.en=Math.round(eu.en[i]??p.en); }); GR.depoisDoJogo(jogou,v,i=>(M.gols||[]).filter(x=>x[2]===i).length,c); c.e.forEach(i=>{ const p=G.P[i]; if (p.su>0) p.su--; });
   const la=limAm(c); Object.keys(eu.am).forEach(i=>{ const p=G.P[i]; p.am=(p.am||0)+1; if (p.am>=la){ p.am=0; p.su=1; } }); eu.ex.forEach(i=>G.P[i].su=1+(R()<.3?1:0));
   { const u=M.t[1-M.eu], meus=new Set(c.e); depoisDoJogo(op,Object.keys(u.am).map(Number),u.ex,M.les.filter(i=>!meus.has(i))); }
-  M.les.forEach(i=>{ const p=G.P[i]; if (p.c===c.i){ p.le=1+Math.floor(-Math.log(1-R())*4); if (p.le>20) p.le=20; msg('medico',p.n+' machucado',`Fica fora por cerca de ${p.le} semana${p.le>1?'s':''}.`,{p:i}); } });
+  M.les.forEach(i=>{ const p=G.P[i]; if (p.c===c.i){ p.le=1+Math.floor(-Math.log(1-R())*4); if (p.le>20) p.le=20; msg('medico',p.n+' machucado',`Fica fora por cerca de ${p.le} semana${p.le>1?'s':''}${G.tat.xi.includes(i)?' e volta ao time quando se recuperar':''}.`,{p:i}); } });
   G.eu.j++; if (v>0) G.eu.v++; else if (v<0) G.eu.d++; else G.eu.em++;
   const dif=op.r?op.r.f-minhaForca(ajeitar(),G.tat.fm).f:0, esp=clamp(.5-dif*.03+(M.eu===0?.06:-.06),.1,.9), pts=v>0?1:v===0?.45:0; G.conf=clamp(G.conf+(pts-esp)*(M.jg.k?8:9.5)*(M.cla?1.5:1),0,100); G.eu.rep=clamp(G.eu.rep+(pts-esp)*.35,35,95);
   if (M.eu===0&&!M.jg.neutro){ const oc=VD.ocupacao(op,M.cla); const jc=G.L[c.l].fx.length/2; const rec=Math.round(G.alvo*.42/jc*(oc/.72)*(G.ing||1)*(G.estr.est/lugRef(c))*(M.jg.k?.7:1)); caixa(rec,'Bilheteria: '+op.n); M.pub=Math.round(G.estr.est*lotacao(c,oc)); M.renda=rec; }
@@ -343,7 +351,7 @@ function titulo(n){ G.eu.tit.push([G.ano,n,G.eu.c]); G.eu.rep=clamp(G.eu.rep+2.5
 const janela = (s=G.sem) => JAN.some(([a,b])=>s>=a&&s<=b);
 function caixa(v,t){ G.cx+=v; G.fin.push([G.ano,G.sem,v,t]); if (G.fin.length>160) G.fin.splice(0,40); }
 function fimSemana(){
-  const s=G.sem, c=meu(), livre=G.livre; bansRivais(); curarRivais(); if (s===15||s===30) evoluir(1/3); if (s===32) anunciarAposentadorias(); G.msgs=G.msgs.filter(m=>!(m.of&&!m.ok&&m.s<s-2)).slice(-90);
+  const s=G.sem, c=meu(), livre=G.livre; bansRivais(); curarRivais(); if (s===15||s===30) evoluir(1/3); if (s===32) anunciarAposentadorias(); G.msgs=G.msgs.filter(m=>!((m.of||m.ev==='ami'||m.ev==='soc')&&!m.ok&&m.s<s-2)).slice(-90);
   VD.semana(); if (G.livre||livre) return;
   c.e.forEach(i=>{ const p=G.P[i]; if (p.le>0) p.le--; }); GR.semana(); if (JAN.some(j=>j[1]===s)) GR.fimDaJanela(); NG.semana(); JV.semana();
   if (s%4===0&&s>0){ caixa(-Math.round((folha()+NG.custoFora())*12*4/W),'Salários do elenco'); caixa(Math.round(G.alvo*.58*4/W*(1-(G.soc||0))*(1+(G.ng2.midia||0)*.012)),'Cotas de TV e patrocínio'); }
@@ -465,7 +473,7 @@ function anunciarAposentadorias(){ G.apo=[]; for (const p of G.P){ if (p.c<0) co
 function garantirV2(){ G.dia=G.dia??0; G.tr=G.tr||{int:1,pl:0,esp:[],foco:{}}; G.tb=G.tb||{}; G.emp=G.emp||[]; G.parc=G.parc||[]; G.inv=G.inv||[0,1,2].map(()=>({v:0,p:0,h:[]})); G.ng2=G.ng2||{loja:0,socio:0,midia:0}; G.pend=G.pend||{}; G.olh=G.olh||[]; G.apo=G.apo||[]; G.vis=G.vis||{}; G.inj=G.inj||new Set(); G.tr.pos=G.tr.pos||{}; if (!G.eu) return; if (G.tat){ G.tat.bat=G.tat.bat||{}; G.tat.prog=G.tat.prog||[]; } VD.garantir(); NG.garantir(); if (G.eu.c!=null&&!G.livre&&!G.sub) JV.criar(); }
 
 // ---------- mensagens ----------
-const din = v => { const c=D.moeda||'€', t=c==='R$'?6:1; v*=t; const a=Math.abs(v), s=v<0?'-':''; const f=(x,d)=>x.toLocaleString('pt-BR',{maximumFractionDigits:d}); return s+c+' '+(a>=1e9?f(a/1e9,2)+' bi':a>=1e6?f(a/1e6,a>=1e8?0:1)+' mi':a>=1e3?f(a/1e3,0)+' mil':f(a,0)); };
+const din = v => { const c=D.moeda||'€', t=c==='R$'?6:1; v*=t; const a=Math.abs(v), s=v<0?'-':''; const f=(x,d)=>x.toLocaleString('pt-BR',{maximumFractionDigits:d}); return s+c+'\u00a0'+(a>=1e9?f(a/1e9,2)+'\u00a0bi':a>=1e6?f(a/1e6,a>=1e8?0:1)+'\u00a0mi':a>=1e3?f(a/1e3,0)+'\u00a0mil':f(a,0)); };
 // nas mensagens o valor fica guardado em euros, entre \u0001 e \u0002, e só vira texto na tela, na moeda escolhida
 const dm = v => '\u0001'+Math.round(v)+'\u0002', tx = s => String(s??'').replace(/\u0001(-?\d+)\u0002/g,(_,v)=>din(+v));
 // textos de carreiras antigas: acha o valor escrito e guarda o número
@@ -567,6 +575,6 @@ function importar(s){ const x=JSON.parse(s), J=D.J; if (x.modo==='copa') return 
 // lugares livres na lista de jogadores: criados pelo jogo e aposentados há pelo menos um ano
 function vagar(){ G.vagos=[]; for (let i=0;i<G.P.length;i++){ const p=G.P[i]; if (p.c===-2&&p.ce<G.ano&&!UL.lenda(p)) G.vagos.push(i); } if (!G.vagos.length) return; const s=new Set(G.vagos); for (const m of G.msgs){ if (s.has(m.p)) delete m.p; if (m.ps) m.ps=m.ps.filter(i=>!s.has(i)); } for (const q of ['vis','tb','hp','fora','opc','rev']) for (const i of G.vagos) if (G[q]) delete G[q][i]; if (G.fav) G.fav=G.fav.filter(i=>!s.has(i)); }
 
-return {MU,PX,SL,UL,AM,paisC,art,Art,naCopa,lugares,estadio,fundado,lotacao,GR,VD,JV,NG,OUV:MC_OUV,SE,CLIMAS,climaDe,decisivo,golDe,batedor,pares,laco,entrosamento,capitao,minhaForca,euC,ficarLivre,pedirDemissao,semanasPos,posicoesNovas,treinarPos,taxaEmp,relatorioDe,xiDe,xg,poisson,dom,custoFixo,limiteCaixa,repasse,injetar,podeInjetar,val,bonus,teto,conhece,tx,dm,banTx,criterio,CRIT,terminarPenaltis,ouro,txProrroga,remanejar,energia,semAbs,diaAbs,dataTx,limAm,suspender,machucar,minutoCampo,lesaoCampo,passarDia,jogoHoje,data,diaJogo,dabs,ATR,atributos,PLANOS,INT,bancos,parcela,dividaTotal,pegarEmprestimo,quitacao,quitar,APL,aplicar,resgatar,NEGOC,custoNeg,rendaNeg,investirNeg,banido,responderEvento,multaDe,proporPrazo,fecharCompra,promessas,custoOlheiro,mandarOlheiro,trocarClube,agenda,POS,POSN,SETOR,FORM,MENT,ESTILO,W,JAN,CP,empatado,prorroga,iniciarProrrogacao,soma2,get D(){return D},get G(){return G},set G(v){G=v},carregar,preparar,assumir,meu,folha,valor,salario,idade,fit,disp,escalar,setores,forca,forcaJogo,ajeitar,reservas,tabela,ordemTab,posicao,vagas,jogoDoUsuario,criarPartida,minuto,trocar,rodarFase,fimTemporada,virarAno,janela,pedida,interesse,pedidaSalario,proporClube,proporJogador,contratar,podeEmprestar,emprestar,dispensar,renovar,pedidaRenov,responderOferta,artilheiros,melhorar,custo,exportar,importar,din,hash,rankNoClube,clamp,capac,participa,semanaDe,nego,convites,venceu,jogoNaCopa};
+return {MU,PX,SL,UL,AM,paisC,art,Art,naCopa,lugares,estadio,fundado,lotacao,GR,VD,JV,NG,OUV:MC_OUV,SE,CLIMAS,climaDe,decisivo,golDe,batedor,pares,laco,entrosamento,capitao,minhaForca,euC,ficarLivre,pedirDemissao,semanasPos,posicoesNovas,treinarPos,taxaEmp,relatorioDe,xiDe,xg,poisson,dom,custoFixo,limiteCaixa,repasse,injetar,podeInjetar,comecou,fimJanela,val,bonus,teto,conhece,tx,dm,banTx,criterio,CRIT,terminarPenaltis,ouro,txProrroga,remanejar,energia,semAbs,diaAbs,dataTx,limAm,suspender,machucar,minutoCampo,lesaoCampo,passarDia,jogoHoje,data,diaJogo,dabs,ATR,atributos,PLANOS,INT,bancos,parcela,dividaTotal,pegarEmprestimo,quitacao,quitar,APL,aplicar,resgatar,NEGOC,custoNeg,rendaNeg,investirNeg,banido,responderEvento,multaDe,proporPrazo,fecharCompra,promessas,custoOlheiro,mandarOlheiro,trocarClube,agenda,POS,POSN,SETOR,FORM,MENT,ESTILO,W,JAN,CP,empatado,prorroga,iniciarProrrogacao,soma2,get D(){return D},get G(){return G},set G(v){G=v},carregar,preparar,assumir,meu,folha,valor,salario,idade,fit,disp,escalar,setores,forca,forcaJogo,ajeitar,reservas,tabela,ordemTab,posicao,vagas,jogoDoUsuario,criarPartida,minuto,trocar,rodarFase,fimTemporada,virarAno,janela,pedida,interesse,pedidaSalario,proporClube,proporJogador,contratar,podeEmprestar,emprestar,dispensar,renovar,pedidaRenov,responderOferta,artilheiros,melhorar,custo,exportar,importar,din,hash,rankNoClube,clamp,capac,participa,semanaDe,nego,convites,venceu,jogoNaCopa};
 })();
 if (typeof module!=='undefined') module.exports=MC;

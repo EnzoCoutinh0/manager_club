@@ -96,9 +96,16 @@ function estimado(c,ano,tipo,casa0){
   }
   return {...pronto({a,b,m:r()<.25?b:a,des,cal,mei},s,c.k),est:true};
 }
-// os dois uniformes de uma partida: o visitante troca se as camisas se parecem
 // kt: o uniforme que a pessoa escolheu (0 casa, 1 fora, 2 terceiro); o visitante troca se as cores baterem
-function par(c0,c1,ano){ const k0=kit(c0,ano,c0.kt||0); let k1=kit(c1,ano,c1.kt||0); if (dist(k0.a,k1.a)<95||k0.des&&dist(k0.b,k1.a)<60||k1.des&&dist(k1.b,k0.a)<60){ k1=kit(c1,ano,c1.kt===1?0:1); if (dist(k0.a,k1.a)<95) k1=kit(c1,ano,c1.kt===2?0:2); if (dist(k0.a,k1.a)<95) k1={...k1,a:lum(k0.a)>128?'16181d':'ffffff',b:lum(k0.a)>128?'ffffff':'16181d',m:null,cel:null,mod:null,des:0}; } return [k0,k1]; }
+// cor que a camisa tem de longe, contando listras, faixas e mangas. desenhos.json traz em q a média de cada desenho, 2 letras por célula (4 bits de cada
+// cor), e em q.m a parte da segunda e da terceira cor em cada modelo. Sem isso, a conta sai do estilo
+const N64='ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/', par64=(s,n)=>s&&n>=0&&s.length>n*2+1?[N64.indexOf(s[n*2]),N64.indexOf(s[n*2+1])]:null;
+function deLonge(k){ const q=ind?.q, z=k.cel?par64(q?.[k.cel[0]],+k.cel.slice(1)):null; if (z){ const v=z[0]<<6|z[1]; return [(v>>8)*17,(v>>4&15)*17,(v&15)*17]; } const a=rgb(k.a),b=rgb(k.b),c=rgb(k.c||k.b), w=!k.cel&&k.mod!=null?par64(q?.m,+k.mod):null, [t,s]=w?[w[0]/63,w[1]/63]:[!k.des?.05:k.des<3?.45:.3,0]; return a.map((v,i)=>v+t*(b[i]-v)+s*(c[i]-v)); }
+const longe=(k0,k1)=>{ const x=deLonge(k0),y=deLonge(k1); return Math.hypot((x[0]-y[0])*.9,(x[1]-y[1])*1.2,(x[2]-y[2])*.7); };
+// duas camisas com preto precisam de mais diferença: no campo, uma listrada de vermelho e preto parece com uma de azul e preto
+const preta=k=>lum(k.a)<45||!!k.des&&lum(k.b)<45;
+// os uniformes de uma partida: o mandante joga com o dele; o visitante, com o primeiro dos seus que não se confunde com aquele
+function par(c0,c1,ano){ const k0=kit(c0,ano,c0.kt||0), t1=c1.kt||0, l=[t1,...[1,0,2].filter(t=>t!==t1)].map(t=>kit(c1,ano,t)), d=l.map(k=>longe(k0,k)); let i=d.findIndex((v,n)=>v>=(preta(k0)&&preta(l[n])?160:112)); if (i<0) i=d.indexOf(Math.max(...d)); if (d[i]>=78) return [k0,l[i]]; const claro=lum(k0.a)>128; return [k0,{...l[i],a:claro?'16181d':'ffffff',b:claro?'ffffff':'16181d',m:null,cel:null,mod:null,des:0}]; }
 const goleiro=(c,ano,o)=>{ const y=c.ka||c.era||(c.sg?ano:9999), h=hash('gk'+c.n+ano), a=(y<1990?['2f3338','f2cf3a','7d868c','2d6a41','1d3f78','a9b0b4']:['f5821f','8dd62f','ffd21f','e84fa0','31c3d6','7a7f87']).slice(h%3).concat('f5821f','2f3338').find(x=>dist(x,o||'000000')>120)||'8dd62f', x=h>>>5&1?a:'111111'; return pronto({a,b:'111111',c:'ffffff',m:a,des:h>>>7&3||y<1992?0:9,cal:x,mei:x},'gk'+c.n+ano,[],y<1992); };
 
 // a tela de abertura usa uma folha pequena, só com os clubes que aparecem nela
@@ -165,6 +172,6 @@ if (typeof document!=='undefined'){
   new MutationObserver(l=>{ for (const m of l) m.addedNodes.forEach(ver); }).observe(document.documentElement,{childList:true,subtree:true});
   document.fonts?.ready.then(()=>document.querySelectorAll('canvas.camisa[data-t]').forEach(pintar));
 }
-return {kit,par,goleiro,abertura,tela,textura,rgb,pintar,dist,lum,mix,tom,hash,tradicao,carregar,historico,pronto,ANO0};
+return {kit,par,longe,goleiro,abertura,tela,textura,rgb,pintar,dist,lum,mix,tom,hash,tradicao,carregar,historico,pronto,ANO0};
 })();
 if (typeof module!=='undefined') module.exports=UNI;

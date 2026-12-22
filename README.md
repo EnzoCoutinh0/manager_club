@@ -40,6 +40,7 @@ Depois abra `http://localhost:8000`. O servidor só precisa do [Node](https://no
 
 - Treino, evolução, queda de rendimento, aposentadoria e promessas da base.
 - Time sub-20 com liga própria, capitão e líderes, personalidade, entrosamento e treino em posição nova.
+- Escalação automática que junta os onze mais fortes, cada um na posição dele. O titular machucado ou suspenso volta sozinho quando pode jogar.
 - Histórico de cada jogador por temporada e comparação de dois jogadores lado a lado.
 
 **Mercado**
@@ -80,7 +81,7 @@ Depois abra `http://localhost:8000`. O servidor só precisa do [Node](https://no
 - Você escolhe o lado que dirige, os titulares, o esquema, o uniforme, o clima, o estádio, o que vale em caso de empate e se as forças são as reais ou iguais.
 - Só os pênaltis: cinco cobranças para cada lado, com a lista de quem bateu. Na hora de defender, você escolhe o canto do goleiro.
 - Dois jogadores no mesmo teclado, cada um com um time, com trocas e postura de cada lado no intervalo.
-- Treino dos controles: onze lições curtas, do passe ao desarme, e depois ataque contra a defesa.
+- Treino dos controles: catorze lições curtas, do passe ao desarme, e depois ataque contra a defesa.
 
 **Contra um amigo**
 
@@ -94,9 +95,11 @@ Depois abra `http://localhost:8000`. O servidor só precisa do [Node](https://no
 
 **Partida**
 
-- Partida jogável em pixel art, no teclado ou no celular, com jogadores de corpo inteiro em 38 movimentos, o uniforme real, número, cabelo e sombra.
+- Partida jogável em pixel art, no teclado ou no celular, com jogadores de corpo inteiro em 48 movimentos, o uniforme real, número, cabelo e sombra.
 - Estádio com o tamanho do clube, torcida nas cores do time, árbitros, bancos, placas, dia e noite, e chuva, neve, vento e calor que mudam o ritmo do jogo.
 - Passe, enfiada, cruzamento e saída do goleiro calculados pelo tempo da bola e pela corrida de cada jogador. O companheiro vai ao encontro da bola e o rival pode cortar.
+- Drible com corte, pedalada, caneta e lençol, tabela com o companheiro, e gol de cabeça, voleio, bicicleta, peixinho, cavadinha, olímpico ou entrando com a bola nos pés.
+- Falta com barreira: a bola faz curva por cima dela ou passa por baixo, e a mira aparece no gol. O goleiro sai no pé de quem chega na frente dele.
 - O goleiro é seu quando está com a bola na mão, e o time joga sozinho se você parar de mexer.
 - Batedores de falta, pênalti e escanteio, trocas programadas por minuto, notas, melhor em campo e replay dos gols.
 - Transmissão como na TV: escalações com foto, número e técnico antes do apito inicial, quadros de gol, cartão, troca e lesão com o jogador, e intervalo com quem marcou, os números do jogo e os mais cansados.
@@ -107,6 +110,7 @@ Depois abra `http://localhost:8000`. O servidor só precisa do [Node](https://no
 **Uniformes**
 
 - Desenhados como são na vida real, com camisa, calção e meia: 3.932 de 2026/27 e 24.949 de temporadas passadas, desde 1990.
+- Se as duas camisas ficam parecidas em campo, o visitante entra com outra.
 - Uniformes novos a cada temporada. O jogo olha o que o clube já vestiu, escolhe um entre 600 modelos reais e pinta com as cores dele. De vez em quando o clube relança um uniforme antigo.
 
 ## Controles
@@ -114,15 +118,15 @@ Depois abra `http://localhost:8000`. O servidor só precisa do [Node](https://no
 | Tecla | Ação |
 |---|---|
 | W A S D | Correr |
-| Shift | Arrancada |
+| Shift | Arrancada (segure ao passar para fazer tabela) |
 | J | Passe (sem a bola: dar o bote) |
 | I | Enfiada |
 | L | Cruzamento ou lançamento |
 | K | Chute, segure para dar força (sem a bola: carrinho) |
-| Espaço | Trocar de jogador |
+| Espaço | Drible (sem a bola: trocar de jogador) |
 | P | Pausar |
 
-No pênalti, W e S escolhem o canto, tanto para chutar quanto para o seu goleiro. Com a bola na mão do goleiro, aponte: J passa e K lança longe. No celular, os botões aparecem na tela.
+No pênalti, W e S escolhem o canto, tanto para chutar quanto para o seu goleiro. Na falta perto do gol também: a bola passa por cima da barreira, e um toque rápido em K bate por baixo dela. Com a bola na mão do goleiro, aponte: J passa e K lança longe. No celular, os botões aparecem na tela.
 
 Contra um amigo, as teclas de 1 a 8 mandam uma reação. No celular, toque no nome da outra pessoa e escolha.
 
@@ -136,7 +140,7 @@ Dois no mesmo teclado:
 | Chute (segure) ou carrinho | G | K |
 | Cruzamento | H | L |
 | Enfiada | T | I |
-| Trocar de jogador | R | O |
+| Drible ou trocar de jogador | R | O |
 
 ## De onde vêm os jogadores
 

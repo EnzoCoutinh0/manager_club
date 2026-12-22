@@ -66,6 +66,7 @@ function ev(k,s=-1,f=1,pan=0){ const j=jogo; if (!j?.d||mudo||parado||A.state!==
   if (k==='gol'){ if (t-j.gol<3) return; j.gol=t; calar(null,.35); j.calado=t+4; j.alvo=1; if (casa){ j.clima=1; volume(.15); um(j.t[s<0?0:s].gol,bus.reac,{g:1.4,sai:2.5}); j.prox=j.neutro&&s===1?[t+30,t+5]:[t+5,t+30]; }
     else { j.clima=.1; volume(.5); um(j.t[0].uh,bus.reac,{g:.35}); um(j.t[1].gol,bus.fora,{g:1.05,sai:2.5}); j.prox=[t+entre(16,24),t+5]; } }
   else if (k==='uh'||k==='trave'){ if (t-j.uh<1.2) return; j.uh=t; if (casa) um(j.t[0].uh,bus.reac,{g:k==='trave'?.85:.5+.4*f}); else { um(j.t[1].uh,bus.fora,{g:1.1}); if (k==='uh'&&Math.random()<.5) um(j.t[0].palmas,bus.reac,{g:.5,quando:t+.5}); } }
+  else if (k==='ole'){ if (f<.8||t-(j.ole||0)<7||t-j.uh<2) return; j.ole=t; if (casa) um(j.t[0].palmas,bus.reac,{g:.42,sai:1.2}); else um(j.t[1].uh,bus.fora,{g:.55}); }
   else if (k==='falta'||k==='cartao'){ if (t-j.vaia<9||Math.random()>(s===1?.55:.4)*(k==='cartao'?1.6:1)) return; j.vaia=t; um(j.t[0].vaia,bus.reac,{g:k==='cartao'?.9:.6,sai:1.5}); }
   else if (k==='acabou'){ calar(null,1.2); j.calado=t+6; const v=s===0?'palmas':s===1?'vaia':sorte(['palmas','vaia']); um(v==='palmas'&&s===0?j.t[0].gol:j.t[0][v],bus.reac,{g:.9,sai:3}); if (s===1) um(j.t[1].gol,bus.fora,{g:1.2,quando:t+.4}); } }
 // v de 0 (bola no meio, jogo morno) a 1 (lance de gol)
