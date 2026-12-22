@@ -51,6 +51,7 @@ Depois abra `http://localhost:8000`. Abrir o `index.html` com dois cliques não 
 - 9.727 jogadores e técnicos convocados na vida real, 5.992 deles com foto, e os grupos, as datas, os estádios e os uniformes de cada edição.
 - Regras da época ou as de hoje: pontos por vitória, jogos desempate, prorrogação, substituições, cartões e critérios de desempate mudam conforme o ano.
 - Copa de 2030 com eliminatórias, sorteio dos grupos, convocação de 26 jogadores e 104 jogos nas sedes anunciadas.
+- Copa dentro da carreira a cada quatro anos: as seleções convidam você conforme a sua reputação, ou você se oferece a uma delas. Dá para convocar os 26, dirigir a Copa na pausa das ligas e voltar ao clube, com lesões, cansaço e evolução dos convocados. Quem recusa acompanha os jogos.
 - Cartaz próprio para cada edição, artilharia, seleção e prêmios da Copa, e a comparação com o que aconteceu de verdade.
 
 **Partida**
@@ -108,6 +109,7 @@ Este repositório só tem código e dados livres. Ficam de fora os escudos dos c
 | `copas.js`, `copas_telas.js` | Formatos, sorteios e calendário das copas, e as telas delas |
 | `mundial.js`, `mundial_telas.js` | Copas do Mundo: regras de cada época, tabela, chave, prêmios e as telas delas |
 | `proxima.js` | Eliminatórias, sorteio e convocação da próxima Copa |
+| `selecao.js`, `selecao_telas.js` | Seleção dentro da carreira: convites, candidatura, convocação e a Copa na pausa das ligas |
 | `cartazes.js` | Cartazes desenhados para cada Copa |
 | `tecnico.js` | Desenho dos treinadores à beira do campo |
 | `campo.js` | Partida jogável: física, passes, goleiros e inteligência dos times |

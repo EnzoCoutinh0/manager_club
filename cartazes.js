@@ -66,10 +66,15 @@ const ARTE={
  // Canadá, Estados Unidos e México
  2026:()=>r(0,0,L,A,'#111')+r(0,0,40,112,'#d3202c')+r(40,0,40,112,'#1b3f9c')+r(80,0,40,112,'#0c8a4a')+p('M20 14l4 9 6-3-2 11 7-2-2 6 5 4-11 6 1 5-7-1v9h-2v-9l-7 1 1-5-11-6 5-4-2-6 7 2-2-11 6 3z','#fff')+estrela(60,34,17,'#fff')+raios(100,34,18,12,'#ffd21f')+c(100,34,9,'#ffd21f')+c(100,34,6.5,'#0c8a4a')+bola(60,92,28,'nova','#d3202c','#1b3f9c')+t('26',60,161,46,'#fff',{e:125}),
  // 2030: cem anos, seis países e três continentes
- 2030:()=>r(0,0,L,A,'#0d1330')+[['#c60b1e',52],['#ffc400',46],['#0a7a4a',40],['#74bde8',34],['#d52b1e',28],['#ffffff',22]].map(([f,q],i)=>li(`M${60-q} 124V72A${q} ${q} 0 0 1 ${60+q} 72V124`,f,5.4)).join('')+bola(60,92,16,'nova','#ffc400','#0a7a4a')+t('2030',60,152,33,'#fff',{e:112})+t('100 anos de Copa',60,163,8.6,'#ffc400',{e:100,p:700})
+ 2030:()=>r(0,0,L,A,'#0d1330')+[['#c60b1e',52],['#ffc400',46],['#0a7a4a',40],['#74bde8',34],['#d52b1e',28],['#ffffff',22]].map(([f,q],i)=>li(`M${60-q} 124V72A${q} ${q} 0 0 1 ${60+q} 72V124`,f,5.4)).join('')+bola(60,92,16,'nova','#ffc400','#0a7a4a')+t('2030',60,152,33,'#fff',{e:112})+t('100 anos de Copa',60,163,8.6,'#ffc400',{e:100,p:700}),
+ // Arábia Saudita: dunas, palmeiras e a bola no lugar do sol
+ 2034:()=>r(0,0,L,A,'#0b5a3a')+raios(60,60,150,24,'#0f6b45')+bola(60,58,25,'nova','#e0a63b','#0b5a3a')+p('M0 108Q30 82 62 104T120 92V168H0Z','#e0a63b')+p('M0 124Q34 100 70 118T120 110V168H0Z','#c9822c')+[[22,70,34],[101,66,30]].map(([x,y,h])=>li(`M${x} ${y+h}Q${x+3} ${y+h*.5} ${x} ${y}`,'#12281d',3.2)+li(seq(7,i=>{ const [u,v]=pol(x,y,15,180+i*30); return `M${x} ${y}Q${n((x+u)/2)} ${n((y+v)/2-6)} ${u} ${n(v+5)}`; }),'#12281d',2.6)).join('')+t('2034',60,158,32,'#fff',{e:112})
 };
+// edições que ainda não têm sede: o motivo e as cores mudam de uma para a outra
+const CORES=[['#12305e','#f2b51d','#e4572e','#f5efe0'],['#5c1a3a','#f29f3d','#2f9c95','#fbeedd'],['#0c4a4e','#f4d35e','#ee6c4d','#ffffff'],['#2b2d5b','#7bdff2','#f7a072','#ffffff']];
+const futura=a=>{ const k=Math.max(0,(a-2038)/4|0), [f,x,y,b]=CORES[k%4], m=[()=>seq(6,i=>p(`M${-30+i*30} 124L${i*30} 0h15L${-15+i*30} 124Z`,i%2?x:y)),()=>seq(5,i=>c(60,62,66-i*11,i%2?f:i%4?y:x)),()=>seq(16,i=>{ const u=i%4*30, v=(i/4|0)*31; return p(i%3?`M${u} ${v}h30a30 31 0 0 1-30 31Z`:`M${u+30} ${v+31}h-30a30 31 0 0 1 30-31Z`,i%2?x:y); })][k%3](); return r(0,0,L,A,f)+m+c(60,62,33,f)+bola(60,62,27,'nova',y,x)+r(0,124,L,44,f)+t(a,60,157,32,b,{e:112}); };
 // dec=1: só enfeite (o texto ao lado já diz qual é a Copa)
-const svg=(a,dec)=>`<svg class="cartaz" viewBox="0 0 ${L} ${A}" ${dec?'aria-hidden="true"':`role="img" aria-label="Cartaz da Copa de ${a}"`}>${(ARTE[a]||ARTE[2030])()}</svg>`;
-return {svg,bola,anos:Object.keys(ARTE).map(Number)};
+const svg=(a,dec)=>`<svg class="cartaz" viewBox="0 0 ${L} ${A}" ${dec?'aria-hidden="true"':`role="img" aria-label="Cartaz da Copa de ${a}"`}>${(ARTE[a]||(a>2034?()=>futura(a):ARTE[2030]))()}</svg>`;
+return {svg,bola,anos:Object.keys(ARTE).map(Number).filter(a=>a<=2030)};
 })();
 if (typeof module!=='undefined') module.exports=CARTAZ;

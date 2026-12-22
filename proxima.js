@@ -30,7 +30,7 @@ function completar(l,na,ano){ const gol=l.filter(q=>!q.p[0]).length, fz=(p,k)=>{
 function forcaNac(l){ const s=[[],[],[],[]]; for (const p of l) s[SETOR[p.p[0]]].push(p.o); let t=0; [1,4,3,3].forEach((n,k)=>{ s[k].sort((a,b)=>b-a); for (let i=0;i<n;i++) t+=s[k][i]??48; }); return t/11; }
 
 // ---------- classificação e sorteio ----------
-function classificar(pool,sedes,garante){ const sg=siglas(), l=[]; for (const [na,js] of pool){ const c=D().paises[na], s=sg[c]; if (!s||js.length<18&&s!==garante&&!sedes.includes(s)) continue; const f=forcaNac(js); l.push({na,c,sg:s,cf:CF[c],f,v:f+(R()+R()+R()-1.5)*2.6}); }
+function classificar(pool,sedes,garante,bonus){ const sg=siglas(), l=[]; for (const [na,js] of pool){ const c=D().paises[na], s=sg[c]; if (!s||js.length<18&&s!==garante&&!sedes.includes(s)) continue; const f=forcaNac(js); l.push({na,c,sg:s,cf:CF[c],f,v:f+(bonus?.[s]||0)+(R()+R()+R()-1.5)*2.6}); }
   const den=new Set(), por=k=>l.filter(t=>t.cf===k&&!den.has(t)).sort((a,b)=>b.v-a.v); for (const t of l) if (sedes.includes(t.sg)||t.sg===garante){ den.add(t); t.sede=sedes.includes(t.sg)?1:0; }
   for (const k in VAGAS){ const q=por(k); while ([...den].filter(t=>t.cf===k).length<VAGAS[k]&&q.length) den.add(q.shift()); }
   const rep=[]; for (const k in REPESCA) rep.push(...por(k).slice(0,REPESCA[k])); rep.sort((a,b)=>b.v-a.v); for (const t of rep) if (den.size<48){ t.rep=1; den.add(t); } for (const t of l.sort((a,b)=>b.v-a.v)) if (den.size<48) den.add(t); return [...den]; }
@@ -55,9 +55,12 @@ const ultimoTec=sg=>{ const t=MU.B.c[MU.B.c.length-1].t.find(t=>t[0]===sg); retu
 // ---------- montar ----------
 let POOL=null, ANO=0; // jogadores de cada país na última Copa montada, para a convocação
 // folga: dias entre os jogos do centenário e a abertura
-function nova(a,o={}){ const g0=o.carreira, sd=sedeDe(a), pool=g0?daCarreira(g0):base(a-2027), mod=MU.edicao(2026), extra=sd.extra||[]; siglas(); const ob=[...sd.h,...extra]; for (const [na,l] of pool){ const s=SG[D().paises[na]]; if (ob.includes(s)||s===o.garante) completar(l,na,a); }
-  const ts=classificar(pool,sd.h,o.garante), fora=extra.filter(s=>!ts.some(t=>t.sg===s)); for (const s of fora){ const na=[...pool.keys()].find(n=>SG[D().paises[n]]===s); if (na==null) continue; const k=ts.map((t,i)=>[t,i]).filter(([t])=>t.cf==='S'&&!t.sede&&!extra.includes(t.sg)&&t.sg!==o.garante).sort((p,q)=>p[0].f-q[0].f)[0]; const f=forcaNac(pool.get(na)); ts[k?k[1]:ts.length-1]={na,c:D().paises[na],sg:s,cf:'S',f,v:f}; }
-  const gr=sortear(ts,emb([0,1,3].slice(0,sd.h.length))), folga=o.folga??(extra.length?5:0), ini=a===2030?(folga===5?'2030-06-08':'2030-06-11'):`${a}-06-${String(8+(11-new Date(Date.UTC(a,5,8)).getUTCDay())%7).padStart(2,'0')}`;
+function sorteio(a,o={}){ const g0=o.carreira, sd=sedeDe(a), pool=g0?daCarreira(g0):base(a-2027), extra=sd.extra||[]; siglas(); const ob=[...sd.h,...extra]; for (const [na,l] of pool){ const s=SG[D().paises[na]]; if (ob.includes(s)||s===o.garante) completar(l,na,a); }
+  const ts=classificar(pool,sd.h,o.garante,o.bonus), fora=extra.filter(s=>!ts.some(t=>t.sg===s)); for (const s of fora){ const na=[...pool.keys()].find(n=>SG[D().paises[n]]===s); if (na==null) continue; const k=ts.map((t,i)=>[t,i]).filter(([t])=>t.cf==='S'&&!t.sede&&!extra.includes(t.sg)&&t.sg!==o.garante).sort((p,q)=>p[0].f-q[0].f)[0]; const f=forcaNac(pool.get(na)); ts[k?k[1]:ts.length-1]={na,c:D().paises[na],sg:s,cf:'S',f,v:f}; }
+  return {gr:sortear(ts,emb([0,1,3].slice(0,sd.h.length))),pool,sd,extra}; }
+// na carreira os grupos saem meses antes: aqui eles voltam com os jogadores de agora
+function refazer(a,o){ siglas(); const sd=sedeDe(a), pool=daCarreira(o.carreira); return {sd,pool,extra:sd.extra||[],gr:o.gr.map(q=>q.map(([sg,f,sede,rep])=>{ const c=MU.nac(sg,a)[1], na=D().paises.indexOf(c); if (!pool.has(na)) pool.set(na,[]); return {na,c,sg,cf:CF[c],f,sede,rep}; }))}; }
+function nova(a,o={}){ const {gr,pool,sd,extra}=o.gr?refazer(a,o):sorteio(a,o), g0=o.carreira, mod=MU.edicao(2026), folga=o.folga??(extra.length?5:0), ini=o.ini||(a===2030?(folga===5?'2030-06-08':'2030-06-11'):`${a}-06-${String(8+(11-new Date(Date.UTC(a,5,8)).getUTCDay())%7).padStart(2,'0')}`);
   const g=MU.base(a,{s:sd.s,h:sd.h,bola:'Oficial',ini,est:[]},{hoje:1}); g.est=sd.est.map(e=>[e[1],e[2]]); const ord=gr.flat(), idx=s=>ord.findIndex(t=>t.sg===s);
   ord.forEach((t,i)=>{ const l=completar(pool.get(t.na),t.na,a), c=MU.criarTime(g,i,{sg:t.sg,uk:kits(t.sg),tec:ultimoTec(t.sg)},a); chamar(g,c,sugerir(l)); if (t.rep) c.rpc=1; });
   // cada estádio descansa pelo menos um dia; as sedes jogam no próprio país
@@ -65,7 +68,12 @@ function nova(a,o={}){ const g0=o.carreira, sd=sedeDe(a), pool=g0?daCarreira(g0)
   const G0=mod.et[0], js=G0.j.map((l,r)=>l.map(j=>{ let h=j[2], v=j[3], d=j[0]+folga, es; if (!r){ const q=extra.findIndex(s=>ord[h].sg===s||ord[v].sg===s); if (q>=0){ if (ord[v].sg===extra[q]) [h,v]=[v,h]; return [q?1:0,sd.est.findIndex(e=>e[0]===extra[q]&&e[3]),h,v]; } } es=lugar(d,casa(h)||casa(v)); return [d,es,h,v]; }));
   const et=[{f:G0.f,t:'g',rn:G0.rn,gr:gr.map((_,n)=>[0,1,2,3].map(k=>n*4+k)),j:js}]; mod.et.slice(1).forEach((z,n)=>{ const f=n===mod.et.length-2, s=n===mod.et.length-3; const q={f:z.f,t:'m',mapa:z.mapa,j:z.j.map((j,i)=>{ const d=j[0]+folga; return [d,f?sd.final:s?sd.semi[i]:lugar(d),0,0]; })}; if (z.ter) q.ter=[z.ter[0]+folga,sd.ter,0,0]; et.push(q); });
   POOL=pool; ANO=a; const cab=new Set(extra.map(idx)); MU.fecharMontagem(g,{et}); g.nova=1; g.cem=[...cab]; if (g0) g.dec=1; return g; }
-function chamar(g,c,l){ const usados=c.e; c.e=l.map((q,k)=>{ const {ci,lesao,...z}=q, o={...z,c:c.i,nu:0,...(ci!=null?{ci}:{})}; if (usados[k]!=null){ const i=usados[k], p=Object.assign(g.P[i],{fj:undefined,ci:undefined,y:undefined},o); p.pt=p.o; for (const [k2,v] of [['g',0],['as',0],['j',0],['en',100],['mo',72],['am',0],['le',0],['su',0]]) p[k2]=v; for (const k2 of ['fj','ci','y']) if (p[k2]===undefined) delete p[k2]; return i; } return MU.novoP(g,o).i; }); numeros(g,c); }
+function chamar(g,c,l){ const usados=c.e; c.e=l.map((q,k)=>{ if (usados[k]!=null) return vestir(g,c,usados[k],q); const {ci,lesao,...z}=q; return MU.novoP(g,{...z,c:c.i,nu:0,...(ci!=null?{ci}:{})}).i; }); numeros(g,c); }
+// põe outra pessoa no lugar i da lista de jogadores da Copa
+function vestir(g,c,i,q,nu=0){ const {ci,lesao,...z}=q, p=Object.assign(g.P[i],{fj:undefined,ci:undefined,y:undefined},z,{c:c.i,nu,...(ci!=null?{ci}:{})}); p.pt=p.o; for (const [k,v] of [['g',0],['as',0],['j',0],['en',100],['mo',72],['am',0],['le',0],['su',0]]) p[k]=v; for (const k of ['fj','ci','y']) if (p[k]===undefined) delete p[k]; return i; }
+const trocar=(g,c,i,q)=>vestir(g,c,i,q,g.P[i].nu);
+// antes da convocação na carreira: os nomes de um país com a forma de hoje
+function renovar(g0,na){ POOL=daCarreira(g0); ANO=g0.ano; if (!POOL.has(na)) POOL.set(na,[]); completar(POOL.get(na),na,ANO); }
 // camisa 1 para o melhor goleiro, 10 para o melhor meia ou atacante de criação, 9 para o centroavante; o resto pela posição
 const CAM={0:[1,12,23,22],1:[2,13],2:[3,4,14,15],3:[6,16],4:[5,17],5:[8,18,20],6:[7,18],7:[11,20],8:[10,20,21],9:[7,19,21],10:[11,21,19],11:[9,19,24]};
 function numeros(g,c){ const u=new Set(), l=c.e.map(i=>g.P[i]).sort((a,b)=>b.o-a.o); const dez=l.find(p=>[8,9,10,11].includes(p.p[0])); if (dez){ dez.nu=10; u.add(10); } for (const p of l){ if (p===dez) continue; const n=(CAM[p.p[0]]||[]).find(n=>!u.has(n))||Array.from({length:26},(_,k)=>k+1).find(n=>!u.has(n)&&(n!==1||!p.p[0])); p.nu=n; u.add(n); } }
@@ -73,6 +81,6 @@ function numeros(g,c){ const u=new Set(), l=c.e.map(i=>g.P[i]).sort((a,b)=>b.o-a
 function candidatos(c){ const l=POOL?.get(c.na)||[], s=new Set(sugerir(l)), lim=[8,18,20,16], o=[[],[],[],[]]; for (const q of l.slice().sort((a,b)=>b.o-a.o)){ const k=SETOR[q.p[0]]; if (o[k].length<lim[k]||s.has(q)) o[k].push(q); } return {l:o.flat(),s}; }
 function convocar(ti,l){ const g=x.G, c=g.C[ti]; chamar(g,c,l); g.tb={}; c.r=null; MU.reescalar(c); const o=g.C.slice().sort((a,b)=>b.rep-a.rep); o.forEach((t,k)=>{ t.rk=k+1; }); }
 const elegiveis=()=>{ siglas(); const n=new Map(); D().J.forEach(j=>{ if (j[3]>=1993) n.set(j[1],(n.get(j[1])||0)+1); }); return [...n].filter(([na,q])=>q>=18&&SG[D().paises[na]]&&CF[D().paises[na]]).map(([na])=>SG[D().paises[na]]); };
-return {nova,candidatos,sugerir,convocar,elegiveis,sedeDe,siglas,CF,get pronto(){return !!POOL&&ANO===x.G?.a}};
+return {nova,sorteio,daCarreira,renovar,trocar,candidatos,sugerir,convocar,elegiveis,sedeDe,siglas,CF,get pronto(){return !!POOL&&ANO===x.G?.a}};
 };
 if (typeof module!=='undefined') module.exports=PROXIMA;
