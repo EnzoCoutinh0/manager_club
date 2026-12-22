@@ -26,7 +26,11 @@ const nomeFase=n=>FASE[n]||'Fase preliminar';
 
 // ---------- contas ----------
 const ordem=(a,b)=>b.t[0]-a.t[0]||(b.t[4]-b.t[5])-(a.t[4]-a.t[5])||b.t[4]-a.t[4]||b.t[1]-a.t[1]||(b.r||0)-(a.r||0)||(a.n<b.n?-1:1);
-const tabela=(E,g=0)=>E.gr[g].map(c=>({c,t:E.gt[c],n:C(c).n,r:C(c).rep})).sort(ordem);
+// Copa do Mundo: até 1966 vale a média de gols, depois o saldo e, de 2026 em diante, o confronto direto. dz: quem venceu o jogo desempate
+const media=t=>t[5]?t[4]/t[5]:t[4]?99:0;
+function ordenar(E,l){ if (!E.cr) return l.sort(ordem); const dz=z=>E.dz?.[z.c]||0, md=E.cr==='media'; l.sort((a,b)=>b.t[0]-a.t[0]||dz(b)-dz(a)||(md?media(b.t)-media(a.t)||b.t[4]-a.t[4]:0)||ordem(a,b)); if (E.cr!=='direto'||!E.fx) return l;
+  for (let i=0;i<l.length;){ let j=i+1; while (j<l.length&&l[j].t[0]===l[i].t[0]) j++; if (j-i>1&&l[i].t[0]){ const q=l.slice(i,j), S=new Map(q.map(z=>[z.c,[0,0,0,0,0,0]])); let k=0; E.fx.forEach((f,r)=>f.forEach(([h,a],n)=>{ const x=E.rg[r]?.[n]; if (!x||!S.has(h)||!S.has(a)) return; k++; for (const [c,p,s] of [[h,x[0],x[1]],[a,x[1],x[0]]]){ const t=S.get(c); t[0]+=p>s?3:p===s?1:0; t[4]+=p; t[5]+=s; } })); if (k===q.length*(q.length-1)/2){ q.sort((a,b)=>{ const x=S.get(a.c),y=S.get(b.c); return y[0]-x[0]||y[4]-y[5]-x[4]+x[5]||y[4]-x[4]||ordem(a,b); }); q.forEach((z,n)=>l[i+n]=z); } } i=j; } return l; }
+const tabela=(E,g=0)=>ordenar(E,E.gr[g].map(c=>({c,t:E.gt[c],n:C(c).n,r:C(c).rep})));
 const venceu=j=>(j[2]>j[3]||(j[2]===j[3]&&j[4]>j[5]))?j[0]:j[1];
 const forte=(a,b)=>C(b).rep-C(a).rep;
 const atual=k=>k.et[k.e];
@@ -190,6 +194,6 @@ function converter(cups){ const g6=[6,9,12,16,19,23].map(s=>S(s)), v=[27,32,36,4
   return cups.map(k=>{ if (k.et) return k; const c=k.t==='c', w=c?v.slice(4-k.nr):n6.slice(6-k.nr), et=c?[{f:'Fase de grupos',t:'g',ss:g6,m:'potes',gr:k.gr,gt:k.gt,fx:DUPLO.map(r=>k.gr.flatMap(g=>r.map(([a,b])=>[g[a],g[b]]))),rg:(k.rg||[]).map(r=>r&&r.map(j=>[j[2],j[3]]))}]:[]; for (let m=0;m<k.nr;m++){ const r=k.rd[m]; et.push(mata(F0[k.nr-m],[S(w[m])],c?(m?'chave':'gruposSorteio'):'sorteio',{...(m===k.nr-1?{neu:1}:{}),...(r?{js:r.js}:{})})); }
     const z=nova(id[k.id]||k.id,k.t,k.n,c?(k.d?.03:.055):.012,et,{p:k.p,cf:k.cf,d:k.d}); if (!c) z.q=k.rd[0]?undefined:k.viv; if (k.camp!=null){ z.camp=k.camp; z.vice=k.vice; z.e=et.length-1; return z; }
     z.e=0; for (;;){ const E=z.et[z.e]; if (E.t==='g'){ if ((E.rg||[]).filter(Boolean).length<6) break; z.e++; continue; } if (!E.js||E.js.some(j=>j[2]==null)) break; E.v=E.js.map(venceu); E.perd=E.js.map((j,i)=>j[0]===E.v[i]?j[1]:j[0]); z.e++; } return z; }); }
-return {S,temporada,jogos,gravar,fechar,montar,pendentes,tabela,ordem,venceu,atual,pronta,dentro,tem,vivos,rodadasNoAno,temPausa,temCopa,temMundial,PAUSA,guardar,campeao,artilheiros,converter,nova,mata,roda,mapa16,nomeFase,emb,faseLiga,porPotes};
+return {casar,S,temporada,jogos,gravar,fechar,montar,pendentes,tabela,ordem,venceu,atual,pronta,dentro,tem,vivos,rodadasNoAno,temPausa,temCopa,temMundial,PAUSA,guardar,campeao,artilheiros,converter,nova,mata,roda,mapa16,nomeFase,emb,faseLiga,porPotes};
 };
 if (typeof module!=='undefined') module.exports=COPAS;

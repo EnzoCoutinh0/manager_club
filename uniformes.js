@@ -42,13 +42,20 @@ const sorte=s=>{ let t=hash(s); return ()=>{ t=t+0x6D2B79F5|0; let r=Math.imul(t
 const pesos=(r,p)=>{ let t=0; for (const k in p) t+=p[k]; t*=r(); for (const k in p) if ((t-=p[k])<0) return +k; return 0; };
 const FORTE=new Set([1,2,3,4,5,6,11]), LISO={0:60,9:13,7:8,10:8,8:4,5:4,6:3}, SOLTO={0:44,13:9,9:9,10:9,7:8,8:6,5:5,1:4,2:3,6:2,3:1};
 // uniforme pronto: acha a terceira cor e, quando não há desenho próprio, escolhe um modelo do estilo pedido
-function pronto(k,s,cores=[]){
+function pronto(k,s,cores=[],antigo){
   k={est:false,...k}; k.c=k.c||[...cores,'ffffff','111111','c9a24b'].find(x=>dist(x,k.a)>80&&dist(x,k.b)>80)||k.b;
   if (k.cel||!lista[0]) return k;
-  const manga=dist(k.m,k.a)>70, l=lista[k.des]||lista[0], f=l.filter(x=>x[1]>0===manga), v=f.length>3?f:l, [n,q]=v[hash('m'+s)%v.length];
+  // antes dos anos 90 a camisa é lisa, sem recortes nem marca
+  const manga=dist(k.m,k.a)>70; if (antigo&&!k.des) return {...k,mod:manga?85:36,b:manga?k.m:k.b}; const l=lista[k.des]||lista[0], f=l.filter(x=>x[1]>0===manga), v=f.length>3?f:l, [n,q]=v[hash('m'+s)%v.length];
   k.mod=n; k.m=q===1?k.b:q===2?k.c:k.a; return k;
 }
+// seleção da Copa: c.uk traz titular e reserva daquele ano; a terceira só aparece se as duas confundem com o rival
+function kitSel(c,ano,tipo){
+  const s='S|'+c.sg+'|'+ano+'|'+tipo+'|'+c.uk[0].a+c.uk[1].a; let k=memo.get(s); if (k) return k; if (memo.size>6000) memo.clear();
+  const t=c.uk[0]; k=pronto(tipo<2?{...c.uk[tipo]}:lum(t.a)>128?{a:'1b2130',b:t.a,m:'1b2130',cal:'1b2130',mei:'1b2130',des:0}:{a:'ffffff',b:t.a,m:'ffffff',cal:'ffffff',mei:'ffffff',des:0},s,c.k,ano<1992); memo.set(s,k); return k;
+}
 function kit(c,ano,tipo=0){
+  if (c.uk) return kitSel(c,ano,tipo);
   const s=c.n+'|'+(c.i??'')+'|'+ano+'|'+tipo; let k=memo.get(s); if (k) return k; if (memo.size>6000) memo.clear();
   const H=historico(c), at=H[0]?.ano===ANO0?H[0]:null;
   k=ano<=ANO0&&at?.k[tipo]?pronto(at.k[tipo],s):H.some(e=>e.k[0])?futuro(c,ano,tipo,H,s):estimado(c,ano,tipo); memo.set(s,k); return k;
@@ -80,7 +87,9 @@ function estimado(c,ano,tipo,casa0){
   }
   return {...pronto({a,b,m:r()<.25?b:a,des,cal,mei},s,c.k),est:true};
 }
-const goleiro=(c,ano,o)=>{ const h=hash('gk'+c.n+ano), a=['f5821f','8dd62f','ffd21f','e84fa0','31c3d6','7a7f87'].slice(h%3).concat('f5821f').find(x=>dist(x,o||'000000')>120)||'8dd62f', x=h>>>5&1?a:'111111'; return pronto({a,b:'111111',c:'ffffff',m:a,des:h>>>7&3?0:9,cal:x,mei:x},'gk'+c.n+ano); };
+// os dois uniformes de uma partida: o visitante troca se as camisas se parecem
+function par(c0,c1,ano){ const k0=kit(c0,ano,0); let k1=kit(c1,ano,0); if (dist(k0.a,k1.a)<95||k0.des&&dist(k0.b,k1.a)<60||k1.des&&dist(k1.b,k0.a)<60){ k1=kit(c1,ano,1); if (dist(k0.a,k1.a)<95) k1=kit(c1,ano,2); if (dist(k0.a,k1.a)<95) k1={...k1,a:lum(k0.a)>128?'16181d':'ffffff',b:lum(k0.a)>128?'ffffff':'16181d',m:null,cel:null,mod:null,des:0}; } return [k0,k1]; }
+const goleiro=(c,ano,o)=>{ const h=hash('gk'+c.n+ano), a=(c.sg&&ano<1990?['2f3338','f2cf3a','7d868c','2d6a41','1d3f78','a9b0b4']:['f5821f','8dd62f','ffd21f','e84fa0','31c3d6','7a7f87']).slice(h%3).concat('f5821f','2f3338').find(x=>dist(x,o||'000000')>120)||'8dd62f', x=h>>>5&1?a:'111111'; return pronto({a,b:'111111',c:'ffffff',m:a,des:h>>>7&3||c.sg&&ano<1992?0:9,cal:x,mei:x},'gk'+c.n+ano,[],c.sg&&ano<1992); };
 
 // a tela de abertura usa uma folha pequena, só com os clubes que aparecem nela
 const abertura=c=>{ const k=kit(c,ANO0,0), n=ind?.d?.[c.i]; return n!=null?{...k,cel:'d'+n}:k; };
@@ -146,6 +155,6 @@ if (typeof document!=='undefined'){
   new MutationObserver(l=>{ for (const m of l) m.addedNodes.forEach(ver); }).observe(document.documentElement,{childList:true,subtree:true});
   document.fonts?.ready.then(()=>document.querySelectorAll('canvas.camisa[data-t]').forEach(pintar));
 }
-return {kit,goleiro,abertura,tela,textura,rgb,pintar,dist,lum,mix,tom,hash,tradicao,carregar,historico,pronto,ANO0};
+return {kit,par,goleiro,abertura,tela,textura,rgb,pintar,dist,lum,mix,tom,hash,tradicao,carregar,historico,pronto,ANO0};
 })();
 if (typeof module!=='undefined') module.exports=UNI;

@@ -16,7 +16,10 @@ const FORM = {
  '5-3-2':[[0,50,93],[1,89,66],[2,70,78],[2,50,81],[2,30,78],[3,11,66],[5,70,50],[4,50,55],[5,30,50],[11,62,21],[11,38,21]],
  '4-1-4-1':[[0,50,93],[1,85,73],[2,62,79],[2,38,79],[3,15,73],[4,50,61],[6,86,41],[5,62,44],[5,38,44],[7,14,41],[11,50,16]],
  '3-4-3':[[0,50,93],[2,72,77],[2,50,80],[2,28,77],[6,87,51],[5,61,54],[5,39,54],[7,13,51],[9,80,24],[11,50,16],[10,20,24]],
- '4-3-1-2':[[0,50,93],[1,85,72],[2,62,78],[2,38,78],[3,15,72],[4,50,60],[5,70,52],[5,30,52],[8,50,36],[11,63,18],[11,37,18]]
+ '4-3-1-2':[[0,50,93],[1,85,72],[2,62,78],[2,38,78],[3,15,72],[4,50,60],[5,70,52],[5,30,52],[8,50,36],[11,63,18],[11,37,18]],
+ '4-2-4':[[0,50,93],[1,85,72],[2,62,78],[2,38,78],[3,15,72],[5,62,52],[5,38,52],[9,84,24],[11,60,16],[11,40,18],[10,16,24]],
+ 'WM':[[0,50,93],[1,80,74],[2,50,79],[3,20,74],[4,64,58],[4,36,58],[8,66,38],[8,34,38],[9,85,22],[11,50,15],[10,15,22]],
+ '2-3-5':[[0,50,93],[2,65,77],[2,35,77],[5,78,57],[4,50,60],[5,22,57],[8,67,33],[8,33,33],[9,86,21],[11,50,15],[10,14,21]]
 };
 const MENT = ['Retranca','Cautelosa','Equilibrada','Ofensiva','Tudo no ataque'];
 const ESTILO = ['Equilibrado','Posse de bola','Contra-ataque'];
@@ -38,6 +41,10 @@ const JV = (typeof JOVENS!=='undefined'?JOVENS:require('./jovens.js'))({get G(){
 const NG = (typeof NEGOCIOS!=='undefined'?NEGOCIOS:require('./negocios.js'))({get G(){return G},get D(){return D},R:()=>R(),ri,rr,pick,clamp,hash,idade:p=>idade(p),valor:p=>valor(p),salBase:o=>salBase(o),msg:(...a)=>msg(...a),noticia:t=>noticia(t),dm:v=>dm(v),caixa:(...a)=>caixa(...a),meu:()=>meu(),semAbs:()=>semAbs(),dabs:()=>dabs(),mover:(...a)=>mover(...a),dom:k=>dom(k),janela:()=>janela(),folha:()=>folha(),pedida:p=>pedida(p),banido:()=>banido(),compradorPara:(...a)=>compradorPara(...a)});
 const MC_OUV = {}; // avisos para a tela
 const euC = () => G.livre?-1:G.eu.c;
+// Copa do Mundo: o mesmo motor com seleções no lugar de clubes (mundial.js)
+const MU = (typeof MUNDIAL!=='undefined'?MUNDIAL:require('./mundial.js'))({get G(){return G},set G(v){G=v},get D(){return D},CP,GR,get VD(){return VD},FORM,SETOR,SIM,R:()=>R(),ri,rr,pick,clamp,hash,emb,escalar:(...a)=>escalar(...a),setores:(...a)=>setores(...a),forca:c=>forca(c),energia:c=>energia(c),diaAbs:()=>diaAbs(),poisson:l=>poisson(l),rapida:(...a)=>rapida(...a),criarPartida:j=>criarPartida(j),minuto:M=>minuto(M),msg:(...a)=>msg(...a)});
+const PX = (typeof PROXIMA!=='undefined'?PROXIMA:require('./proxima.js'))({MU,get G(){return G},get D(){return D},SETOR,R:()=>R(),ri,rr,pick,clamp,hash,emb,nomeDe:(...a)=>nomeDe(...a)});
+const naCopa=()=>G?.modo==='copa', art=(c,k)=>MU.art(c,k); // art: "do Brasil", "da França", "do Flamengo"
 
 // ---------- valores ----------
 const interp = (X,Y,x) => { if (x<=X[0]) return Y[0]; for (let i=1;i<X.length;i++) if (x<=X[i]) return Math.exp(Math.log(Y[i-1])+(Math.log(Y[i])-Math.log(Y[i-1]))*(x-X[i-1])/(X[i]-X[i-1])); return Y[Y.length-1]; };
@@ -81,7 +88,8 @@ function setores(xi, form, live){
 }
 // entrosamento: jogos no clube de quem está perto em campo, mais um pouco pela nacionalidade
 const vizinhos={}; function pares(fm){ if (vizinhos[fm]) return vizinhos[fm]; const s=FORM[fm], o=[]; s.forEach((a,i)=>{ s.map((b,j)=>[Math.hypot(a[1]-b[1],(a[2]-b[2])*1.1),j]).filter(z=>z[1]!==i).sort((x,y)=>x[0]-y[0]).slice(0,3).forEach(([d,j])=>{ if (d<46&&!o.some(q=>q[0]===Math.min(i,j)&&q[1]===Math.max(i,j))) o.push([Math.min(i,j),Math.max(i,j)]); }); }); return vizinhos[fm]=o; }
-const laco=(a,b)=>clamp(Math.min(a.jc??14,b.jc??14)/24,0,1)*.86+(a.na===b.na?.14:.04);
+// na Copa, quem jogava no mesmo clube já se conhece
+const laco=(a,b)=>naCopa()?(a.cb&&a.cb===b.cb?.97:.6):clamp(Math.min(a.jc??14,b.jc??14)/24,0,1)*.86+(a.na===b.na?.14:.04);
 function entrosamento(xi,fm){ const l=pares(fm).filter(([i,j])=>xi[i]>=0&&xi[j]>=0).map(([i,j])=>[i,j,laco(G.P[xi[i]],G.P[xi[j]])]); return {l,v:l.length?l.reduce((s,z)=>s+z[2],0)/l.length:.5}; }
 // usa a braçadeira quem você escolheu; se ele não joga, o maior líder em campo
 const capitao=xi=>{ const p=G.tat?.cap!=null?G.P[G.tat.cap]:null, l=xi||G.tat.xi; if (p&&p.c===G.eu.c&&l.includes(p.i)) return p; let b=null,bv=0; for (const i of l){ if (i<0) continue; const v=GR.lider(G.P[i]); if (v>bv){ bv=v; b=G.P[i]; } } return b; };
@@ -184,14 +192,16 @@ function xg(A,B,mando){ const at=A.a*.55+A.m*.45, df=B.d*.5+B.m*.25+B.g*.25; ret
 const PESO=[0,.8,1,.8,1.4,2.6,3,3,4.4,5.2,5.2,6.6], PASS=[.05,2.2,.4,2.2,1.5,3,3.5,3.5,5,4.5,4.5,2.5];
 function sorteia(xi, form, pesos, exc){ let t=0; const w=xi.map((id,i)=>{ if (id<0||id===exc) return 0; const q=FORM[form][i][0], v=pesos[q]*Math.exp((G.P[id].o-60)/28); t+=v; return v; }); let r=R()*t; for (let i=0;i<w.length;i++){ r-=w[i]; if (r<=0&&w[i]) return xi[i]; } return xi.find(x=>x>=0&&x!==exc); }
 function xiDe(c){ if (c.sel){ return ajeitar(); } forca(c); return c.xi; }
+// quanto o mando pesa para o lado i: em campo neutro nada, a não ser para o dono da casa da Copa (anf)
+const mando=(o,i)=>o.anf!=null?(o.anf===i?1.11:.91):o.neutro?1:i?.89:1.13;
 function rapida(h,a,o={}){ // jogo sem narração
-  const H=G.C[h],A=G.C[a],rh=forcaJogo(H),ra=forcaJogo(A); const n=o.neutro; let gh=poisson(xg(rh,ra,n?1:1.13)),ga=poisson(xg(ra,rh,n?1:.89));
-  const ag=o.ag||[0,0], igual=()=>gh+ag[0]===ga+ag[1]; let pro=0; if (o.mata&&o.pro&&igual()){ pro=1; gh+=poisson(xg(rh,ra,.33)); ga+=poisson(xg(ra,rh,.33)); }
-  const r={h:gh,a:ga}; if (pro) r.pro=1; if (o.mata&&igual()){ const s=penaltis(rh,ra); r.ph=s[0]; r.pa=s[1]; }
-  r.gols=marcar(H,gh,0).concat(marcar(A,ga,1)).sort((x,y)=>x[1]-y[1]); for (const c of [H,A]){ for (const id of xiDe(c)) if (id>=0) G.P[id].j++; if (!c.sel) depoisDoJogo(c); } return r; }
+  const H=G.C[h],A=G.C[a],rh=forcaJogo(H),ra=forcaJogo(A); const kh=mando(o,0)*(o.gf||1), ka=mando(o,1)*(o.gf||1); let gh=poisson(xg(rh,ra,kh)),ga=poisson(xg(ra,rh,ka));
+  const ag=o.ag||[0,0], igual=()=>gh+ag[0]===ga+ag[1]; let pro=0, px=[0,0]; if (o.mata&&o.pro&&igual()){ pro=1; px=[poisson(xg(rh,ra,.33)),poisson(xg(ra,rh,.33))]; gh+=px[0]; ga+=px[1]; }
+  const r={h:gh,a:ga}; if (pro) r.pro=1; if (o.mata&&!o.rep&&igual()){ const s=penaltis(rh,ra); r.ph=s[0]; r.pa=s[1]; }
+  r.gols=marcar(H,gh,0,px[0]).concat(marcar(A,ga,1,px[1])).sort((x,y)=>x[1]-y[1]); for (const c of [H,A]){ for (const id of xiDe(c)) if (id>=0) G.P[id].j++; if (!c.sel) depoisDoJogo(c); } return r; }
 function forcaJogo(c){ if (c.sel) return minhaForca(xiDe(c),G.tat.fm); const r=forca(c), k=.87+.13*energia(c)/100; return {g:r.g,d:r.d*k,m:r.m*k,a:r.a*k,f:r.f*k}; }
 // clubes do computador: energia do time, cartões e lesões depois de cada jogo
-const energia=c=>c.en==null?100:Math.min(100,c.en+4.7*(diaAbs()-c.ud));
+const energia=c=>c.en==null?100:Math.min(100,c.en+(naCopa()?7.2:4.7)*(diaAbs()-c.ud));
 const LAM={BR:3}, limAm=c=>LAM[D.paises[G.L[c.l].p]]||5; // amarelos para suspender
 const PCART=[.15,1.2,1.25,1.2,1.6,1,.8,.8,.7,.6,.6,.7];
 function sorteiaCartao(t){ let s=0; const w=t.xi.map((id,k)=>{ if (id<0) return 0; const v=PCART[FORM[t.fm][k][0]]*GR.kCartao(G.P[id]); s+=v; return v; }); let r=R()*s; for (let k=0;k<w.length;k++){ r-=w[k]; if (r<=0&&w[k]) return k; } return -1; }
@@ -199,11 +209,12 @@ function cumprirSuspensao(c){ if (c.sus?.size){ for (const i of c.sus){ const p=
 function suspender(c,p,n){ p.su=(p.su||0)+n; if (!c.sel) (c.sus=c.sus||new Set()).add(p.i); suja(c); }
 function machucar(p,sem){ p.le=Math.max(p.le||0,sem); const c=G.C[p.c]; if (c&&!c.sel) G.inj.add(p.i); if (c) suja(c); }
 const tempoLesao=()=>Math.min(30,1+Math.floor(-Math.log(1-R())*3.6));
-function depoisDoJogo(c,am,ex,les){ const xi=c.xi.filter(i=>i>=0); c.en=Math.max(55,energia(c)-27); c.ud=diaAbs(); cumprirSuspensao(c);
+function depoisDoJogo(c,am,ex,les){ if (naCopa()) return MU.aposJogo(c,am,ex,les); const xi=c.xi.filter(i=>i>=0); c.en=Math.max(55,energia(c)-27); c.ud=diaAbs(); cumprirSuspensao(c);
   if (!am){ am=[]; ex=[]; les=[]; for (let k=poisson(1.9);k>0;k--){ const p=G.P[pick(xi)]; if (R()<PCART[p.p[0]]*.6) am.push(p.i); } if (R()<.07) ex.push(pick(xi)); if (R()<.3) les.push(pick(xi)); }
   const lim=limAm(c); for (const i of am){ const p=G.P[i]; p.am=(p.am||0)+1; if (p.am>=lim){ p.am=0; suspender(c,p,1); } } for (const i of ex) suspender(c,G.P[i],1+(R()<.3?1:0)); for (const i of les) machucar(G.P[i],tempoLesao()); }
 function curarRivais(){ for (const i of G.inj){ const p=G.P[i], c=G.C[p.c]; if (p.c<0||c?.sel){ G.inj.delete(i); continue; } if (p.le>0) p.le--; if (!p.le){ G.inj.delete(i); if (c) suja(c); } } }
-function marcar(c,n,lado){ const xi=xiDe(c),fm=c.sel?G.tat.fm:c.fm,out=[]; for (let i=0;i<n;i++){ const id=sorteia(xi,fm,PESO); G.P[id].g++; let as=-1; if (R()<.72){ as=sorteia(xi,fm,PASS,id); if (as!=null&&as>=0) G.P[as].as++; } out.push([lado,1+ri(92),id,as]); } return out; }
+// ex: quantos dos n gols saíram na prorrogação
+function marcar(c,n,lado,ex=0){ const xi=xiDe(c),fm=c.sel?G.tat.fm:c.fm,out=[]; for (let i=0;i<n;i++){ const id=sorteia(xi,fm,PESO); G.P[id].g++; let as=-1; if (R()<.72){ as=sorteia(xi,fm,PASS,id); if (as!=null&&as>=0) G.P[as].as++; } out.push([lado,i<ex?91+ri(30):1+ri(92),id,as]); } return out; }
 function penaltis(rh,ra,q){ const r=[rh,ra], g=q?q.g.slice():[0,0], n=q?q.n.slice():[0,0]; let v=q?q.vez:0; const fim=()=>n[0]<=5&&n[1]<=5?g[0]>g[1]+5-n[1]||g[1]>g[0]+5-n[0]:n[0]===n[1]&&g[0]!==g[1];
   while (!fim()){ if (R()<clamp(.76+(r[v].a-r[1-v].g)*.004,.55,.92)) g[v]++; n[v]++; v=1-v; } return g; }
 function terminarPenaltis(M,q){ const r=M.t.map(t=>setores(t.xi,t.fm,t)); M.pen=penaltis(r[0],r[1],q); M.fim=true; const e={m:M.min,x:`Nos pênaltis: ${M.pen[0]} a ${M.pen[1]}. ${G.C[M.t[M.pen[0]>M.pen[1]?0:1].c].n} vence!`,k:'g'}; M.ev.push(e); return M.pen; }
@@ -219,46 +230,48 @@ const REGP={des:'SA AE QA KW OM BH IQ IR EG DZ TN LY JO',fri:'RU FI SE NO IS EE 
 const REGD={}; for (const k in REGP) for (const p of REGP[k].split(' ')) REGD[p]=k;
 const CLIMAS={sol:'Sol',nublado:'Nublado',chuva:'Chuva',temporal:'Temporal',neve:'Neve',calor:'Calor forte',vento:'Vento forte'};
 const CLG={chuva:.97,temporal:.9,neve:.88,vento:.94}, CLE={calor:1.22,neve:1.1,temporal:1.12,chuva:1.05}; // efeito nos gols e no cansaço
-function climaDe(jg,s=G.sem,f=G.fase){ const c=G.C[jg.h], k=REG[REGD[D.paises[G.L[c.l].p]]||'nor'], h=mist(jg.h*911+s*37+f*7+G.ano*131), a=(h%1000)/1000, b=(h>>>10)%1000/1000, e=(h>>>20)%1000/1000, m=((s*7+20)%365)/365, v=Math.cos((m-.54)*6.283)*k[4], tp=Math.round(k[0]+k[1]*v+(e-.5)*9-(f?2.5:0)); const pc=k[2]+(k[3]-k[2])*(1-(v+1)/2);
-  let t=a<pc?(tp<=1?'neve':a<pc*.2?'temporal':'chuva'):tp>=31?'calor':b<.11?'vento':b<.42?'nublado':'sol'; const w=(h>>>5)%628/100; return {t,temp:tp,noite:f===1||(h>>>7)%5===0?1:0,tarde:(h>>>7)%5===1?1:0,v:t==='vento'||t==='temporal'?[Math.cos(w)*2.6,Math.sin(w)*2.6]:[0,0]}; }
+function climaDe(jg,s=G.sem,f=G.fase){ if (naCopa()){ const d=MU.dataDe(jg.dia??G.hoje); s=(Math.floor((d-Date.UTC(d.getUTCFullYear(),0,1))/864e5)-20)/7; f=jg.dia??G.hoje; } const c=G.C[jg.h], k=REG[REGD[D.paises[G.L[c.l].p]]||'nor'], h=mist(jg.h*911+s*37+f*7+G.ano*131), a=(h%1000)/1000, b=(h>>>10)%1000/1000, e=(h>>>20)%1000/1000, m=((s*7+20)%365)/365, v=Math.cos((m-.54)*6.283)*k[4], tp=Math.round(k[0]+k[1]*v+(e-.5)*9-(f&&!naCopa()?2.5:0)); const pc=k[2]+(k[3]-k[2])*(1-(v+1)/2);
+  let t=a<pc?(tp<=1?'neve':a<pc*.2?'temporal':'chuva'):tp>=31?'calor':b<.11?'vento':b<.42?'nublado':'sol'; const w=(h>>>5)%628/100; return {t,temp:tp,noite:naCopa()?(G.ano>1966&&(h>>>7)%5<2?1:0):f===1||(h>>>7)%5===0?1:0,tarde:(h>>>7)%5===1?1:0,v:t==='vento'||t==='temporal'?[Math.cos(w)*2.6,Math.sin(w)*2.6]:[0,0]}; }
 // partida ao vivo do usuário
-function criarPartida(jg){ const [h,a]=[G.C[jg.h],G.C[jg.a]]; const lado=c=>{ const xi=(c.sel?ajeitar():(forca(c),c.xi)).slice(), en={}; const eq=c.sel?0:energia(c), tit=new Set(xi); c.e.forEach(i=>{ const p=G.P[i]; en[i]=c.sel?p.en:clamp(eq+(tit.has(i)?rr(-5,3)-Math.max(0,idade(p)-31)*1.5:14),50,100); }); return {c:c.i,fm:c.sel?G.tat.fm:c.fm,xi,bc:reservas(c,xi),en,am:{},ex:[],sb:5,ch:0,al:0,men:c.sel?G.tat.men:2,est:c.sel?G.tat.est:ri(3),press:c.sel?G.tat.press:0,sai:[],bat:c.sel?{...G.tat.bat}:{},cap:c.sel?G.tat.cap:null}; };
-  const M={jg,min:0,g:[0,0],t:[lado(h),lado(a)],ev:[],pos:50,fim:false,eu:h.sel?0:1,les:[],bola:[50,50],sd:ri(1e6),cl:climaDe(jg),cla:VD.classico(jg.h,jg.a)}; M.dec=decisivo(jg); if (M.dec||M.cla) M.t.forEach(t=>t.dec=1); if (M.cl.t!=='sol'||M.cl.noite) M.ev.push({m:0,x:`${CLIMAS[M.cl.t]}, ${M.cl.temp}°C${M.cl.noite?', jogo à noite':''}.`,k:'i'}); M.ev.push({m:0,x:'Bola rolando! '+h.n+' e '+a.n+' em campo.',k:'i'}); for (const t of M.t) for (const id of t.xi) if (id>=0) G.P[id].j++; return M; }
+function criarPartida(jg){ const [h,a]=[G.C[jg.h],G.C[jg.a]]; const lado=c=>{ const xi=(c.sel?ajeitar():(forca(c),c.xi)).slice(), en={}; const eq=c.sel?0:energia(c), tit=new Set(xi); c.e.forEach(i=>{ const p=G.P[i]; en[i]=c.sel?p.en:clamp(eq+(tit.has(i)?rr(-5,3)-Math.max(0,idade(p)-31)*1.5:14),50,100); }); return {c:c.i,fm:c.sel?G.tat.fm:c.fm,xi,bc:reservas(c,xi),en,am:{},ex:[],sb:jg.sb??5,ch:0,al:0,men:c.sel?G.tat.men:2,est:c.sel?G.tat.est:ri(3),press:c.sel?G.tat.press:0,sai:[],bat:c.sel?{...G.tat.bat}:{},cap:c.sel?G.tat.cap:null}; };
+  const M={jg,min:0,g:[0,0],t:[lado(h),lado(a)],ev:[],pos:50,fim:false,eu:h.sel?0:1,les:[],bola:[50,50],sd:ri(1e6),cl:climaDe(jg),cla:naCopa()?MU.classico(jg.h,jg.a):VD.classico(jg.h,jg.a)}; M.dec=decisivo(jg); if (M.dec||M.cla) M.t.forEach(t=>t.dec=1); if (M.cl.t!=='sol'||M.cl.noite) M.ev.push({m:0,x:`${CLIMAS[M.cl.t]}, ${M.cl.temp}°C${M.cl.noite?', jogo à noite':''}.`,k:'i'}); M.ev.push({m:0,x:'Bola rolando! '+h.n+' e '+a.n+' em campo.',k:'i'}); for (const t of M.t) for (const id of t.xi) if (id>=0) G.P[id].j++; return M; }
 // 2 na decisão de um torneio, 1 nos outros mata-matas
-function decisivo(jg){ if (!jg.mata) return 0; const k=G.cups.find(z=>z.id===jg.k); return k&&k.e===k.et.length-1&&!(jg.fase||'').includes('ida')?2:1; }
+function decisivo(jg){ if (!jg.mata) return 0; if (jg.dec!=null) return jg.dec; const k=G.cups.find(z=>z.id===jg.k); return k&&k.e===k.et.length-1&&!(jg.fase||'').includes('ida')?2:1; }
 const MA=[.66,.84,1,1.15,1.31], MB=[.78,.89,1,1.12,1.27], MC_=[.95,.98,1,1.04,1.1]; // ataque, defesa e cansaço de cada postura
-function taxas(M){ const r=M.t.map((t,i)=>i===M.eu?minhaForca(t.xi,t.fm,t):setores(t.xi,t.fm,t)), cg=CLG[M.cl?.t]||1; return [0,1].map(i=>{ const t=M.t[i],u=M.t[1-i],a=r[i],b=r[1-i]; let v=xg(a,b,M.jg.neutro?1:i?.89:1.13)*MA[t.men]*MB[u.men]*cg*.9; if (t.est===2) v*=b.f>a.f?1.09:.95; if (t.est===1) v*=a.m>b.m?1.07:.96; if (u.est===1&&b.m>a.m) v*=.95; if (t.press) v*=1.05; if (u.press) v*=.93; return v*Math.pow(.84,t.ex.length)*Math.pow(1.17,u.ex.length); }).concat([r]); }
+function taxas(M){ const r=M.t.map((t,i)=>i===M.eu?minhaForca(t.xi,t.fm,t):setores(t.xi,t.fm,t)), cg=CLG[M.cl?.t]||1; return [0,1].map(i=>{ const t=M.t[i],u=M.t[1-i],a=r[i],b=r[1-i]; let v=xg(a,b,mando(M.jg,i))*(M.jg.gf||1)*MA[t.men]*MB[u.men]*cg*.9; if (t.est===2) v*=b.f>a.f?1.09:.95; if (t.est===1) v*=a.m>b.m?1.07:.96; if (u.est===1&&b.m>a.m) v*=.95; if (t.press) v*=1.05; if (u.press) v*=.93; return v*Math.pow(.84,t.ex.length)*Math.pow(1.17,u.ex.length); }).concat([r]); }
 const FR={gol:['GOL DO {t}! {j} recebe na área e bate no canto.','GOOOL! {j} aproveita o rebote e manda para a rede. {t} marca!','É GOL! {j} arranca, limpa o zagueiro e finaliza bem. Gol do {t}.','GOL! {j} sobe mais que todo mundo e cabeceia firme para o {t}.','GOLAÇO de {j}! Chute de fora da área, sem chance para o goleiro.'],
  def:['{j} chuta forte e {g} espalma!','Defesaça de {g} na finalização de {j}.','{j} cabeceia e {g} segura firme.','{j} tenta colocar no ângulo, {g} voa e tira.'],
  pen:['Pênalti para o {t}! {j} bate e marca!','{j} cobra o pênalti no canto. GOL do {t}!'],peng:['Pênalti para o {t}! {j} bate e {g} defende!','{j} cobra o pênalti e {g} pega!'],penf:['Pênalti para o {t}! {j} manda para fora!'],fal:['GOLAÇO de falta! {j} coloca no ângulo para o {t}!','{j} cobra a falta por cima da barreira e marca para o {t}!'],falf:['Falta perigosa. {j} bate e {g} espalma.','{j} cobra a falta e a bola passa perto.'],esc:['GOL DO {t}! {a} cobra o escanteio e {j} cabeceia para a rede.','{a} bate o escanteio, {j} sobe sozinho e marca para o {t}!'],
  fora:['{j} finaliza para fora, perto da trave.','{j} isola. Tiro de meta.','{j} bate cruzado e a bola passa raspando.','Na trave! {j} quase marca.'],
- am:['Cartão amarelo para {j}.','{j} chega atrasado e leva o amarelo.'],verm:['Cartão vermelho! {j} está expulso.','Segundo amarelo para {j}. Expulso!'],les:['{j} sente a lesão e pede para sair.']};
+ am:['Cartão amarelo para {j}.','{j} chega atrasado e leva o amarelo.'],verm:['Cartão vermelho! {j} está expulso.','Segundo amarelo para {j}. Expulso!'],exp:['O árbitro expulsa {j}!','{j} passa do ponto e é expulso de campo.'],les:['{j} sente a lesão e pede para sair.']};
 // tipo do gol: 0 com a bola rolando, 1 de pênalti, 2 de falta
 function golDe(M,i,j,as,tp,add,x){ M.g[i]++; M.t[i].al++; G.P[j].g++; if (as>=0) G.P[as].as++; M.gols=(M.gols||[]).concat([[i,M.min,j,as,...(tp?[tp]:[])]]); add(x,'g',i,j); M.bola=[50,50]; }
 // quem cobra: o escolhido na tática, se estiver em campo, ou o melhor no fundamento
 const BATE={pen:a=>a[1],fal:a=>a[1]*.5+a[2]*.5,esc:a=>a[2]};
 function batedor(t,k){ const q=t.bat?.[k]; if (q!=null&&t.xi.includes(q)) return q; let b=-1,bv=0; t.xi.forEach((id,n)=>{ if (id<0||!n) return; const v=BATE[k](atributos(G.P[id])); if (v>bv){ bv=v; b=id; } }); return b; }
-const fr=(k,o)=>pick(FR[k]).replace(/\{(\w)\}/g,(_,x)=>o[x]);
+// "DO {t}", "do {t}" e "para o {t}" mudam com o gênero da seleção
+const fr=(k,o)=>pick(FR[k]).replace(/(DO|do|para o) \{t\}/g,(_,w)=>{ const c=o.c; if (!c?.sg) return w+' '+o.t; const s=w==='para o'?'para '+art(c,'o'):art(c,'do'); return w==='DO'?s.slice(0,s.length-c.n.length).toUpperCase()+c.n:s; }).replace(/\{(\w)\}/g,(_,x)=>o[x]);
 function minuto(M){ if (M.fim) return []; M.min++; const novo=[]; const add=(x,k,l,id)=>{ const e={m:M.min,x,k,l,id}; M.ev.push(e); novo.push(e); };
-  const tx=taxas(M), r=tx[2]; const pm=clamp(50+(r[0].m-r[1].m)*1.6+(M.t[0].est===1?5:0)-(M.t[1].est===1?5:0)+(M.jg.neutro?0:2),24,76); M.pos+=(pm-M.pos)*.08+rr(-1.2,1.2);
+  const tx=taxas(M), r=tx[2]; const pm=clamp(50+(r[0].m-r[1].m)*1.6+(M.t[0].est===1?5:0)-(M.t[1].est===1?5:0)+(M.jg.anf!=null?(M.jg.anf?-2:2):M.jg.neutro?0:2),24,76); M.pos+=(pm-M.pos)*.08+rr(-1.2,1.2);
   const cansa=(M.min>45?1.15:1); for (let i=0;i<2;i++) M.t[i].xi.forEach((id,k)=>{ if (id<0) return; M.t[i].en[id]=Math.max(5,(M.t[i].en[id]??100)-(FORM[M.t[i].fm][k][0]===0?.06:.29)*cansa*(CLE[M.cl?.t]||1)*(M.t[i].press?1.32:1)*MC_[M.t[i].men]*(1+Math.max(0,idade(G.P[id])-30)*.03)); });
-  for (const i of [0,1]){ const z=R(); if (z>.0048) continue; const t=M.t[i],u=M.t[1-i], pen=z<.00155, j=batedor(t,pen?'pen':'fal'); if (j<0) continue; const p=G.P[j], a=atributos(p), gk=u.xi[0]>=0?G.P[u.xi[0]]:null, o={j:p.n,t:G.C[t.c].n,g:gk?.n||'o goleiro'}; t.ch++; if (pen){ const ok=R()<clamp(.77+(a[1]-72)*.004-((gk?.o||50)-72)*.003,.55,.93); if (ok) golDe(M,i,j,-1,1,add,fr('pen',o)); else { (M.pd=M.pd||{})[j]=1; const d=R()<.7; if (d) t.al++; add(fr(d?'peng':'penf',o),'c',i,j); } } else if (R()<clamp(.09+(a[1]-68)*.003+(a[2]-68)*.003,.02,.24)) golDe(M,i,j,-1,2,add,fr('fal',o)); else { t.al++; add(fr('falf',o),'c',i,j); } }
+  for (const i of [0,1]){ const z=R(); if (z>.0048) continue; const t=M.t[i],u=M.t[1-i], pen=z<.00155, j=batedor(t,pen?'pen':'fal'); if (j<0) continue; const p=G.P[j], a=atributos(p), gk=u.xi[0]>=0?G.P[u.xi[0]]:null, o={j:p.n,t:G.C[t.c].n,c:G.C[t.c],g:gk?.n||'o goleiro'}; t.ch++; if (pen){ const ok=R()<clamp(.77+(a[1]-72)*.004-((gk?.o||50)-72)*.003,.55,.93); if (ok) golDe(M,i,j,-1,1,add,fr('pen',o)); else { (M.pd=M.pd||{})[j]=1; const d=R()<.7; if (d) t.al++; add(fr(d?'peng':'penf',o),'c',i,j); } } else if (R()<clamp(.09+(a[1]-68)*.003+(a[2]-68)*.003,.02,.24)) golDe(M,i,j,-1,2,add,fr('fal',o)); else { t.al++; add(fr('falf',o),'c',i,j); } }
   const li=R()*100<M.pos?0:1; M.bola=[rr(20,80),li?rr(45,82):rr(18,55)];
   for (const i of [0,1]){ const t=M.t[i],u=M.t[1-i], v=tx[i]/92;
-    if (R()<v*3.1+.018){ t.ch++; const id=sorteia(t.xi,t.fm,PESO); if (id==null) continue; const gk=u.xi[0]>=0?G.P[u.xi[0]].n:'o goleiro', o={j:G.P[id].n,t:G.C[t.c].n,g:gk}; const pg=v/(v*3.1+.018); M.bola=[rr(38,62),i?92:8];
+    if (R()<v*3.1+.018){ t.ch++; const id=sorteia(t.xi,t.fm,PESO); if (id==null) continue; const gk=u.xi[0]>=0?G.P[u.xi[0]].n:'o goleiro', o={j:G.P[id].n,t:G.C[t.c].n,c:G.C[t.c],g:gk}; const pg=v/(v*3.1+.018); M.bola=[rr(38,62),i?92:8];
       if (R()<pg){ const be=R()<.17?batedor(t,'esc'):-1; if (be>=0&&be!==id) golDe(M,i,id,be,0,add,fr('esc',{...o,a:G.P[be].n})); else { const as=R()<.72?sorteia(t.xi,t.fm,PASS,id)??-1:-1; golDe(M,i,id,as,0,add,fr('gol',o)+(as>=0?' Passe de '+G.P[as].n+'.':'')); } }
       else if (R()<.5){ t.al++; add(fr('def',o),'c',i,id); } else add(fr('fora',o),'c',i,id); }
-    if (R()<.019*(t.press?1.25:1)*(M.cla?1.35:1)*(CLE[M.cl?.t]>1.04?1.1:1)){ const k=sorteiaCartao(t); if (k<0) continue; const id=t.xi[k],p=G.P[id]; if (t.am[id]||R()<.02){ t.ex.push(id); t.xi[k]=-1; add(fr('verm',{j:p.n}),'v',i,id); } else if (R()<.8){ t.am[id]=1; add(fr('am',{j:p.n}),'a',i,id); } }
-    if (R()<.00154*(i===M.eu?1-dom('fisico')*.06:1)){ const ks=t.xi.map((id,k)=>k).filter(k=>t.xi[k]>=0); const k=pick(ks); if (k!=null){ const id=t.xi[k]; add(fr('les',{j:G.P[id].n}),'l',i,id); M.les.push(id); const s=t.sb>0&&t.bc.length?melhorRes(t,k):-1; t.xi[k]=-1; t.bc=t.bc.filter(x=>x!==id); if (s>=0) trocar(M,i,k,s,add); } } }
+    if (R()<.019*(t.press?1.25:1)*(M.cla?1.35:1)*(CLE[M.cl?.t]>1.04?1.1:1)){ const k=sorteiaCartao(t); if (k<0) continue; const id=t.xi[k],p=G.P[id]; if (M.jg.sc){ if (R()<.035){ t.ex.push(id); t.xi[k]=-1; add(fr('exp',{j:p.n}),'v',i,id); } } else if (t.am[id]||R()<.02){ t.ex.push(id); t.xi[k]=-1; add(fr('verm',{j:p.n}),'v',i,id); } else if (R()<.8){ t.am[id]=1; add(fr('am',{j:p.n}),'a',i,id); } }
+    if (R()<.00154*(i===M.eu?1-dom('fisico')*.06:1)*(t.sb||!naCopa()?1:.4)){ const ks=t.xi.map((id,k)=>k).filter(k=>t.xi[k]>=0); const k=pick(ks); if (k!=null){ const id=t.xi[k]; add(fr('les',{j:G.P[id].n}),'l',i,id); M.les.push(id); const s=t.sb>0&&t.bc.length?melhorRes(t,k):-1; t.xi[k]=-1; t.bc=t.bc.filter(x=>x!==id); if (s>=0) trocar(M,i,k,s,add); } } }
   bancoIA(M,add);
   if (M.min===45){ add('Intervalo de jogo.','i'); for (const t of M.t) for (const id of t.xi) if (id>=0) t.en[id]=Math.min(100,t.en[id]+4); M.meio=true; }
   if (M.min>=93&&!M.pro&&prorroga(M)){ iniciarProrrogacao(M); add('Empate no tempo normal. Vem aí a prorrogação!','i'); M.meio=true; return novo; }
   if (M.min>=(M.pro?121:93)){ M.fim=true; if (empatado(M)){ M.pen=penaltis(r[0],r[1]); add(`Nos pênaltis: ${M.pen[0]} a ${M.pen[1]}. ${G.C[M.t[M.pen[0]>M.pen[1]?0:1].c].n} vence!`,'g'); } add('Fim de jogo!','i'); }
   return novo; }
 // mata-mata: em ida e volta vale a soma dos dois jogos
-const soma2=M=>M.g.map((g,i)=>g+(M.jg.ag?.[i]||0)), empatado=M=>{ const [a,b]=soma2(M); return !!M.jg.mata&&a===b; };
-const prorroga=M=>!!M.jg.pro&&empatado(M);
-function iniciarProrrogacao(M){ M.pro=1; M.min=90; for (const t of M.t){ t.sb=Math.max(t.sb,1); for (const id of t.xi) if (id>=0) t.en[id]=Math.min(100,t.en[id]+5); } }
+const soma2=M=>M.g.map((g,i)=>g+(M.jg.ag?.[i]||0)), igualado=M=>{ const [a,b]=soma2(M); return !!M.jg.mata&&a===b; };
+// rep: empate depois da prorrogação leva a outro jogo, e não aos pênaltis
+const empatado=M=>igualado(M)&&!M.jg.rep, prorroga=M=>!!M.jg.pro&&igualado(M);
+function iniciarProrrogacao(M){ M.pro=1; M.min=90; for (const t of M.t){ t.sb=M.jg.sx!=null?t.sb+M.jg.sx:Math.max(t.sb,1); for (const id of t.xi) if (id>=0) t.en[id]=Math.min(100,t.en[id]+5); } }
 // um minuto de jogo na partida jogada no campo: cansaço, trocas da IA e postura
 function minutoCampo(M,add){ M.min++; const cansa=(M.min>45?1.15:1); for (let i=0;i<2;i++) M.t[i].xi.forEach((id,k)=>{ if (id<0) return; const t=M.t[i]; t.en[id]=Math.max(5,(t.en[id]??100)-(FORM[t.fm][k][0]===0?.06:.29)*cansa*(CLE[M.cl?.t]||1)*(t.press?1.32:1)*MC_[t.men]*(1+Math.max(0,idade(G.P[id])-30)*.03)); });
   bancoIA(M,add); }
@@ -270,7 +283,7 @@ function bancoIA(M,add){ programadas(M,add); for (const l of M.auto?[1-M.eu,M.eu
     if (![58,66,74,80].includes(M.min)||t.sb<(eu?1:2)) continue; for (let n=M.min===66&&t.sb>3?2:1;n>0;n--){ let b=-1,bv=1e9; t.xi.forEach((id,k)=>{ if (!k||id<0) return; const v=t.en[id]-(t.am[id]?9:0)+(t.novo?.has(id)?80:0); if (v<bv){bv=v;b=k;} }); const s=b>=0?melhorRes(t,b):-1; if (s>=0&&(G.P[s].o>G.P[t.xi[b]].o-9||t.en[t.xi[b]]<48)) trocar(M,l,b,s,add); } } }
 function lesaoCampo(M,i,k,add){ const t=M.t[i], id=t.xi[k]; if (id<0) return; add(fr('les',{j:G.P[id].n}),'l',i,id); M.les.push(id); t.bc=t.bc.filter(x=>x!==id); const s=t.sb>0&&t.bc.length?melhorRes(t,k):-1; t.xi[k]=-1; if (s>=0) trocar(M,i,k,s,add); }
 function melhorRes(t,k){ const q=FORM[t.fm][k][0]; let b=-1,bv=0; for (const id of t.bc){ const p=G.P[id],f=fit(p,q); if (f<.75) continue; const v=p.o*f; if (v>bv){bv=v;b=id;} } return b; }
-function trocar(M,i,k,id,add){ const t=M.t[i]; if (t.sb<=0) return false; const sai=t.xi[k]; t.xi[k]=id; t.bc=t.bc.filter(x=>x!==id); t.sb--; (t.novo=t.novo||new Set()).add(id); G.P[id].j++; if (sai>=0) t.sai.push(sai); const x=`Substituição no ${G.C[t.c].n}: entra ${G.P[id].n}${sai>=0?', sai '+G.P[sai].n:''}.`; if (add) add(x,'s',i); else M.ev.push({m:M.min,x,k:'s',l:i}); return true; }
+function trocar(M,i,k,id,add){ const t=M.t[i]; if (t.sb<=0) return false; const sai=t.xi[k]; t.xi[k]=id; t.bc=t.bc.filter(x=>x!==id); t.sb--; (t.novo=t.novo||new Set()).add(id); G.P[id].j++; if (sai>=0) t.sai.push(sai); const x=`Substituição ${art(G.C[t.c],'no')}: entra ${G.P[id].n}${sai>=0?', sai '+G.P[sai].n:''}.`; if (add) add(x,'s',i); else M.ev.push({m:M.min,x,k:'s',l:i}); return true; }
 function fecharPartida(M){ const eu=M.t[M.eu], c=meu(), g=M.g[M.eu], s=M.g[1-M.eu], op=G.C[M.t[1-M.eu].c]; let v=g>s?1:g===s?0:-1; if (M.pen) v=M.pen[M.eu]>M.pen[1-M.eu]?1:-1;
   const jogou=new Set(eu.xi.concat(eu.sai,eu.ex).filter(i=>i>=0));
   M.elim=M.jg.mata&&v<0; VD.aposPartida(M,v); for (const i of jogou) G.P[i].jc=Math.min(40,(G.P[i].jc??14)+1);
@@ -287,7 +300,7 @@ function fecharPartida(M){ const eu=M.t[M.eu], c=meu(), g=M.g[M.eu], s=M.g[1-M.e
 function jogoDoUsuario(sem=G.sem,fase=G.fase){ if (G.livre) return null; const c=G.eu.c, s=sem*2+fase, l=G.L[meu().l], r=l.sm[s]; if (r!=null){ const j=l.fx[r].find(x=>x[0]===c||x[1]===c); if (j) return {h:j[0],a:j[1],comp:l.n,fase:'Rodada '+(r+1),r}; }
   for (const k of G.cups){ const j=jogoNaCopa(k,c,s); if (j) return j; } return null; }
 function jogoNaCopa(k,c,s){ if (!CP.dentro(k,c)) return null; const inf=CP.jogos(k,s); if (!inf) return null; const i=inf.js.findIndex(x=>x[0]===c||x[1]===c); return i<0?null:{h:inf.js[i][0],a:inf.js[i][1],comp:k.n,fase:inf.fase,k:k.id,mata:inf.mata,neutro:inf.neutro,pro:inf.pro,ag:inf.ag?.[i]}; }
-const agenda=(n=6)=>{ const o=[]; if (G.livre) return o; for (let s=G.sem,f=G.fase;s<=W&&o.length<n;f?(f=0,s++):f=1){ const j=jogoDoUsuario(s,f); if (j) o.push({...j,s,f}); } return o; };
+const agenda=(n=6)=>{ if (naCopa()) return MU.agenda(n); const o=[]; if (G.livre) return o; for (let s=G.sem,f=G.fase;s<=W&&o.length<n;f?(f=0,s++):f=1){ const j=jogoDoUsuario(s,f); if (j) o.push({...j,s,f}); } return o; };
 const participa=(k,c)=>CP.dentro(k,c);
 function rodarFase(M){ // fecha a fase atual inteira. M = partida do usuário já encerrada, se houve
   const feito=M?fecharPartida(M):null, out={outros:[]}, c=euC(), s=G.sem*2+G.fase; let usado=false;
@@ -327,11 +340,11 @@ function fimSemana(){
 const inicioAno = a => { const d=new Date(Date.UTC(a,0,8)); while (d.getUTCDay()!==4) d.setUTCDate(d.getUTCDate()+1); return d.getTime(); };
 const semAbs = (a=G.ano,s=G.sem) => a*SA+s, diaAbs = () => semAbs()*7+(G.dia||0), dataAbs = n => data(n%SA,0,Math.floor(n/SA));
 const dataTx = n => dataAbs(n).toLocaleDateString('pt-BR',{day:'numeric',month:'long',year:'numeric',timeZone:'UTC'});
-const data = (s=G.sem,d=G.dia,a=G.ano) => new Date(inicioAno(a)+(s*7+d)*864e5);
+const data = (s=G.sem,d=G.dia,a=G.ano) => new Date((naCopa()?G.ini:inicioAno(a))+(s*7+d)*864e5);
 const dabs = () => G.ano*1000+G.sem*7+G.dia;
 const diaJogo = f => f?6:3;
-const jogoHoje = () => G.sem<=W&&(G.dia===3&&G.fase===0||G.dia===6&&G.fase===1)?jogoDoUsuario():null;
-function passarDia(M){ if (G.sem>W) return null; let r=null; rotinaDia(); const d=G.dia; if (d===3) r=rodarFase(M); if (d===6){ r=rodarFase(M); G.dia=0; } else G.dia++; return r; }
+const jogoHoje = () => naCopa()?MU.jogoHoje():G.sem<=W&&(G.dia===3&&G.fase===0||G.dia===6&&G.fase===1)?jogoDoUsuario():null;
+function passarDia(M){ if (naCopa()) return MU.passarDia(M); if (G.sem>W) return null; let r=null; rotinaDia(); const d=G.dia; if (d===3) r=rodarFase(M); if (d===6){ r=rodarFase(M); G.dia=0; } else G.dia++; return r; }
 function rotinaDia(){ if (G.livre){ if (janela()){ mercadoIA(24); rumores(); } return; } const c=meu(), rec=([6.2,4.7,3.2][G.tr.int]+(G.tr.pl===6?3.2:0))*(1+dom('fisico')*.04);
   for (const i of c.e){ const p=G.P[i]; p.en=Math.min(100,(p.en??100)+rec*(idade(p)>31?.88:1)*GR.kRec(p)); }
   if (janela()){ const fim=JAN.some(([,b])=>b===G.sem)&&G.dia>=4; mercadoIA(fim?60:24); if (G.dia%2||fim) ofertas(fim?1.4:.33); rumores(); }
@@ -509,14 +522,14 @@ function trocarClube(ci){ tomarClube(ci); G.demitido=false; G.conv=null; definir
 // Cada coluna guarda a diferença para a base do jogo, que na maior parte é zero e comprime bem.
 // Aposentado vira zero em tudo; o lugar dos que o jogo criou é reaproveitado um ano depois (vagos).
 const EXTRA=['ins','prom','sai','cv','gas','jc','nn','ns','cq','bs','tj','fv'];
-function exportar(){ const J=D.J, n0=J.length, P=G.P, meusE=G.livre?[]:meu().e, meus=new Set(meusE), K={}, fora=p=>p.c===-2;
+function exportar(){ if (naCopa()) return MU.exportar(); const J=D.J, n0=J.length, P=G.P, meusE=G.livre?[]:meu().e, meus=new Set(meusE), K={}, fora=p=>p.c===-2;
   K.pt=P.map((p,i)=>fora(p)?0:i<n0?p.pt-J[i][5]:p.pt); K.ce=P.map((p,i)=>p.ce-(i<n0?Math.max(J[i][7],2027):2000));
   K.c=P.map((p,i)=>i<n0&&p.c===J[i][8]?0:p.c+3); K.par=P.map((p,i)=>i<n0?(p.par===J[i][9]?0:p.par+2):p.par+1);
   for (const k of ['g','as','j']) K[k]=P.map(p=>fora(p)?0:p[k]); K.am=P.map(p=>fora(p)||meus.has(p.i)?0:p.am||0); K.o=P.map((p,i)=>fora(p)?0:Math.round(p.o*10)-(i<n0?J[i][4]*10:0));
   const nb=P.filter(p=>p.y&&(p.i>=n0||!fora(p))), nv={i:[],n:[],na:[],p:[],by:[],ft:[]}, ex={}; let ant=0; for (const p of nb){ const f=fora(p); nv.i.push(p.i-ant); ant=p.i; nv.n.push(f||p.n===nomeDe(p.na,p.i,p.by)?0:p.n); nv.na.push(f?0:p.na); nv.p.push(f?5:p.p.length>1?p.p.join(' '):p.p[0]); nv.by.push(f?0:p.by-2000); nv.ft.push(f?0:p.ft); } meusE.forEach(i=>{ const p=P[i], z={}; for (const k of EXTRA) if (p[k]!=null) z[k]=p[k]; ex[i]=[p.w,p.en,p.mo,p.le||0,p.su||0,p.am||0,p.lst||0,Math.round(p.o*1000)/1000,...(Object.keys(z).length?[z]:[])]; });
   const pp={}; P.forEach((p,i)=>{ if (p.pp&&!fora(p)) pp[i]=p.p; }); const {P:_,C,L,_cl,inj,vagos,...r}=G;
   return JSON.stringify({r:{...r,_cl},K,nv,ex,pp,inj:[...inj].map(i=>[i,P[i].le||0]),C:C.map(c=>[c.l,c.fm,c.t,Math.round(c.rep*100)/100,c.en==null?-1:Math.round(c.en),c.ud||0,c.ban||0,...(c.sus?.size?[[...c.sus].map(i=>[i,P[i].su||0])]:[])]),L:L.map(l=>[l.c,l.ord,l.res]),n0,f:3}); }
-function importar(s){ const x=JSON.parse(s), J=D.J; if (x.n0!==J.length) throw new Error('versão antiga'); mundoBase(); const n0=x.n0, novo=x.f===3; G.C.forEach(c=>c.e=[]); if (novo){ const v=x.nv; let i=0; v.i.forEach((d,k)=>{ i+=d; const by=v.by[k]+2000; G.P[i]={i,n:v.n[k]||nomeDe(v.na[k],i,by),na:v.na[k],p:String(v.p[k]).split(' ').map(Number),by,ft:v.ft[k],y:1}; }); } else x.nv.forEach((v,k)=>G.P.push({i:n0+k,n:v[0],na:v[1],p:v[2].split(',').map(Number),by:v[3],ft:v[4],y:1}));
+function importar(s){ const x=JSON.parse(s), J=D.J; if (x.modo==='copa') return void MU.importar(x); if (x.n0!==J.length) throw new Error('versão antiga'); mundoBase(); const n0=x.n0, novo=x.f===3; G.C.forEach(c=>c.e=[]); if (novo){ const v=x.nv; let i=0; v.i.forEach((d,k)=>{ i+=d; const by=v.by[k]+2000; G.P[i]={i,n:v.n[k]||nomeDe(v.na[k],i,by),na:v.na[k],p:String(v.p[k]).split(' ').map(Number),by,ft:v.ft[k],y:1}; }); } else x.nv.forEach((v,k)=>G.P.push({i:n0+k,n:v[0],na:v[1],p:v[2].split(',').map(Number),by:v[3],ft:v[4],y:1}));
   const {P,C,L}=G, K=x.K; P.forEach((p,i)=>{ const b=i<n0?J[i]:null;
     if (novo){ p.c=b&&!K.c[i]?b[8]:K.c[i]-3; const f=p.c===-2; p.pt=b?b[5]+K.pt[i]:K.pt[i]; p.ce=(b?Math.max(b[7],2027):2000)+K.ce[i]; p.par=b?(K.par[i]?K.par[i]-2:b[9]):K.par[i]-1; p.g=K.g[i]; p.as=K.as[i]; p.j=K.j[i]; if (K.am[i]) p.am=K.am[i]; p.o=((b?b[4]*10:0)+K.o[i])/10; if (f) p.o=p.pt=0; }
     else { for (const k in K) p[k]=K[k][i]; p.o/=x.f||10; }
@@ -529,6 +542,6 @@ function importar(s){ const x=JSON.parse(s), J=D.J; if (x.n0!==J.length) throw n
 // lugares livres na lista de jogadores: criados pelo jogo e aposentados há pelo menos um ano
 function vagar(){ G.vagos=[]; for (let i=0;i<G.P.length;i++){ const p=G.P[i]; if (p.c===-2&&p.ce<G.ano) G.vagos.push(i); } if (!G.vagos.length) return; const s=new Set(G.vagos); for (const m of G.msgs){ if (s.has(m.p)) delete m.p; if (m.ps) m.ps=m.ps.filter(i=>!s.has(i)); } for (const q of ['vis','tb','hp','fora','opc','rev']) for (const i of G.vagos) if (G[q]) delete G[q][i]; if (G.fav) G.fav=G.fav.filter(i=>!s.has(i)); }
 
-return {lugares,estadio,fundado,lotacao,GR,VD,JV,NG,OUV:MC_OUV,SE,CLIMAS,climaDe,decisivo,golDe,batedor,pares,laco,entrosamento,capitao,minhaForca,euC,ficarLivre,pedirDemissao,semanasPos,posicoesNovas,treinarPos,taxaEmp,relatorioDe,xiDe,xg,poisson,dom,custoFixo,limiteCaixa,repasse,val,bonus,teto,conhece,tx,dm,banTx,criterio,CRIT,terminarPenaltis,remanejar,energia,semAbs,diaAbs,dataTx,limAm,suspender,machucar,minutoCampo,lesaoCampo,passarDia,jogoHoje,data,diaJogo,dabs,ATR,atributos,PLANOS,INT,bancos,parcela,dividaTotal,pegarEmprestimo,quitacao,quitar,APL,aplicar,resgatar,NEGOC,custoNeg,rendaNeg,investirNeg,banido,responderEvento,multaDe,proporPrazo,fecharCompra,promessas,custoOlheiro,mandarOlheiro,trocarClube,agenda,POS,POSN,SETOR,FORM,MENT,ESTILO,W,JAN,CP,empatado,prorroga,iniciarProrrogacao,soma2,get D(){return D},get G(){return G},set G(v){G=v},carregar,preparar,assumir,meu,folha,valor,salario,idade,fit,disp,escalar,setores,forca,forcaJogo,ajeitar,reservas,tabela,ordemTab,posicao,vagas,jogoDoUsuario,criarPartida,minuto,trocar,rodarFase,fimTemporada,virarAno,janela,pedida,interesse,pedidaSalario,proporClube,proporJogador,contratar,podeEmprestar,emprestar,dispensar,renovar,pedidaRenov,responderOferta,artilheiros,melhorar,custo,exportar,importar,din,hash,rankNoClube,clamp,capac,participa,semanaDe,nego,convites,venceu,jogoNaCopa};
+return {MU,PX,art,naCopa,lugares,estadio,fundado,lotacao,GR,VD,JV,NG,OUV:MC_OUV,SE,CLIMAS,climaDe,decisivo,golDe,batedor,pares,laco,entrosamento,capitao,minhaForca,euC,ficarLivre,pedirDemissao,semanasPos,posicoesNovas,treinarPos,taxaEmp,relatorioDe,xiDe,xg,poisson,dom,custoFixo,limiteCaixa,repasse,val,bonus,teto,conhece,tx,dm,banTx,criterio,CRIT,terminarPenaltis,remanejar,energia,semAbs,diaAbs,dataTx,limAm,suspender,machucar,minutoCampo,lesaoCampo,passarDia,jogoHoje,data,diaJogo,dabs,ATR,atributos,PLANOS,INT,bancos,parcela,dividaTotal,pegarEmprestimo,quitacao,quitar,APL,aplicar,resgatar,NEGOC,custoNeg,rendaNeg,investirNeg,banido,responderEvento,multaDe,proporPrazo,fecharCompra,promessas,custoOlheiro,mandarOlheiro,trocarClube,agenda,POS,POSN,SETOR,FORM,MENT,ESTILO,W,JAN,CP,empatado,prorroga,iniciarProrrogacao,soma2,get D(){return D},get G(){return G},set G(v){G=v},carregar,preparar,assumir,meu,folha,valor,salario,idade,fit,disp,escalar,setores,forca,forcaJogo,ajeitar,reservas,tabela,ordemTab,posicao,vagas,jogoDoUsuario,criarPartida,minuto,trocar,rodarFase,fimTemporada,virarAno,janela,pedida,interesse,pedidaSalario,proporClube,proporJogador,contratar,podeEmprestar,emprestar,dispensar,renovar,pedidaRenov,responderOferta,artilheiros,melhorar,custo,exportar,importar,din,hash,rankNoClube,clamp,capac,participa,semanaDe,nego,convites,venceu,jogoNaCopa};
 })();
 if (typeof module!=='undefined') module.exports=MC;

@@ -45,6 +45,14 @@ Depois abra `http://localhost:8000`. Abrir o `index.html` com dois cliques não 
 - Empréstimo com opção de compra, empréstimo dos seus jogadores, favoritos e teto salarial.
 - Transfer ban, empréstimos em bancos e investimentos.
 
+**Copas do Mundo**
+
+- As 23 edições de 1930 a 2026 e a de 2030, para dirigir qualquer seleção do primeiro jogo à final.
+- 9.727 jogadores e técnicos convocados na vida real, 5.992 deles com foto, e os grupos, as datas, os estádios e os uniformes de cada edição.
+- Regras da época ou as de hoje: pontos por vitória, jogos desempate, prorrogação, substituições, cartões e critérios de desempate mudam conforme o ano.
+- Copa de 2030 com eliminatórias, sorteio dos grupos, convocação de 26 jogadores e 104 jogos nas sedes anunciadas.
+- Cartaz próprio para cada edição, artilharia, seleção e prêmios da Copa, e a comparação com o que aconteceu de verdade.
+
 **Partida**
 
 - Partida jogável em pixel art, no teclado ou no celular, com jogadores de corpo inteiro em 38 movimentos, o uniforme real, número, cabelo e sombra.
@@ -98,6 +106,10 @@ Este repositório só tem código e dados livres. Ficam de fora os escudos dos c
 | `jovens.js` | Time sub-20 e a liga dele |
 | `negocios.js` | Empréstimos, trocas, bônus, revenda, favoritos e teto salarial |
 | `copas.js`, `copas_telas.js` | Formatos, sorteios e calendário das copas, e as telas delas |
+| `mundial.js`, `mundial_telas.js` | Copas do Mundo: regras de cada época, tabela, chave, prêmios e as telas delas |
+| `proxima.js` | Eliminatórias, sorteio e convocação da próxima Copa |
+| `cartazes.js` | Cartazes desenhados para cada Copa |
+| `tecnico.js` | Desenho dos treinadores à beira do campo |
 | `campo.js` | Partida jogável: física, passes, goleiros e inteligência dos times |
 | `corpo.js` | Desenho dos jogadores: corpo, movimentos, uniforme e cabelo |
 | `cena.js` | Desenho do estádio: gramado, torcida, bancos, placas e clima |
@@ -116,6 +128,9 @@ Este repositório só tem código e dados livres. Ficam de fora os escudos dos c
 | `creditos_uniformes.json` | Autor, licença e arquivo original de cada desenho |
 | `sons.json`, `som/` | Gravações cortadas em trechos e juntas em pacotes MP3 |
 | `creditos_sons.json` | Autor, licença e página original de cada gravação |
+| `copas.json` | Elencos, técnicos, jogos, estádios e cores das Copas do Mundo |
+| `creditos_copas.json` | Autor, licença e arquivo original das fotos das Copas, nas folhas `img/fcp*.webp` |
+| `creditos_kits.json` | Autor, licença e arquivo original dos uniformes das seleções, nas folhas `img/un*.webp` |
 | `bandeiras.json` | Bandeiras |
 
 Os créditos e as licenças estão em [CREDITOS.md](CREDITOS.md).

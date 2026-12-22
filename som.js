@@ -15,8 +15,8 @@ function pacote(n){ if (!pac.has(n)) pac.set(n,fetch(`som/${n}.mp3`).then(r=>{ i
 function trecho(id){ if (!buf.has(id)) buf.set(id,(async()=>{ if (typeof id==='object') return A.decodeAudioData(id.b.slice(0)); const d=await dados(), [n,ini,tam]=d.t[id], b=await pacote(d.p[n]); return A.decodeAudioData(b.slice(ini,ini+tam)); })().catch(e=>{ buf.delete(id); throw e; })); return buf.get(id); }
 
 // ---------- quem canta o quê ----------
-function grupo(d,c){ const p=MC.D.paises[MC.G.L[c.l].p]; return d.reg[d.pais[p]]||d.reg['*']; }
-function plano(d,ci){ const c=MC.G.C[ci], r=grupo(d,c), k=d.clube[ci]||{}, pega=x=>k[x]?.length?k[x]:r[x]||d.reg['*'][x]||[]; return {ci,proprio:!!k.canto,canto:pega('canto'),gol:pega('gol'),uh:pega('uh'),vaia:pega('vaia'),palmas:pega('palmas'),calmo:pega('calmo'),quente:pega('quente'),
+function grupo(d,c){ const p=c.sg?({xGDR:'DE'})[c.nac]||c.nac:MC.D.paises[MC.G.L[c.l].p]; return d.reg[d.pais[p]]||d.reg['*']; }
+function plano(d,ci){ const c=MC.G.C[ci], r=grupo(d,c), k=!c.sg&&d.clube[ci]||{}, pega=x=>k[x]?.length?k[x]:r[x]||d.reg['*'][x]||[]; return {ci,proprio:!!k.canto,canto:pega('canto'),gol:pega('gol'),uh:pega('uh'),vaia:pega('vaia'),palmas:pega('palmas'),calmo:pega('calmo'),quente:pega('quente'),
   // de 2.500 a 82.000 lugares: estádio pequeno soa menor
   tam:cl((c.rep-30)/45,0,1)}; }
 // baixa antes da bola rolar, ainda sem abrir o áudio
