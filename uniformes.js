@@ -112,14 +112,13 @@ function celula(k,quem){
   const s=marca(k); let t=tintas.get(s); if (!t){ const im=folha('um'+Math.floor(k.mod/POR),quem); if (!im) return null; t=tingir(im,k); if (tintas.size>260) tintas.delete(tintas.keys().next().value); tintas.set(s,t); }
   return [t,0,0];
 }
-// o mesmo desenho em 8x8 para os bonecos da partida: peito em px, mangas em me e md. Cada ponto é a cor que mais aparece ali
-function mini(k,pronta){
-  const t=celula(k,()=>mini(k,pronta)); if (!t) return;
-  const c=document.createElement('canvas'); c.width=LA; c.height=AC; const g=c.getContext('2d',{willReadFrequently:true}); g.drawImage(t[0],t[1],t[2],LA,AC,0,0,LA,AC); const d=g.getImageData(0,0,LA,AC).data, px=[];
-  const moda=(x0,y0,x1,y1,f)=>{ const q={}; let m=null; for (let y=Math.round(y0);y<y1;y++) for (let x=Math.round(x0);x<x1;x++){ const i=(y*LA+x)*4; if (d[i+3]<200) continue; const h=(d[i]>>5)+'.'+(d[i+1]>>5)+'.'+(d[i+2]>>5), e=q[h]=q[h]||[0,0,0,0]; e[0]+=d[i]; e[1]+=d[i+1]; e[2]+=d[i+2]; e[3]++; if (!m||e[3]>m[3]) m=e; } return m?hex([m[0]/m[3],m[1]/m[3],m[2]/m[3]]):f; };
-  for (let y=0;y<8;y++) for (let x=0;x<8;x++) px.push(moda(21+x*4.75,8+y*5.6,21+(x+1)*4.75,8+(y+1)*5.6,k.a));
-  pronta({px,me:moda(4,12,18,28,k.m||k.a),md:moda(62,12,76,28,k.m||k.a)});
-}
+// o uniforme em pontos para os bonecos da partida: peito 12x14, mangas, calção e meias. Cada ponto é a cor que mais aparece ali
+function textura(k,pronta){
+  const t=celula(k,()=>textura(k,pronta)), c=document.createElement('canvas'); c.width=LA; c.height=AL; const g=c.getContext('2d',{willReadFrequently:true}); if (t) g.drawImage(t[0],t[1],t[2],LA,AL,0,0,LA,AL); else { k={...k,m:k.m||k.a}; chapado(g,k); } const d=g.getImageData(0,0,LA,AL).data;
+  const moda=(x0,y0,x1,y1,f)=>{ const q={}; let m=null; for (let y=Math.round(y0);y<y1;y++) for (let x=Math.round(x0);x<x1;x++){ const i=(y*LA+x)*4; if (d[i+3]<200) continue; const h=(d[i]>>5)+'.'+(d[i+1]>>5)+'.'+(d[i+2]>>5), e=q[h]=q[h]||[0,0,0,0]; e[0]+=d[i]; e[1]+=d[i+1]; e[2]+=d[i+2]; e[3]++; if (!m||e[3]>m[3]) m=e; } return m?[m[0]/m[3],m[1]/m[3],m[2]/m[3]]:rgb(f); };
+  const malha=(x0,y0,x1,y1,a,b,f)=>{ const o=[], w=(x1-x0)/a, h=(y1-y0)/b; for (let y=0;y<b;y++) for (let x=0;x<a;x++) o.push(moda(x0+x*w,y0+y*h,x0+(x+1)*w,y0+(y+1)*h,f)); return o; };
+  const manga=l=>[0,1,2].map(n=>{ const x=17.5-n*4.6,y=8+n*6.4; return moda(l?LA-x-7:x,y,l?LA-x:x+7,y+7,k.m||k.a); });
+  const r={cam:malha(21,5,59,53,12,14,k.a),lar:12,alt:14,me:manga(0),md:manga(1),cal:malha(17,56,63,87,4,4,k.cal),mei:malha(20,101,34,127,1,5,k.mei)}; pronta(r,!!t); return r; }
 let P=null;
 const FORMAS=()=>{ const camisa=new Path2D('M31 1.3H22.5Q20 1.5 17.8 3.3L3.2 17.6Q1.7 19.3 3.2 20.9L13.4 31.2Q15 32.6 16.6 31.2L20.5 27.6V52.8Q40 55.4 59.5 52.8V27.6L63.4 31.2Q65 32.6 66.6 31.2L76.8 20.9Q78.3 19.3 76.8 17.6L62.2 3.3Q60 1.5 57.5 1.3H49Q40-1.2 31 1.3Z'), tudo=new Path2D(camisa); tudo.addPath(new Path2D('M20.7 54.4Q40 57 59.3 54.4L64 87.6Q54.5 90 44.6 89.2L40.8 78Q40 76.4 39.2 78L35.4 89.2Q25.5 90 16 87.6ZM19.4 100.6Q26.8 99.6 34.2 100.6V127.4Q34.2 130 31.4 130H24Q21.3 130 21.2 127.4ZM45.8 100.6Q53.2 99.6 60.6 100.6L58.8 127.4Q58.7 130 56 130H48.6Q45.8 130 45.8 127.4Z')); return {camisa,tudo}; };
 // sem a folha ainda (ou sem internet), as cores e o estilo já dão a ideia do uniforme
@@ -147,6 +146,6 @@ if (typeof document!=='undefined'){
   new MutationObserver(l=>{ for (const m of l) m.addedNodes.forEach(ver); }).observe(document.documentElement,{childList:true,subtree:true});
   document.fonts?.ready.then(()=>document.querySelectorAll('canvas.camisa[data-t]').forEach(pintar));
 }
-return {kit,goleiro,abertura,tela,mini,pintar,dist,lum,mix,tom,hash,tradicao,carregar,historico,pronto,ANO0};
+return {kit,goleiro,abertura,tela,textura,rgb,pintar,dist,lum,mix,tom,hash,tradicao,carregar,historico,pronto,ANO0};
 })();
 if (typeof module!=='undefined') module.exports=UNI;

@@ -1,0 +1,29 @@
+// Sub-20: elenco próprio, liga com tabela e rodada toda semana, evolução e subida ao profissional.
+'use strict';
+const JOVENS = x => {
+const {R,ri,rr,pick,clamp,hash,msg,emb,POS,SETOR,nomeDe,D}=x, G=()=>x.G, meu=()=>x.meu(), C=i=>x.G.C[i];
+const idade=j=>G().ano-j.by, POSS=[0,1,2,2,3,4,5,5,6,7,8,9,10,11,11], LIN=[0,1,2,2,3,4,5,8,9,10,11];
+// força média da base de um clube: o tamanho do clube e, no seu, o nível das categorias de base
+const nivel=c=>clamp(c.rep*.52+22+(c.sel?(G().estr.base-2.5)*2.2:0),38,68);
+// acima de 80 o teto fica cada vez mais raro: um 90 aparece poucas vezes numa carreira
+const potencial=v=>Math.round(clamp(v>80?80+(v-80)*.62:v,50,95));
+function garoto(c,pos,id){ const g=G(), b=c.sel?g.estr.base:clamp(Math.round((c.rep-50)/9),1,5), by=g.ano-id, na=x.pais(c), n=++g.sub.nid, o=clamp(nivel(c)+rr(-9,4)-(18-id)*2.2,32,72); return {n:nomeDe(na,n*37+c.i,by),na,p:pos,by,o:Math.round(o*10)/10,pt:potencial(o+rr(5,18)+b*1.1+(R()<.05+b*.008?8:0)),ft:R()<.24?1:R()<.08?2:0,j:0,g:0,as:0,id:n}; }
+function criar(){ const g=G(), c=meu(); g.sub={nid:(g.ano-2026)*1e4+(g.sub?.nid||0)%1e4,e:[],tit:[]}; for (const p of POSS.concat([2,5,8])) g.sub.e.push(garoto(c,p,16+ri(4))); liga(); }
+// dez clubes: os mais fortes da sua liga e o seu
+function liga(){ const g=G(), c=meu(), l=g.L[c.l].c.filter(i=>i!==c.i).sort((a,b)=>C(b).rep-C(a).rep).slice(0,13), o=emb(l).slice(0,9).concat(c.i); while (o.length<10) o.push(pick(g.C.filter(k=>!o.includes(k.i)&&Math.abs(k.rep-c.rep)<12)).i); g.sub.c=o; g.sub.f=o.map(i=>Math.round((nivel(C(i))+rr(-3,3))*10)/10); g.sub.t=o.map(()=>[0,0,0,0,0,0]); g.sub.r=0; g.sub.ult=null; const n=o.length; g.sub.fx=[]; const b=emb(o.map((_,i)=>i)); for (let r=0;r<n-1;r++){ const q=[]; for (let i=0;i<n/2;i++) q.push(r%2?[b[n-1-i],b[i]]:[b[i],b[n-1-i]]); g.sub.fx.push(q); b.splice(1,0,b.pop()); } g.sub.fx.push(...g.sub.fx.map(q=>q.map(([h,a])=>[a,h]))); }
+const titulares=()=>{ const e=G().sub.e.slice().sort((a,b)=>b.o-a.o), u=new Set(), o=[]; for (const q of LIN){ const j=e.find(k=>!u.has(k.id)&&k.p===q)||e.find(k=>!u.has(k.id)&&SETOR[k.p]===SETOR[q])||e.find(k=>!u.has(k.id)&&(k.p===0)===(q===0)); if (j){ u.add(j.id); o.push(j); } } return o; };
+const forca=()=>{ const t=titulares(); return t.length?t.reduce((s,j)=>s+j.o,0)/t.length:40; };
+const poisson=l=>{ const e=Math.exp(-l); let k=0,p=1; do{ k++; p*=R(); }while(p>e); return k-1; };
+function rodada(){ const g=G(), s=g.sub; if (!s?.fx||s.r>=s.fx.length) return; const eu=s.c.indexOf(g.eu.c), tt=titulares(), f=s.f.slice(); f[eu]=forca();
+  for (const [h,a] of s.fx[s.r]){ const gh=poisson(clamp(1.45*Math.exp((f[h]-f[a])*.07),.2,5)), ga=poisson(clamp(1.15*Math.exp((f[a]-f[h])*.07),.2,5)); [[h,gh,ga],[a,ga,gh]].forEach(([i,p,c])=>{ const t=s.t[i]; t[0]+=p>c?3:p===c?1:0; t[p>c?1:p===c?2:3]++; t[4]+=p; t[5]+=c; });
+    if (h===eu||a===eu){ const gp=h===eu?gh:ga, gc=h===eu?ga:gh, gs=[]; tt.forEach(j=>j.j++); const pesa=(w,ex)=>{ const l=tt.filter(j=>j!==ex&&j.p), z=l.map(j=>w[SETOR[j.p]]*Math.exp((j.o-50)/14)); let r=R()*z.reduce((q,v)=>q+v,0); for (let i=0;i<l.length;i++){ r-=z[i]; if (r<=0) return l[i]; } return l[0]; }; for (let k=0;k<gp;k++){ const j=pesa([0,.25,1,3]); if (!j) continue; j.g++; gs.push(j.n); if (R()<.7){ const q=pesa([0,.5,2,1.4],j); if (q) q.as++; } } s.ult={o:s.c[h===eu?a:h],casa:h===eu,gp,gc,gs,s:g.sem}; } }
+  s.r++; if (s.r===s.fx.length){ const pos=tabela().findIndex(z=>z.i===g.eu.c)+1; if (pos===1){ s.tit.push(g.ano); g.cnt.sub=(g.cnt.sub||0)+1; g.eu.rep=clamp(g.eu.rep+.6,0,97); g.tor=clamp(g.tor+4,0,100); } msg('base',pos===1?'Sub-20 campeão!':`Sub-20 termina em ${pos}º`,pos===1?'Os garotos venceram a liga. Veja quem já pode subir ao profissional.':'A liga da categoria acabou. Veja quem já pode subir ao profissional.',{ab:'sub',...(pos===1?{pare:1}:{})}); } }
+const tabela=()=>{ const s=G().sub; return s.c.map((i,k)=>({i,t:s.t[k]})).sort((a,b)=>b.t[0]-a.t[0]||(b.t[4]-b.t[5])-(a.t[4]-a.t[5])||b.t[4]-a.t[4]); };
+// os garotos evoluem toda semana; quem é titular cresce mais
+function semana(){ const g=G(), s=g.sub; if (!s||g.livre) return; const tt=new Set(titulares().map(j=>j.id)); for (const j of s.e){ const a=Math.round(j.o); j.o=Math.min(j.pt,j.o+Math.max(0,j.pt-j.o)*(idade(j)<=17?.0085:.0068)*(tt.has(j.id)?1.25:.75)*(1+(g.estr.base-2)*.1)*(1+x.dom('formar')*.04)*rr(.2,1.8)); if (Math.round(j.o)>a&&Math.round(j.o)>=meu().rep-7&&!j.av){ j.av=1; msg('base',j.n+' pede passagem',`O ${POS[j.p]} de ${idade(j)} anos chegou a ${Math.round(j.o)} de força no sub-20 e já pode ajudar o profissional.`,{ab:'sub'}); } } if (g.sem>=4&&g.sem%2===0||g.sem>=36) rodada(); }
+function virar(){ const g=G(), s=g.sub; if (!s) return criar(); const sai=s.e.filter(j=>idade(j)>=21); s.e=s.e.filter(j=>idade(j)<21); s.e.forEach(j=>{ j.j=j.g=j.as=0; delete j.av; }); const falta=clamp(20-s.e.length,4,12), novos=[]; for (let k=0;k<falta;k++){ const c=POSS.filter(p=>s.e.filter(j=>j.p===p).length<POSS.filter(q=>q===p).length), j=garoto(meu(),c.length?pick(c):pick(POSS),15+ri(3)); s.e.push(j); novos.push(j); } liga(); novos.sort((a,b)=>b.pt-a.pt); msg('base','Novos garotos no sub-20',`${novos.slice(0,3).map(j=>`${j.n} (${POS[j.p]}, ${idade(j)} anos)`).join(', ')} e mais ${novos.length-3} chegaram à base.${sai.length?` ${sai.length} passaram da idade e saíram.`:''}`,{ab:'sub'}); }
+function subir(id){ const g=G(), s=g.sub, k=s.e.findIndex(j=>j.id===id); if (k<0) return null; const j=s.e[k], p=x.novoJogador(g.eu.c,j.p,j.o,j.pt,idade(j)); Object.assign(p,{n:j.n,na:j.na,by:j.by,ft:j.ft,bs:1,tj:0}); x.entrarNoMeu(p); p.mo=88; p.ce=g.ano+3; s.e.splice(k,1); return p; }
+const teto=j=>{ const g=G(), f=Math.max(1,7-g.estr.base), h=hash(j.n+j.by)%(f+1), de=Math.max(Math.round(j.o),j.pt-h); return [de,Math.min(97,Math.max(j.pt,de+f))]; };
+return {criar,semana,virar,subir,tabela,titulares,forca,teto,idade,liga};
+};
+if (typeof module!=='undefined') module.exports=JOVENS;

@@ -5,6 +5,7 @@
 | Desenhos dos uniformes (`img/u*.webp`) | [Wikimedia Commons](https://commons.wikimedia.org/wiki/Category:Football_kits), 1.282 autores | A de cada desenho (CC0, domínio público, CC BY e CC BY-SA), listada em `creditos_uniformes.json` |
 | Quem vestiu o quê e cores (`kits.json`, `desenhos.json`) | Wikipédia em [inglês](https://en.wikipedia.org/), português, espanhol, francês, alemão, turco, russo, árabe e chinês, páginas dos clubes, das temporadas e dos jogos | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) |
 | Jogadores (`jogadores_livres.json`) | Wikipédia em [inglês](https://en.wikipedia.org/), [português](https://pt.wikipedia.org/), [espanhol](https://es.wikipedia.org/), [francês](https://fr.wikipedia.org/), [alemão](https://de.wikipedia.org/) e [turco](https://tr.wikipedia.org/), páginas dos clubes e dos jogadores, e [Wikidata](https://www.wikidata.org/) | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) (Wikidata: [CC0](https://creativecommons.org/publicdomain/zero/1.0/)) |
+| Estádios, lugares, treinadores e fundação (`clubes.json`) | Wikipédia em [inglês](https://en.wikipedia.org/), páginas dos clubes | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) |
 | Fotos dos jogadores (`img/fot*.webp`) | [Wikimedia Commons](https://commons.wikimedia.org/) | A de cada foto, listada em `creditos.json` |
 | Sons (`som/*.mp3`) | [Freesound](https://freesound.org/) e [Wikimedia Commons](https://commons.wikimedia.org/), 100 gravações de 53 autores | A de cada gravação (CC0, CC BY e CC BY-SA), na [lista abaixo](#sons) |
 | Bandeiras (`bandeiras.json`) | [country-flag-icons](https://www.npmjs.com/package/country-flag-icons) | [MIT](licencas/country-flag-icons.txt) |
@@ -141,6 +142,6 @@ Em `creditos_sons.json`, cada linha é `[título, autor, licença, endereço da 
 
 ## Dados
 
-As cores dos uniformes foram lidas dos próprios desenhos. Os dados dos jogadores foram combinados entre as línguas e receberam força, potencial e valores calculados pelo jogo. `kits.json`, `desenhos.json` e `jogadores_livres.json` seguem a licença da fonte, CC BY-SA 4.0.
+As cores dos uniformes foram lidas dos próprios desenhos. Os dados dos jogadores foram combinados entre as línguas e receberam força, potencial e valores calculados pelo jogo. `kits.json`, `desenhos.json`, `clubes.json` e `jogadores_livres.json` seguem a licença da fonte, CC BY-SA 4.0.
 
 Nomes de clubes, ligas e bancos aparecem só como referência. O projeto não tem ligação com eles, e as condições dos bancos no jogo são inventadas.

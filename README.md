@@ -16,22 +16,48 @@ Depois abra `http://localhost:8000`. Abrir o `index.html` com dois cliques não 
 
 ## O que o jogo tem
 
+**Mundo**
+
 - 2.376 clubes em 184 ligas de cerca de 100 países, cada um com copa nacional.
+- 57.918 jogadores reais em 2.104 clubes, com os elencos de 2026/27, e cerca de mil jogadores sem clube no mercado.
+- 11.980 fotos reais, com autor e licença na ficha de cada jogador.
+- Nome, lugares e ano de fundação reais dos estádios e clubes, e 1.964 treinadores reais, que são demitidos e trocam de clube ao longo da carreira.
 - Torneios continentais com o formato e, na primeira temporada, os participantes reais: Liga dos Campeões, Liga Europa e Liga Conferência com fase de liga de 36 clubes, Libertadores e Sul-Americana com prévia, grupos e mata-mata em ida e volta, e as copas da Concacaf, da África e da Ásia.
 - Recopa, Supercopa da UEFA, supercopas nacionais, Copa Intercontinental todo ano e Mundial de Clubes com 32 times em 2029 e 2033.
 - Prorrogação e pênaltis, chave do mata-mata, artilheiros e galeria de campeões de cada copa.
-- 57.918 jogadores reais em 2.104 clubes, com os elencos de 2026/27, e cerca de mil jogadores sem clube no mercado.
-- 11.980 fotos reais, com autor e licença na ficha de cada jogador.
-- Calendário que avança dia a dia até o próximo jogo.
+
+**Carreira**
+
+- Seis espaços para carreiras no aparelho, com cópia em arquivo.
+- Contrato e salário do treinador, cursos, vagas em outros clubes e pedido de demissão.
+- Metas na liga e nas copas, desafios, conquistas, recordes, prêmios do ano e sala de troféus.
+- Entrevistas que mexem com o grupo, a diretoria e a torcida, e clássicos reais com peso maior.
+
+**Elenco**
+
 - Treino, evolução, queda de rendimento, aposentadoria e promessas da base.
-- Negociação de jogadores com proposta, contraproposta, salário e multa rescisória.
+- Time sub-20 com liga própria, capitão e líderes, personalidade, entrosamento e treino em posição nova.
+- Histórico de cada jogador por temporada e comparação de dois jogadores lado a lado.
+
+**Mercado**
+
+- Proposta, contraproposta, salário e multa rescisória, com troca de jogadores, bônus e parte da revenda.
+- Empréstimo com opção de compra, empréstimo dos seus jogadores, favoritos e teto salarial.
 - Transfer ban, empréstimos em bancos e investimentos.
-- Partida jogável em pixel art, no teclado ou no celular.
+
+**Partida**
+
+- Partida jogável em pixel art, no teclado ou no celular, com jogadores de corpo inteiro em 38 movimentos, o uniforme real, número, cabelo e sombra.
+- Estádio com o tamanho do clube, torcida nas cores do time, árbitros, bancos, placas, dia e noite, e chuva, neve, vento e calor que mudam o ritmo do jogo.
+- Batedores de falta, pênalti e escanteio, trocas programadas por minuto, notas, melhor em campo e replay dos gols.
+- Dá para jogar, assistir no campo ou acompanhar só os lances.
 - Som de estádio gravado de verdade: apito, chute, rede, trave e torcida. 26 clubes têm cantos gravados com a própria torcida: Flamengo, Vasco da Gama, Atlético-MG, Southampton, Brentford, Benfica, Cambuur, RB Leipzig, Aris, Copenhague, Viking, River Plate, Fenerbahçe, Belgrano, Chelsea, Feyenoord, Portland, Boca Juniors, Union Berlin, New York Red Bulls, Strasbourg, 1. FC Saarbrücken, Lech, Pumas UNAM, Toluca e Real Madrid. Nos outros toca a torcida do país ou da região.
 - Áudio seu na torcida de qualquer clube, na tela do clube. O arquivo fica só no aparelho.
-- Uniformes desenhados como são na vida real, com camisa, calção e meia: 3.932 de 2026/27 e 25.162 de temporadas passadas, desde 1990.
+
+**Uniformes**
+
+- Desenhados como são na vida real, com camisa, calção e meia: 3.932 de 2026/27 e 25.162 de temporadas passadas, desde 1990.
 - Uniformes novos a cada temporada. O jogo olha o que o clube já vestiu, escolhe um entre 600 modelos reais e pinta com as cores dele. De vez em quando o clube relança um uniforme antigo.
-- Salvamento automático no aparelho.
 
 ## Controles
 
@@ -55,6 +81,7 @@ Estes dados são do jogo, não da vida real:
 - **Força e potencial** saem de uma fórmula própria, que usa carreira, jogos pela seleção, idade, nível da liga e o quanto a página do jogador é visitada.
 - **Contrato, pé preferido e idade** são sorteados quando nenhuma fonte informa.
 - **Clubes sem elenco nas fontes** recebem jogadores fictícios, sempre iguais para o mesmo clube.
+- **Clubes sem treinador nas fontes** recebem um nome fictício. O nível de cada treinador também é do jogo.
 
 ## O que não está aqui
 
@@ -66,17 +93,24 @@ Este repositório só tem código e dados livres. Ficam de fora os escudos dos c
 |---|---|
 | `motor.js` | Regras: calendário, mercado, treino, finanças e simulação dos jogos |
 | `grupo.js` | Vestiário: personalidade, moral, conversas e quem força a saída |
+| `vida.js` | Vida do treinador: contrato, vagas, metas, desafios, entrevistas, notas, prêmios e troca de técnicos |
+| `classicos.js` | Clássicos reais de cada país |
+| `jovens.js` | Time sub-20 e a liga dele |
+| `negocios.js` | Empréstimos, trocas, bônus, revenda, favoritos e teto salarial |
 | `copas.js`, `copas_telas.js` | Formatos, sorteios e calendário das copas, e as telas delas |
 | `campo.js` | Partida jogável: física, passes, goleiros e inteligência dos times |
-| `jogar.js` | Desenho da partida, teclado e toque |
+| `corpo.js` | Desenho dos jogadores: corpo, movimentos, uniforme e cabelo |
+| `cena.js` | Desenho do estádio: gramado, torcida, bancos, placas e clima |
+| `jogar.js` | Câmera, replay, teclado e toque |
 | `som.js` | Som da partida: torcida, cantos e lances |
-| `telas.js` | Telas do jogo |
+| `telas.js`, `vida_telas.js` | Telas do jogo |
 | `uniformes.js` | Pintura e criação dos uniformes |
 | `elencos.js` | Jogadores fictícios para completar clubes |
 | `jogadores_livres.json` | Jogadores reais |
 | `fotos_livres.json`, `img/` | Fotos dos jogadores em folhas de 100 rostos |
 | `creditos.json` | Autor, licença e arquivo original de cada foto |
 | `mundo.json` | Países, ligas, clubes e cores |
+| `clubes.json` | Estádio, lugares, treinador e fundação de cada clube, na ordem de `mundo.json` |
 | `kits.json` | Cores e estilo dos uniformes por temporada |
 | `desenhos.json` | Onde está o desenho de cada uniforme nas folhas `img/u*.webp` |
 | `creditos_uniformes.json` | Autor, licença e arquivo original de cada desenho |

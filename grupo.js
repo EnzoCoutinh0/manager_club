@@ -18,7 +18,7 @@ const FX=[22,38,48,64,76,86,94,100];
 const pers = p => { if (p.pe!=null) return p.pe; const h=hash(p.n+'#'+p.by)*7919>>>5, r=h%100; return p.pe=FX.findIndex(v=>r<v); };
 const T=k=>p=>PERS[pers(p)][k], kBanco=T(2), kMoral=T(3), kTreino=T(4), kCartao=T(5), kRec=T(6), kSal=T(7);
 const lider = p => clamp(Math.round(30+(hash(p.by+p.n)>>>7)%34+PERS[pers(p)][8]+Math.min(16,Math.max(0,idade(p)-21)*1.4)),5,99);
-const muda = (p,v) => { p.mo=clamp((p.mo??70)+v*(v<0?kMoral(p):Math.sqrt(kMoral(p))),15,100); };
+const muda = (p,v) => { p.mo=clamp((p.mo??70)+v*(v<0?kMoral(p)*(1-x.dom('motivar')*.05):Math.sqrt(kMoral(p))),15,100); };
 
 // ---------- depois de cada jogo ----------
 function depoisDoJogo(jogou,v,gols,c){ for (const i of c.e){ const p=P(i); if (jogou.has(i)) muda(p,(v>0?4:v<0?-4:0)+gols(i)*3); else if (!p.le&&!p.su&&idade(p)>18) p.mo=clamp((p.mo??70)-(p.o>c.rep?1.5:p.o>c.rep-3?.7:.25)*kBanco(p),15,100); } }

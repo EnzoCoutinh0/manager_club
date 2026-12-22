@@ -54,6 +54,9 @@ const nivel=b=>{ const x=b.getChannelData(0), n=Math.max(1,x.length/60000|0); le
 function calar(l,q=.6){ const j=jogo; for (const i of l==null?[0,1]:[l]){ j.canta[i]?.calar(q); j.canta[i]=null; } }
 async function um(lista,para,o={}){ if (!A||!lista?.length) return null; const j=jogo, id=sorte(lista), pedido=A.currentTime, b=await trecho(id).catch(()=>null); return !b||jogo!==j||A.currentTime-pedido>.8?null:voz(b,para,{ent:.02,sai:.5,...o}); }
 
+// trovão feito na hora: ruído grave que estala e vai sumindo
+function trovao(){ if (!A||!jogo||mudo||parado||A.state!=='running') return; const n=A.sampleRate*3.2|0, b=A.createBuffer(1,n,A.sampleRate), x=b.getChannelData(0); let v=0; for (let i=0;i<n;i++){ const t=i/A.sampleRate; v=v*.985+(Math.random()*2-1)*.13; x[i]=v*(Math.exp(-t*1.3)*(.6+.4*Math.sin(t*9+Math.sin(t*4)*2))+Math.exp(-t*14)*.9); } const f=A.createBiquadFilter(); f.type='lowpass'; f.frequency.value=420; f.connect(bus.torcida); voz(b,f,{g:1.5,quando:A.currentTime+entre(.3,1.4),sai:.6}); }
+
 // ---------- acontecimentos ----------
 const FORTE={apito1:.34,apito:.42,fim:.45,chute:.8,passe:.42,quique:.3,rede:.6,trave:.8};
 // k: o que houve; s: o lado que fez (0 mandante, 1 visitante); f: força de 0 a 1; pan: lado da tela
@@ -81,5 +84,5 @@ function pararPrevia(){ if (!previaV) return; previaV.v?.calar(.4); const f=prev
 async function previa(id,fim){ const mesmo=previaV?.id===id; pararPrevia(); if (mesmo) return false; mesa(); acorda(); const p=previaV={id,f:fim}; const b=await trecho(id).catch(()=>null); if (previaV!==p) return false; if (!b){ previaV=null; fim?.(); return false; } const lc=typeof id==='object'?[]:(await dados()).t[id].slice(3); p.v=lc.length?voz(b,bus.casa,{ent:.3,sai:1.5,laco:lc,voltas:Math.max(1,Math.round(15/(lc[1]-lc[0])))}):voz(b,bus.casa,{g:typeof id==='object'?nivel(b):1,ent:.1,sai:.8,dur:Math.min(b.duration,30)}); setTimeout(()=>{ if (previaV===p) pararPrevia(); },(p.v.fim-A.currentTime)*1000); return true; }
 // confere se o navegador consegue abrir um arquivo e devolve a duração em segundos
 async function testar(b){ mesa(); try{ return (await A.decodeAudioData(b.slice(0))).duration; }catch{ return 0; } }
-return {abrir,preparar,ev,clima,pausar,fechar,encerrar,testar,previa,pararPrevia,acorda,mudo:emudecer,dados,doClube:async ci=>(await dados()).clube[ci]||null,set meus(f){ meus=f; },get aberto(){ return !!jogo; },get mesa(){ return A&&{A,bus,jogo}; }};
+return {trovao,abrir,preparar,ev,clima,pausar,fechar,encerrar,testar,previa,pararPrevia,acorda,mudo:emudecer,dados,doClube:async ci=>(await dados()).clube[ci]||null,set meus(f){ meus=f; },get aberto(){ return !!jogo; },get mesa(){ return A&&{A,bus,jogo}; }};
 })();

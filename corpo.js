@@ -1,0 +1,121 @@
+// Bonecos: um corpo 3D simples (cilindros, cápsulas e esfera) desenhado ponto a ponto em baixa resolução.
+// Por isso cada pessoa sai em qualquer direção, movimento e tamanho, com o uniforme real, número, cabelo, barba e sombra.
+'use strict';
+const CORPO=(()=>{
+const {sin,cos,max,min,abs,sqrt,PI,hypot,round,floor,ceil}=Math, cl=(x,a,b)=>x<a?a:x>b?b:x, mis=(a,b,t)=>a+(b-a)*t;
+const SE=.46, CE=.888; // câmera inclinada 27 graus
+const PELE=['f6d3b3','e9b98f','d29a69','a86c42','7b4b2c','4e2f1e'].map(rgb), CAB=['17110e','3a2417','6b4423','b98a4a','2a2a2c','d9d6cf','a33d1c'].map(rgb), CHUT=['15181a','f4f4f1','e6ff3c','ff6a2b','38d6ff','ff4fa3','2f55ff'].map(rgb);
+function rgb(x){ const n=parseInt(x,16); return [n>>16,n>>8&255,n&255]; }
+const pac=(r,g,b)=>(255<<24|(b>255?255:b<0?0:b)<<16|(g>255?255:g<0?0:g)<<8|(r>255?255:r<0?0:r))>>>0;
+
+// ---------- movimentos ----------
+// alt: altura do quadril. r: giro do corpo inteiro [frente/trás, lado]. inc, lad, tor: inclinação, lado e torção do tronco.
+// p: pernas [quadril, abertura, joelho]. b: braços [ombro, abertura, cotovelo, para dentro]. O primeiro é o direito. c: cabeça [cima/baixo, lado]
+const B=(o)=>({alt:.9,r:[0,0],inc:.04,lad:0,tor:0,p:[[.05,.09,.1],[-.03,.09,.06]],b:[[.08,.14,.3,.1],[.08,.14,.3,.1]],c:[0,0],...o});
+const mistura=(a,b,t)=>{ const m=(x,y)=>Array.isArray(x)?x.map((v,i)=>m(v,y[i])):mis(x,y,t), o={}; for (const k in a) o[k]=m(a[k],b[k]); return o; };
+const chaves=(l,q)=>{ for (let i=1;i<l.length;i++) if (q<=l[i][0]){ const t=(q-l[i-1][0])/(l[i][0]-l[i-1][0]||1); return mistura(l[i-1][1],l[i][1],t); } return l[l.length-1][1]; };
+const espelho=o=>({...o,r:[o.r[0],-o.r[1]],lad:-o.lad,tor:-o.tor,p:[o.p[1],o.p[0]],b:[o.b[1],o.b[0]],c:[o.c[0],-o.c[1]]});
+function correr(q,v){ const A=.5+.4*v, K=.95+.85*v, h=2*PI*q, perna=f=>[.1+.14*v+A*cos(f),.05,.16+K*Math.pow(max(0,-sin(f)),.8)], bra=f=>[-A*.95*cos(f)+.05,.14,1.15+.35*v,.22]; return B({alt:.875+.045*abs(sin(h)),inc:.09+.17*v,tor:.2*cos(h),p:[perna(h),perna(h+PI)],b:[bra(h),bra(h+PI)]}); }
+const CH=[[0,B({inc:.12,tor:-.35,p:[[-.75,.12,1.45],[.18,.08,.35]],b:[[-.6,.45,.5,0],[.75,.55,.4,0]]})],[.34,B({inc:.16,tor:.05,p:[[.3,.1,.28],[-.08,.08,.22]],b:[[-.1,.5,.4,0],[.1,.6,.4,0]]})],[.62,B({inc:-.1,tor:.4,p:[[1.2,.06,.14],[-.2,.08,.12]],b:[[.55,.4,.4,0],[-.65,.55,.4,0]]})],[1,B({})]];
+const POSE={
+ parado:q=>{ const s=sin(q*2*PI)*.03; return B({alt:.9+s*.2,b:[[.08+s,.14,.3,.1],[.08+s,.14,.3,.1]]}); },
+ trote:q=>correr(q,.12), corrida:q=>correr(q,.95),
+ chute:q=>chaves(CH,q), chute2:q=>espelho(chaves(CH,q)),
+ cabeca:q=>chaves([[0,B({inc:-.22,p:[[-.2,.08,.95],[-.3,.08,1.15]],b:[[.5,.85,.9,0],[.5,.85,.9,0]],c:[-.25,0]})],[.55,B({inc:.32,p:[[.15,.08,.5],[.3,.08,.75]],b:[[-.3,.8,.8,0],[-.3,.8,.8,0]],c:[.35,0]})],[1,B({})]],q),
+ carrinho:()=>B({alt:.2,r:[-.95,0],inc:.2,p:[[1.1,.05,.1],[1.45,.22,1.75]],b:[[-.95,.55,.25,0],[.4,.9,.5,0]],c:[.45,0]}),
+ queda:q=>chaves([[0,B({inc:.4,r:[.35,0],alt:.75,p:[[.3,.1,.9],[-.4,.1,.8]],b:[[1.1,.4,.5,0],[1.1,.4,.5,0]]})],[.25,B({r:[1.38,0],alt:.16,inc:.05,p:[[-.05,.12,.25],[.1,.12,.5]],b:[[2.1,.5,1.1,0],[2.1,.5,1.1,0]],c:[-.5,0]})],[.78,B({r:[1.38,0],alt:.16,inc:.05,p:[[-.05,.12,.4],[.25,.12,.9]],b:[[2.1,.5,1.1,0],[2.1,.5,1.1,0]],c:[-.4,0]})],[1,B({alt:.55,r:[.5,0],inc:.3,p:[[1.3,.1,1.7],[.1,.1,1.4]],b:[[.8,.2,.4,0],[.8,.2,.4,0]]})]],q),
+ goleiro:q=>B({alt:.77+sin(q*2*PI)*.012,inc:.3,p:[[.62,.24,1.08],[.62,.24,1.08]],b:[[.72,.55,.75,.05],[.72,.55,.75,.05]],c:[-.2,0]}),
+ salto:q=>chaves([[0,B({alt:.8,r:[0,.5],p:[[.2,.4,.9],[-.1,.05,.2]],b:[[2.2,.3,.3,0],[2.2,.3,.3,0]]})],[.3,B({alt:.62,r:[0,1.28],p:[[.15,.12,.55],[-.12,.22,.18]],b:[[2.95,.12,.08,0],[2.75,.2,.1,0]],c:[-.1,0]})],[.75,B({alt:.3,r:[0,1.45],p:[[.2,.12,.8],[-.05,.25,.3]],b:[[2.95,.12,.1,0],[2.7,.2,.15,0]]})],[1,B({alt:.22,r:[0,1.45],p:[[.5,.12,1.1],[.2,.2,.7]],b:[[2.4,.2,.5,.2],[2.2,.2,.6,.2]]})]],q),
+ segura:()=>B({inc:.1,b:[[.62,.02,1.25,.62],[.62,.02,1.25,.62]]}),
+ lateral:q=>B({inc:-.1+q*.35,p:[[.18,.09,.2],[-.2,.09,.15]],b:[[2.95-q*.9,.02,.55-q*.4,.12],[2.95-q*.9,.02,.55-q*.4,.12]],c:[-.12,0]}),
+ aviao:q=>{ const o=correr(q,.6); o.b=[[.1,1.5,.05,0],[.1,1.5,.05,0]]; o.lad=.16*sin(q*2*PI); return o; },
+ joelhos:()=>B({alt:.5,r:[-.16,0],p:[[.12,.14,1.72],[.12,.14,1.72]],b:[[.5,1.35,.35,0],[.5,1.35,.35,0]],c:[-.35,0]}),
+ soco:q=>{ const o=correr(q,.5); o.b=[[2.75+.25*sin(q*4*PI),.1,.35,0],[.5,.2,1.6,.2]]; o.c=[-.2,0]; return o; },
+ bracos:q=>{ const o=correr(q,.4); o.b=[[2.75,.32,.12,0],[2.75,.32,.12,0]]; o.c=[-.3,0]; return o; },
+ ceu:()=>B({b:[[2.8,.1,.05,0],[2.8,.1,.05,0]],c:[-.5,0],inc:-.08}),
+ triste:()=>B({inc:.12,b:[[2.25,.55,2.25,.3],[2.25,.55,2.25,.3]],c:[.3,0]}),
+ maos:()=>B({inc:.05,b:[[-.25,.62,1.25,1.05],[-.25,.62,1.25,1.05]]}),
+ sentado:q=>B({alt:.46,inc:.16+.03*sin(q*2*PI),p:[[1.5,.14,1.5],[1.5,.14,1.5]],b:[[.62,.08,.62,.1],[.62,.08,.62,.1]]}),
+ cruzado:q=>B({inc:0,b:[[.62,.1,1.62,1.15],[.7,.1,1.5,1.05]],c:[0,.25*sin(q*2*PI)]}),
+ palmas:q=>B({b:[[1.0,.05+.16*abs(sin(q*2*PI)),1.05,.42],[1.0,.05+.16*abs(sin(q*2*PI)),1.05,.42]]}),
+ aponta:q=>B({b:[[1.45+.1*sin(q*2*PI),.1,.05,0],[-.2,.6,1.3,1]],inc:.06}),
+ grita:q=>B({inc:.12+.05*sin(q*4*PI),b:[[1.55,.18,2.05,.5],[1.55,.18,2.05,.5]],c:[-.1,0]}),
+ festa:q=>B({alt:.9+.02*sin(q*4*PI),b:[[2.7+.25*sin(q*4*PI),.25,.5,0],[2.7-.25*sin(q*4*PI),.25,.5,0]],p:[[.05,.16,.1],[-.03,.16,.06]]}),
+ apito:()=>B({b:[[1.15,.1,2.2,.55],[.08,.14,.3,.1]]}),
+ cartao:()=>B({b:[[2.95,.06,.05,0],[.1,.2,.3,.1]]}),
+ bandAlta:()=>B({b:[[3.0,.05,.02,0],[.08,.14,.3,.1]]}), bandFrente:()=>B({b:[[1.5,.05,.02,0],[.08,.14,.3,.1]]}),
+ bandCorre:q=>{ const o=correr(q,.45); o.b[0]=[-.15,.2,.1,0]; return o; },
+ agacha:()=>B({alt:.48,inc:.35,p:[[1.35,.2,1.9],[.3,.1,1.75]],b:[[1.1,.1,1.5,.5],[1.1,.1,1.5,.5]]})
+};
+
+// ---------- pintura ----------
+let W=0,H=0,cor=null,prof=null,quem=null,LUZ=[-.42,-.62,.66],TOM=[1,1,1],LISO=false;
+const f3=(a,b,t)=>[a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t,a[2]+(b[2]-a[2])*t];
+function luz(c,nx,ny,nz){ const t=nx*LUZ[0]+ny*LUZ[1]+nz*LUZ[2], f=LISO?.6+.52*max(-.2,t):t>.72?1.13:t>.22?1:t>-.12?.83:.68; return pac(c[0]*f*TOM[0],c[1]*f*TOM[1],c[2]*f*TOM[2]); }
+function capsula(a,ra,b,rb,id,tinta){ const dx=b[0]-a[0],dy=b[1]-a[1],dz=b[2]-a[2],dd=dx*dx+dy*dy,rm=max(ra,rb); const x0=max(0,floor(min(a[0],b[0])-rm)),x1=min(W-1,ceil(max(a[0],b[0])+rm)),y0=max(0,floor(min(a[1],b[1])-rm)),y1=min(H-1,ceil(max(a[1],b[1])+rm)); const f=typeof tinta==='function';
+  for (let y=y0;y<=y1;y++) for (let x=x0;x<=x1;x++){ const px=x+.5-a[0],py=y+.5-a[1]; let t=dd>.2?(px*dx+py*dy)/dd:dz>0?1:0; t=t<0?0:t>1?1:t; const r=ra+(rb-ra)*t, ex=px-dx*t, ey=py-dy*t, d2=ex*ex+ey*ey; if (d2>=r*r) continue; const nz=sqrt(r*r-d2), z=a[2]+dz*t+nz, i=y*W+x; if (z<=prof[i]) continue; const c=f?tinta(t,ex/r,ey/r,nz/r):tinta; if (!c) continue; prof[i]=z; quem[i]=id; cor[i]=luz(c,ex/r,ey/r,nz/r); } }
+// tronco e quadril: cilindro achatado, com a coordenada do tecido em cada ponto
+function cilindro(a,b,S,F,a0,b0,a1,b1,id,tinta){ let ax=b[0]-a[0],ay=b[1]-a[1],az=b[2]-a[2]; const n=hypot(ax,ay,az)||1; ax/=n;ay/=n;az/=n; const rm=max(a0,a1,b0,b1); const x0=max(0,floor(min(a[0],b[0])-rm)),x1=min(W-1,ceil(max(a[0],b[0])+rm)),y0=max(0,floor(min(a[1],b[1])-rm)),y1=min(H-1,ceil(max(a[1],b[1])+rm));
+  for (let y=y0;y<=y1;y++) for (let x=x0;x<=x1;x++){ const ox=x+.5-a[0],oy=y+.5-a[1], os=ox*S[0]+oy*S[1],of=ox*F[0]+oy*F[1],oa=ox*ax+oy*ay; let t=.5,k=0,ra=0,rb=0,ok=true; for (let q=0;q<2;q++){ ra=mis(a0,a1,t);rb=mis(b0,b1,t); const A=S[2]*S[2]/(ra*ra)+F[2]*F[2]/(rb*rb),Bq=os*S[2]/(ra*ra)+of*F[2]/(rb*rb),C=os*os/(ra*ra)+of*of/(rb*rb)-1; const D=Bq*Bq-A*C; if (D<0||A<1e-6){ ok=false; break; } k=(-Bq+sqrt(D))/A; t=(oa+k*az)/n; if (t<-.35||t>1.35){ ok=false; break; } t=cl(t,0,1); } if (!ok) continue; const tt=(oa+k*az)/n; if (tt<-.02||tt>1.02) continue;
+    const i=y*W+x, z=a[2]+k; if (z<=prof[i]) continue; const ls=(os+k*S[2])/ra, lf=(of+k*F[2])/rb; let nx=ls/ra*S[0]+lf/rb*F[0],ny=ls/ra*S[1]+lf/rb*F[1],nz=ls/ra*S[2]+lf/rb*F[2]; const m=hypot(nx,ny,nz)||1; const c=tinta(ls,lf,t); if (!c) continue; prof[i]=z; quem[i]=id; cor[i]=luz(c,nx/m,ny/m,nz/m); } }
+function cabeca(c,r,Fh,Sh,Uh,id,v){ const ry=r*1.12, x0=max(0,floor(c[0]-r)),x1=min(W-1,ceil(c[0]+r)),y0=max(0,floor(c[1]-ry)),y1=min(H-1,ceil(c[1]+ry)); for (let y=y0;y<=y1;y++) for (let x=x0;x<=x1;x++){ const ex=(x+.5-c[0])/r,ey=(y+.5-c[1])/ry,d=ex*ex+ey*ey; if (d>=1) continue; const nz=sqrt(1-d), z=c[2]+nz*r, i=y*W+x; if (z<=prof[i]) continue; const nf=ex*Fh[0]+ey*Fh[1]+nz*Fh[2], ns=ex*Sh[0]+ey*Sh[1]+nz*Sh[2], nu=ex*Uh[0]+ey*Uh[1]+nz*Uh[2]; prof[i]=z; quem[i]=id; cor[i]=luz(v(nf,ns,nu),ex,ey,nz); } }
+// cabelo: 0 curto, 1 raspado, 2 topete, 3 moicano, 4 comprido, 5 black power, 6 coque, 7 careca, 8 repartido, 9 cacheado
+function temCabelo(e,f,s,u){ const lado=abs(s); if (e===7) return false; if (e===3) return u>.1&&lado<.3||u>.55&&lado<.4; if (e===2) return u>.42||f<-.05&&u>-.3||lado>.82&&u>.1; if (e===4) return u>.4||f<.12&&u>-.95||lado>.78&&u>-.4; if (e===8) return u>.44+.16*s||f<-.05&&u>-.35||lado>.82&&u>0; if (e===1) return u>.46||f<-.02&&u>-.25; return u>.45||f<.02&&u>-.35||lado>.84&&u>.02; }
+
+// v (aparência): pele, cab, est, barba 0 a 3, kit {cam,lar,alt,me,md,cal,mei}, num, chut, manga 0/1, luva, faixa, traje
+function desenhar(v,pose,ang,k,o={}){
+  const fx=cos(ang),fy=sin(ang), F0=[fx,fy*SE,fy*CE], S0=[-fy,fx*SE,fx*CE], U0=[0,-CE,SE], esc=v.esc||1, lg=v.lg||1; k*=esc; const q=typeof pose==='string'?POSE[pose](o.q||0):pose;
+  const m=2, larg=ceil(k*(abs(q.r[0])>.6||abs(q.r[1])>.6?2.5:1.75))+m*2, altu=ceil(k*(q.b[0][0]>1.8||q.b[1][0]>1.8?2.35:1.95)*.95)+m*2; W=larg; H=altu; const ox=W/2|0, oy=H-m-ceil(k*(abs(q.r[0])>.6?.42:.16)); cor=new Uint32Array(W*H); prof=new Float32Array(W*H).fill(-1e9); quem=new Uint8Array(W*H); LISO=k>58; TOM=o.tom||[1,1,1]; if (o.luz) LUZ=o.luz;
+  // giro do corpo inteiro e do tronco
+  const rx=(p,a)=>{ const c=cos(a),s=sin(a); return [p[0],p[1]*c+p[2]*s,-p[1]*s+p[2]*c]; }, ry=(p,a)=>{ const c=cos(a),s=sin(a); return [p[0]*c+p[2]*s,p[1],-p[0]*s+p[2]*c]; }, rz=(p,a)=>{ const c=cos(a),s=sin(a); return [p[0]*c-p[1]*s,p[0]*s+p[1]*c,p[2]]; };
+  const corpo=p=>ry(rx(p,q.r[0]),q.r[1]), tronco=p=>corpo(ry(rx(rz(p,q.tor),q.inc),q.lad)), soma=(a,b)=>[a[0]+b[0],a[1]+b[1],a[2]+b[2]], vez=(a,t)=>[a[0]*t,a[1]*t,a[2]*t];
+  const cam=p=>[p[0]*S0[0]+p[1]*F0[0]+p[2]*U0[0],p[0]*S0[1]+p[1]*F0[1]+p[2]*U0[1],p[0]*S0[2]+p[1]*F0[2]+p[2]*U0[2]], proj=p=>{ const c=cam(p); return [ox+c[0]*k,oy+c[1]*k,c[2]*k]; };
+  const quad=[0,0,q.alt], K=v.kit, pele=v.pele, linhas=[], R=x=>max(x*k,o.fino||1.05), traje=v.traje||0; // traje: 0 jogo, 1 terno, 2 agasalho, 3 polo e calça
+  const calca=traje>0, tecP=calca?v.calca:null;
+  // pernas
+  for (const l of [0,1]){ const sg=l?-1:1, [h,ab,j]=q.p[l]; const qd=soma(quad,corpo([sg*.095*lg,0,-.02])), d1=corpo([sg*sin(ab),sin(h)*cos(ab),-cos(h)*cos(ab)]), jo=soma(qd,vez(d1,.42)), d2=corpo([sg*sin(ab)*.5,sin(h-j)*cos(ab*.5),-cos(h-j)*cos(ab*.5)]), to=soma(jo,vez(d2,.4)), pt=h-j+1.45-(h<-.2?.5:0), dp=corpo([sg*.12,sin(pt),-cos(pt)]), bi=soma(to,vez(dp,.17)), ca=soma(to,vez(dp,-.05)); const A=proj(qd),J=proj(jo),T=proj(to),P1=proj(bi),P0=proj(ca);
+    if (calca){ capsula(A,R(.1*lg),J,R(.082*lg),2+l,tecP); capsula(J,R(.082*lg),T,R(.07),4+l,tecP); }
+    else { capsula(A,R(.092*lg),J,R(.07*lg),2+l,pele); const meia=proj(soma(jo,vez(d2,.03))), tex=K.mei; capsula(meia,R(.068*lg),T,R(.05),4+l,tex?(t=>tex[min(tex.length-1,t*tex.length|0)]):pele); const cc=proj(soma(qd,vez(d1,.27))), cx=K.cal; capsula(A,R(.125*lg),cc,R(.118*lg),2+l,(t,ex,ey)=>cx[min(3,t*4|0)*4+(ex<-.4?0:ex<0?1:ex<.4?2:3)]); }
+    capsula(P0,R(.055),P1,R(.05),6+l,v.chut); linhas.push([qd,jo,.09],[jo,to,.065],[to,bi,.06]); }
+  // tronco
+  const S=cam(tronco([1,0,0])),F=cam(tronco([0,1,0])), cint=proj(soma(quad,corpo([0,0,-.03]))), peito=proj(soma(quad,tronco([0,0,.53]))), gola=soma(quad,tronco([0,0,.56])), bar=proj(soma(quad,tronco([0,0,.06]))); const a1=.2*lg*k,b1=.115*lg*k,a0=.158*lg*k,b0=.108*lg*k;
+  if (calca) cilindro(cint,bar,S,F,a0*1.02,b0*1.02,a0*1.02,b0*1.02,8,()=>tecP); else cilindro(cint,bar,S,F,a0*1.1,b0*1.12,a0*1.05,b0*1.05,8,(s,f)=>K.cal[f<0?1:s<0?1:2]);
+  const L=K?.lar||12, HT=K?.alt||14, px=K?.cam;
+  const roupa=traje?(s,f,t)=>v.roupa(s,f,t):(s,f,t)=>{ const u=f>=0?(1-s)/2:(1+s)/2; return px[min(HT-1,(1-t)*HT|0)*L+min(L-1,max(0,u*L|0))]; };
+  cilindro(bar,peito,S,F,a0*1.04,b0*1.04,a1,b1,9,roupa); // ombros arredondados
+  const om=[1,-1].map(sg=>soma(quad,tronco([sg*.165*lg,0,.5]))), omP=om.map(proj); capsula(omP[0],R(.075*lg),omP[1],R(.075*lg),9,(t,ex,ey,nz)=>traje?v.roupa(t<.5?.8:-.8,ex*F[0]+ey*F[1]+nz*F[2],.97):px[min(L-1,max(0,((ex*F[0]+ey*F[1]+nz*F[2]>=0?t:1-t)*.84+.08)*L|0))]);
+  linhas.push([quad,gola,.17]);
+  // braços
+  const maos=[]; for (const l of [0,1]){ const sg=l?-1:1, [h,ab,e,dn]=q.b[l], og=soma(quad,tronco([sg*.215*lg,0,.49])), d1=tronco([sg*sin(ab),sin(h)*cos(ab),-cos(h)*cos(ab)]), co=soma(og,vez(d1,.27)); let d2=[sg*sin(ab)*cos(e),sin(h+e)*cos(ab),-cos(h+e)*cos(ab)]; d2=[d2[0]-sg*sin(dn)*.9,d2[1]*cos(dn*.6),d2[2]]; const nd=hypot(...d2)||1; d2=tronco(vez(d2,1/nd)); const pu=soma(co,vez(d2,.24)), O=proj(og),C=proj(co),M=proj(pu), id=10+l; maos.push(pu);
+    const mg=traje===3?.7:1, pano=traje?v.manga:null, tx=l?K?.me:K?.md; capsula(O,R(.062*lg),C,R(.05*lg),id,traje===1||traje===2?pano:pele); if (!traje||traje===3){ const cm=proj(soma(og,vez(d1,.2*mg))); capsula(O,R(.08*lg),cm,R(.074*lg),id,traje?pano:t=>l===1&&v.faixa&&t>.45&&t<.8?v.faixa:tx[min(2,t*3|0)]); }
+    capsula(C,R(.048*lg),M,R(.04),12+l,traje===1||traje===2?pano:v.manga1&&!traje?tx[1]:pele); capsula(M,R(v.luva?.068:.046),proj(soma(pu,vez(d2,.05))),R(v.luva?.062:.042),14+l,v.luva||pele); linhas.push([og,co,.05],[co,pu,.045]); }
+  // pescoço e cabeça
+  const olha=q.c[0]-.34*max(0,fy)*(1-min(1,abs(q.r[0])+abs(q.r[1]))), cb=p=>tronco(rz(rx(p,olha),q.c[1])), ce=soma(gola,cb([0,.02,.17])), r=(v.cabecao||.142)*k, cc=proj(ce); capsula(proj(soma(quad,tronco([0,0,.52]))),R(.06),proj(soma(gola,cb([0,.01,.06]))),R(.055),16,traje===1?v.pele:pele);
+  const Fh=cam(cb([0,1,0])),Sh=cam(cb([1,0,0])),Uh=cam(cb([0,0,1])), est=v.est||0, cab=v.cab, ras=est===1?f3(pele,cab,.55):cab, brb=v.barba?f3(pele,cab,v.barba===1?.38:.8):null;
+  cabeca(cc,r,Fh,Sh,Uh,17,(f,s,u)=>{ if (v.bone&&u>.32) return v.bone; if (temCabelo(est,f,s,u)) return ras; if (v.tiara&&u>.26&&u<.44) return v.tiara; if (brb&&f>-.05&&(v.barba===3?u<-.02&&f>.0&&!(u>-.42&&abs(s)<.45&&f>.6)||u<-.45:v.barba===2?u<-.4&&f>.2:u<-.18)) return brb; return pele; });
+  const vol=(p,ra,id=18)=>capsula(proj(soma(ce,cb(p))),ra,proj(soma(ce,cb(p))),ra,id,cab);
+  if (!v.bone){ if (est===5){ const c5=proj(soma(ce,cb([0,-.035,.055]))); cabeca(c5,r*1.34,Fh,Sh,Uh,18,()=>cab); // black power: a cara fica na frente
+      cabeca([cc[0],cc[1],cc[2]+r*.62],r*.94,Fh,Sh,Uh,17,(f,s,u)=>f>.3&&u<.46?brb&&u<-.3?brb:pele:cab); }
+    if (est===2){ vol([.0,.07,.12],r*.5); vol([.05,.05,.12],r*.45); vol([-.05,.05,.12],r*.45); } if (est===3) for (const p of [[0,.07,.12],[0,.0,.145],[0,-.07,.12]]) vol(p,r*.33); if (est===6) vol([0,-.1,.11],r*.42); if (est===9) for (const p of [[.06,.06,.1],[-.06,.06,.1],[0,.03,.13],[.08,-.03,.09],[-.08,-.03,.09],[0,-.07,.1]]) vol(p,r*.42);
+    if (est===4) capsula(proj(soma(ce,cb([0,-.07,.0]))),r*.86,proj(soma(gola,tronco([0,-.1,-.04]))),r*.6,18,cab); }
+  else { const a=proj(soma(ce,cb([0,.08,.055]))), b=proj(soma(ce,cb([0,.2,.045]))); capsula(a,r*.42,b,r*.3,18,v.bone); }
+  // olhos, óculos e boca
+  const pto=(p,c,t)=>{ const n=cam(cb(p)); if (n[2]<.2) return; const a=proj(soma(ce,cb([p[0]*.135,p[1]*.135,p[2]*.151]))); if (t<1.1){ const x=floor(a[0]),y=floor(a[1]); if (x>=0&&y>=0&&x<W&&y<H&&quem[y*W+x]===17){ cor[y*W+x]=pac(...c); } } else for (let y=floor(a[1]-t);y<=a[1]+t;y++) for (let x=floor(a[0]-t);x<=a[0]+t;x++) if (x>=0&&y>=0&&x<W&&y<H&&quem[y*W+x]>=17&&hypot(x+.5-a[0],(y+.5-a[1])*(c.f||1))<t) cor[y*W+x]=pac(...c); };
+  if (LISO){ const br=[250,250,248]; for (const s of [.36,-.36]){ pto([s,.9,.06],br,r*.17); pto([s*.96,.92,.05],[38,26,20],r*.1); const so=Object.assign(f3(cab,pele,.15),{f:2.6}); pto([s,.86,.32],so,r*.2); } pto([0,.99,-.14],f3(pele,[90,40,20],.25),r*.1); pto([0,.88,-.44],Object.assign([150,70,62],{f:2.4}),r*.2); if (v.oculos) for (const s of [.36,-.36]) anel([s,.92,.05],r*.27); }
+  else for (const s of [.4,-.4]) pto([s,.88,.04],v.oculos?[12,12,14]:[24,18,16],1);
+  function anel(p,t){ const n=cam(cb(p)); if (n[2]<.15) return; const a=proj(soma(ce,cb([p[0]*.14,p[1]*.14,p[2]*.151]))); for (let y=floor(a[1]-t-1);y<=a[1]+t+1;y++) for (let x=floor(a[0]-t-1);x<=a[0]+t+1;x++){ const d=hypot(x+.5-a[0],y+.5-a[1]); if (abs(d-t)<max(.7,r*.035)&&x>=0&&y>=0&&x<W&&y<H&&quem[y*W+x]>=17) cor[y*W+x]=pac(20,20,24); } }
+  // número nas costas
+  if (v.num&&F[2]<-.35&&abs(q.r[0])<.6&&abs(q.r[1])<.6) numero(proj(soma(quad,tronco([0,-.12,.36]))),v.num,v.corN,LISO?max(1,round(k/34)):1,F[2]);
+  // dobras de contorno entre partes e contorno externo
+  const base=cor.slice(), lim=.075*k; for (let y=1;y<H-1;y++) for (let x=1;x<W-1;x++){ const i=y*W+x; if (quem[i]){ for (const j of [i-1,i+1,i-W,i+W]) if (quem[j]&&quem[j]!==quem[i]&&prof[j]-prof[i]>lim){ cor[i]=escuro(base[i],.66); break; } } else { let c=0; for (const j of [i+W,i-1,i+1,i-W]) if (quem[j]){ c=base[j]; break; } if (c&&!o.semBorda) cor[i]=escuro(c,.3); } }
+  return {w:W,h:H,ox,oy,px:cor,mao:maos.map(p=>{ const a=proj(p); return [a[0]-ox,a[1]-oy]; }),cab:[cc[0]-ox,cc[1]-oy],som:o.sol?sombra(linhas,ce,S0,F0,k,o.sol):null}; }
+const escuro=(c,f)=>pac((c&255)*f,(c>>8&255)*f,(c>>16&255)*f);
+const DIG=['757','262','717','71747','55711','74717','74757','71122','75757','75717'];
+const FONTE=[[7,5,5,5,7],[2,6,2,2,7],[7,1,7,4,7],[7,1,7,1,7],[5,5,7,1,1],[7,4,7,1,7],[7,4,7,5,7],[7,1,1,2,2],[7,5,7,5,7],[7,5,7,1,7]];
+function numero(a,n,c,e,fz){ const s=String(n), lar=(s.length*3+(s.length-1))*e, x0=round(a[0]-lar/2), y0=round(a[1]-2.5*e); [...s].forEach((d,q)=>FONTE[+d].forEach((b,l)=>{ for (let t=0;t<3;t++) if (b>>(2-t)&1) for (let yy=0;yy<e;yy++) for (let xx=0;xx<e;xx++){ const x=x0+(q*4+t)*e+xx,y=y0+l*e+yy,i=y*W+x; if (x>=0&&y>=0&&x<W&&y<H&&quem[i]===9) cor[i]=pac(c[0]*TOM[0],c[1]*TOM[1],c[2]*TOM[2]); } })); }
+// sombra no chão, para cada luz [dx, dy, força]: o corpo deitado na direção contrária à luz
+function sombra(linhas,ce,S0,F0,k,luzes){ const pts=[]; let x0=1e9,x1=-1e9,y0=1e9,y1=-1e9; const chao=(p,l)=>{ const h=max(0,p[2]), x=(p[0]*S0[0]+p[1]*F0[0]+h*l[0])*k, y=(p[0]*S0[1]+p[1]*F0[1]+h*l[1])*k; return [x,y]; }; luzes.forEach((l,n)=>{ const g=(a,b,r)=>{ const A=chao(a,l),C=chao(b,l); r=max(1,r*k); pts.push([n,A,C,r]); x0=min(x0,A[0]-r,C[0]-r);x1=max(x1,A[0]+r,C[0]+r);y0=min(y0,A[1]-r,C[1]-r);y1=max(y1,A[1]+r,C[1]+r); }; for (const [a,b,r] of linhas) g(a,b,r); g(ce,ce,.13); });
+  const X=floor(x0)-1,Y=floor(y0)-1,w=ceil(x1)-X+2,h=ceil(y1)-Y+2,m=new Uint8Array(w*h), u=new Uint8Array(w*h); luzes.forEach((l,n)=>{ const b=1<<n; for (const [z,A,C,r] of pts){ if (z!==n) continue; const dx=C[0]-A[0],dy=C[1]-A[1],dd=dx*dx+dy*dy; for (let y=max(0,floor(min(A[1],C[1])-r)-Y);y<=min(h-1,ceil(max(A[1],C[1])+r)-Y);y++) for (let x=max(0,floor(min(A[0],C[0])-r)-X);x<=min(w-1,ceil(max(A[0],C[0])+r)-X);x++){ const i=y*w+x; if (u[i]&b) continue; const px=x+X+.5-A[0],py=y+Y+.5-A[1], t=dd>.1?cl((px*dx+py*dy)/dd,0,1):0, ex=px-dx*t,ey=(py-dy*t)*1.5; if (ex*ex+ey*ey<r*r){ u[i]|=b; m[i]=min(255,m[i]+l[2]); } } } }); return {w,h,x:X,y:Y,a:m}; }
+return {desenhar,POSE,PELE,CAB,CHUT,rgb,pac,f3,escuro,B,espelho,FONTE,SE,CE};
+})();
+if (typeof module!=='undefined') module.exports=CORPO;
