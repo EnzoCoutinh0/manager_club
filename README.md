@@ -29,6 +29,7 @@ Depois abra `http://localhost:8000`. Abrir o `index.html` com dois cliques não 
 **Carreira**
 
 - Seis espaços para carreiras no aparelho, com cópia em arquivo.
+- Verba extra ao escolher o clube, do valor que você quiser. O teto da folha sobe junto.
 - Contrato e salário do treinador, cursos, vagas em outros clubes e pedido de demissão.
 - Metas na liga e nas copas, desafios, conquistas, recordes, prêmios do ano e sala de troféus.
 - Entrevistas que mexem com o grupo, a diretoria e a torcida, e clássicos reais com peso maior.
@@ -75,12 +76,15 @@ Depois abra `http://localhost:8000`. Abrir o `index.html` com dois cliques não 
 - 15 duelos prontos, como o Flamengo de 1981 contra o de 2019 e a final de 1970 de novo, e um sorteio de confrontos parelhos.
 - Você escolhe o lado que dirige, os titulares, o esquema, o uniforme, o clima, o estádio, o que vale em caso de empate e se as forças são as reais ou iguais.
 - Só os pênaltis: cinco cobranças para cada lado, com a lista de quem bateu. Na hora de defender, você escolhe o canto do goleiro.
-- Treino dos controles: dez lições curtas, do passe ao desarme, e depois ataque contra a defesa.
+- Dois jogadores no mesmo teclado, cada um com um time, com trocas e postura de cada lado no intervalo.
+- Treino dos controles: onze lições curtas, do passe ao desarme, e depois ataque contra a defesa.
 
 **Partida**
 
 - Partida jogável em pixel art, no teclado ou no celular, com jogadores de corpo inteiro em 38 movimentos, o uniforme real, número, cabelo e sombra.
 - Estádio com o tamanho do clube, torcida nas cores do time, árbitros, bancos, placas, dia e noite, e chuva, neve, vento e calor que mudam o ritmo do jogo.
+- Passe, enfiada, cruzamento e saída do goleiro calculados pelo tempo da bola e pela corrida de cada jogador. O companheiro vai ao encontro da bola e o rival pode cortar.
+- O goleiro é seu quando está com a bola na mão, e o time joga sozinho se você parar de mexer.
 - Batedores de falta, pênalti e escanteio, trocas programadas por minuto, notas, melhor em campo e replay dos gols.
 - Transmissão como na TV: escalações com foto, número e técnico antes do apito inicial, quadros de gol, cartão, troca e lesão com o jogador, e intervalo com quem marcou, os números do jogo e os mais cansados.
 - Dá para jogar, assistir no campo ou acompanhar só os lances.
@@ -105,7 +109,19 @@ Depois abra `http://localhost:8000`. Abrir o `index.html` com dois cliques não 
 | Espaço | Trocar de jogador |
 | P | Pausar |
 
-No pênalti, W e S escolhem o canto, tanto para chutar quanto para o seu goleiro. No celular, os botões aparecem na tela.
+No pênalti, W e S escolhem o canto, tanto para chutar quanto para o seu goleiro. Com a bola na mão do goleiro, aponte: J passa e K lança longe. No celular, os botões aparecem na tela.
+
+Dois no mesmo teclado:
+
+| Ação | Quem joga à esquerda | Quem joga à direita |
+|---|---|---|
+| Correr | W A S D | Setas |
+| Arrancada | Shift | Enter |
+| Passe ou bote | F | J |
+| Chute (segure) ou carrinho | G | K |
+| Cruzamento | H | L |
+| Enfiada | T | I |
+| Trocar de jogador | R | O |
 
 ## De onde vêm os jogadores
 

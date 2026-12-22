@@ -15,6 +15,7 @@ const LICOES=[
  {n:'Chute',k:'Segure [K] e solte. Quanto mais tempo, mais forte.',d:'Segure [Chute] e solte. Quanto mais tempo, mais forte.',b:'chute',pre:t=>t.com(L-21,GY+3),ok:(t,ev)=>ev.includes('chute')},
  {n:'Gol',k:'Agora faça um gol. [W] e [S] escolhem o canto do chute.',d:'Agora faça um gol. O direcional escolhe o canto do chute.',b:'chute',pre:t=>t.com(L-Math.max(11,24-t.nt*4),GY-4),ok:(t,ev)=>ev.includes('gol')},
  {n:'Pênalti',k:'Escolha o canto com [W] ou [S] e segure [K].',d:'Escolha o canto com o direcional e segure [Chute].',b:'chute',pre:t=>t.penalti(),ok:(t,ev)=>ev.includes('chute')},
+ {n:'Goleiro',k:'Seu goleiro está com a bola. Aponte para um colega e aperte [J]. O [K] lança longe.',d:'Seu goleiro está com a bola. Aponte para um colega e toque em [Passe]. [Lançar] manda longe.',b:'passe',pre:t=>t.goleiro(),ok:(t,ev)=>{ if (ev.includes('passe')) t.v=1; return t.v&&ev.includes('recebeu'); }},
  {n:'Trocar de jogador',k:'O rival tem a bola. Aperte [Espaço] para controlar outro jogador.',d:'O rival tem a bola. Toque em [Trocar] para controlar outro jogador.',b:'passe',pre:t=>t.rival(true),ok:(t,ev)=>ev.includes('troca')},
  {n:'Tirar a bola',k:'Chegue perto do rival e dê o bote com [J]. O carrinho é no [K].',d:'Chegue perto do rival e toque em [Bote].',b:'chute',pre:t=>t.rival(false),ok:(t,ev)=>ev.includes('roubou')}];
 const LIVRE='Ataque contra a defesa. Marcou ou perdeu, a bola volta para você.';
@@ -28,6 +29,8 @@ function criar(J,aviso){ const h=J.hum, r=1-h, eu=J.M.t[h], ele=J.M.t[r], xi=[eu
   // seu time inteiro contra o goleiro (e contra a defesa, no treino livre), com a bola no pé de quem joga mais perto do ponto
   t.com=(x,y,def)=>{ if (J.dir[h]<0) x=L-x; monta(()=>true,k=>!k||def&&setor(ele,k)===1); C.arruma(J,x,y,h); C.entrega(J,melhor(h,p=>(p.sec===3?14:0)-Math.hypot(p.x-x,p.y-y)),x,y); };
   t.penalti=()=>{ monta(()=>true,k=>!k); C.arruma(J); C.batida(J,'penalti',h); };
+  // seu goleiro com a bola na mão e os atacantes do rival por perto
+  t.goleiro=()=>{ monta(()=>true,k=>!k||setor(ele,k)===3); const x=J.dir[h]>0?8:L-8; C.arruma(J,x,GY,h); C.entrega(J,J.P.findIndex(p=>p.s===h&&p.gk&&!p.fora),x,GY); };
   // rival com a bola: contra o seu time todo, para trocar de jogador; só com um zagueiro seu, para tirar a bola
   t.rival=todos=>{ const at=xi[1].length-1, zg=xi[0].findIndex((id,k)=>setor(eu,k)===1), x=J.dir[r]<0?L*.62:L*.38; monta(k=>!k||todos||k===zg,k=>!k||k===at); C.arruma(J,x,GY,r); C.entrega(J,J.P.findIndex(p=>p.s===r&&p.k===at),x,GY); const m=todos?melhor(h,p=>Math.hypot(p.x-x,p.y-GY)):J.P.findIndex(p=>p.s===h&&p.k===zg), q=J.P[m]; if (!todos){ q.x=x+J.dir[r]*13; q.y=GY+3; } J.ctl=m; };
   const prepara=()=>{ t.rz=t.par=0; t.nt++; J.tr.ev.length=0; J.tr.livre=t.fim; if (t.fim) t.com(L*.6,GY,true); else LICOES[t.n].pre(t); };
