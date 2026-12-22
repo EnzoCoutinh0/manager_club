@@ -1,14 +1,16 @@
 // Vida do treinador: contrato, cursos, vagas, metas das copas, desafios, conquistas, entrevistas, clássicos, torcida, notas, prêmios e recordes.
 'use strict';
 const VIDA = x => {
-const {R,ri,rr,pick,clamp,hash,idade,valor,msg,noticia,dm,emb,caixa,salBase,SETOR,FORM,POS,semAbs}=x, G=()=>x.G, meu=()=>x.meu(), P=i=>x.G.P[i], C=i=>x.G.C[i], CP=()=>x.CP;
+const {R,ri,rr,pick,clamp,hash,idade,valor,msg,noticia,dm,emb,caixa,salBase,SETOR,FORM,POS,semAbs,art,Art}=x, G=()=>x.G, meu=()=>x.meu(), P=i=>x.G.P[i], C=i=>x.G.C[i], CP=()=>x.CP;
 const W=x.W, mil=v=>Math.round(v/1e3)*1e3, cem=v=>Math.round(v/100)*100;
 
 // ---------- clássicos ----------
 let par=null, parD=null;
 function rivais(){ if (parD===x.D&&par) return par; par=new Map(); parD=x.D; const D=x.D, idx={}; if (typeof CLASSICOS==='undefined') return par;
-  D.clubes.forEach((c,i)=>{ const p=D.paises[D.ligas[c[1]][1]]; (idx[p]=idx[p]||{})[c[0]]=i; });
-  for (const b of CLASSICOS.replace(/\n/g,'').split('|')){ const k=b.indexOf(':'), z=idx[b.slice(0,k)]; if (!z) continue; for (const l of b.slice(k+1).split(';')){ const [a,c,n]=l.split(','), i=z[a], j=z[c]; if (i!=null&&j!=null) par.set(Math.min(i,j)*1e5+Math.max(i,j),n||''); } } return par; }
+  // na Ultraliga vale o clube de hoje: todo Flamengo contra todo Fluminense é Fla-Flu
+  D.clubes.forEach((c,i)=>{ const [n,p]=D.ultra?D.base[i]:[c[0],D.paises[D.ligas[c[1]][1]]], q=idx[p]=idx[p]||{}; (q[n]=q[n]||[]).push(i); }); const liga=(i,j,n)=>par.set(Math.min(i,j)*1e5+Math.max(i,j),n);
+  for (const b of CLASSICOS.replace(/\n/g,'').split('|')){ const k=b.indexOf(':'), z=idx[b.slice(0,k)]; if (!z) continue; for (const l of b.slice(k+1).split(';')){ const [a,c,n]=l.split(','); for (const i of z[a]||[]) for (const j of z[c]||[]) liga(i,j,n||''); } }
+  if (D.ultra) D.clubes.forEach((_,i)=>D.clubes.forEach((_,j)=>{ if (j<=i) return; const r=x.UL.reedicao(i,j); if (r) liga(i,j,`Reedição ${/^Taça/.test(r.j)?'da':'do'} ${r.j}`); else if (x.UL.irmaos(i,j)) liga(i,j,'Duelo de gerações'); })); return par; }
 const classico=(a,b)=>{ const n=rivais().get(Math.min(a,b)*1e5+Math.max(a,b)); return n==null?null:n||'Clássico'; };
 const rivaisDe=c=>[...rivais().keys()].filter(k=>Math.floor(k/1e5)===c||k%1e5===c).map(k=>Math.floor(k/1e5)===c?k%1e5:Math.floor(k/1e5));
 
@@ -24,14 +26,14 @@ function estudar(k){ const e=G().eu, v=custoCurso(k); if (e.cur||dom(k)>=5||e.di
 function renovacao(){ const g=G(), e=g.eu; if (g.livre||g.demitido||!e.ct||e.ct.ate>g.ano) return null; if (g.conf<34) return null; return g.ren=g.ren||{w:cem(Math.max(e.ct.w*.9,salTec(meu())*(.9+g.conf/320))),anos:g.conf>65?3:g.conf>48?2:1}; }
 function pedirMais(){ const g=G(), r=g.ren; if (!r||r.md) return 'A diretoria não vai melhorar a proposta.'; r.md=1; if (R()<.25+g.conf/170+dom('negociar')*.05){ r.w=cem(r.w*rr(1.1,1.28)); return 'A diretoria aceitou aumentar o salário.'; } g.conf=clamp(g.conf-5,0,100); return 'A diretoria manteve a proposta e não gostou do pedido.'; }
 const aceitarRen=()=>{ const g=G(), r=g.ren; if (!r) return false; assinar(r.anos+1,r.w); g.ren=null; return true; };
-function aoDemitir(){ const g=G(), v=multaRescisao(); if (g.pago||g.livre) return; g.pago=1; g.eu.din+=v; g.eu.wu=g.eu.ct?.w; g.eu.dem=(g.eu.dem||0)+1; msg('diretoria','Você foi demitido',`O ${meu().n} pagou ${dm(v)} de multa pelo resto do seu contrato.`); }
+function aoDemitir(){ const g=G(), v=multaRescisao(); if (g.pago||g.livre) return; g.pago=1; g.eu.din+=v; g.eu.wu=g.eu.ct?.w; g.eu.dem=(g.eu.dem||0)+1; msg('diretoria','Você foi demitido',`${Art(meu(),'o')} pagou ${dm(v)} de multa pelo resto do seu contrato.`); }
 
 // ---------- técnicos dos outros clubes ----------
 // o nome real de cada um vem dos dados. Quem é demitido vai para a lista de livres e pode aparecer em outro clube
 const TLIV='Zinédine Zidane,89|Jürgen Klopp,90|Xavi Hernández,85|Massimiliano Allegri,86|Thomas Tuchel,88|Mauricio Pochettino,84|Antonio Conte,87|Simone Inzaghi,86|Roberto Mancini,83|Gareth Southgate,81|Erik ten Hag,80|Brendan Rodgers,79|Ange Postecoglou,79|Graham Potter,78|Tite,82,S|Dorival Júnior,79,S|Rogério Ceni,78,S|Fernando Diniz,78,S|Cuca,77,S|Mano Menezes,76,S|Odair Hellmann,74,S|Filipe Luís,80,S|Juan Pablo Vojvoda,77,S|Luis Zubeldía,77,S|Thiago Carpini,73,S|Roger Machado,74,S|Tiago Nunes,73,S|Fábio Carille,74,S|Vagner Mancini,73,S|Pepa,73,S|António Oliveira,72,S|Enderson Moreira,70,S|Guto Ferreira,70,S|Zé Ricardo,70,S|Lisca,67,S|Eduardo Barroca,69,S|Sylvinho,73,S|Maurício Barbieri,71,S|Claudinei Oliveira,66,S|Cláudio Tencati,67,S|Gilmar Dal Pozzo,65,S|Hélio dos Anjos,64,S|Léo Condé,73,S|Ramón Díaz,75,S|Jorge Sampaoli,77,S|Hernán Crespo,78,S|Marcelo Gallardo,79,S|Quique Setién,75|Rafael Benítez,80|Claudio Ranieri,77|Sam Allardyce,72|Frank Lampard,77|Steven Gerrard,75|Wayne Rooney,68|Thierry Henry,74|Andrea Pirlo,73|Gennaro Gattuso,77|Filippo Inzaghi,72|Paulo Fonseca,79|Sérgio Conceição,81|Jorge Jesus,81|Vítor Pereira,76|Leonardo Jardim,79|Bruno Lage,77|Marcelo Bielsa,83,S|Gustavo Alfaro,77,S|Ricardo Gareca,76,S|Reinaldo Rueda,74,S|Juan Carlos Osorio,73,S|Gerardo Martino,77,S|Diego Aguirre,75,S|Eduardo Domínguez,75,S|Guillermo Barros Schelotto,73,S|Javier Mascherano,77,S|Patrick Vieira,75|Bo Svensson,74|Urs Fischer,74|Marco Rose,79|Edin Terzić,78|Ralph Hasenhüttl,75|Adi Hütter,78|Peter Bosz,80|Giovanni van Bronckhorst,77|Philippe Clement,75|Abel Braga,70,S|Vanderlei Luxemburgo,68,S|Paulo Autuori,67,S|Jair Ventura,70,S|Umberto Louzer,66,S|Allan Aal,65,S|Mozart Santos,69,S|Marcelo Cabo,63,S|Itamar Schülle,60,S|Sebastián Beccacece,76,S|Miguel Ángel Ramírez,71,S|Fabián Bustos,70,S|Eduardo Coudet,77,S|Martín Demichelis,77,S|Gabriel Milito,76,S|Nuno Espírito Santo,80|Carlos Carvalhal,75|Rui Vitória,75|Jesualdo Ferreira,66|Slaven Bilić,74|Avram Grant,66|Hervé Renard,77|Rudi Garcia,78|Vahid Halilhodžić,70|Dick Advocaat,71|Ronald Koeman,81|Frank de Boer,72|Phillip Cocu,72|Roy Hodgson,70|Mark Hughes,66|Alan Pardew,65|Neil Warnock,62';
 const chN=s=>s.normalize('NFD').replace(/[^a-zA-Z ]/g,'').toLowerCase();
-function tecLivres(){ const g=G(); if (!g.tl){ const u=new Set((x.D.X||[]).map(q=>q&&q[2]?chN(q[2]):'')); g.tl=TLIV.split('|').map(t=>t.split(',')).filter(t=>!u.has(chN(t[0]))).map(t=>[t[0],+t[1],-1,t[2]||'E']); } return g.tl; }
-const reg=i=>x.D.conf[x.paisLiga(C(i).l)], pz=i=>x.paisLiga(C(i).l);
+function tecLivres(){ const g=G(); if (!g.tl){ const livres=x.D.ultra?x.UL.TEC:TLIV, u=new Set((x.D.X||[]).map(q=>q&&q[2]?chN(q[2]):'')); g.tl=livres.split('|').map(t=>t.split(',')).filter(t=>!u.has(chN(t[0]))).map(t=>[t[0],+t[1],-1,t[2]||'E']); } return g.tl; }
+const reg=i=>x.D.conf[x.paisC(C(i))], pz=i=>x.paisC(C(i));
 const tecDe=i=>{ const g=G(); if (g.eu?.c===i&&!g.livre) return g.eu.n; const t=g.tcs?.[i]; return t??(x.D.X?.[i]?.[2]||x.nomeTec(i)); };
 function saiTec(i){ const g=G(), n=tecDe(i), l=tecLivres(); (g.tcs=g.tcs||{})[i]=''; if (n&&n!==g.eu?.n){ l.push([n,Math.round(C(i).rep),i,reg(i),pz(i)]); if (l.length>140) l.splice(0,l.length-140); } return n; }
 function entraTec(i,f=0){ const g=G(), c=C(i), l=tecLivres(); const rg=reg(i), pa=pz(i); let b=-1,bv=f?10:13, n=''; l.forEach((t,k)=>{ if (t[2]===i) return; const v=Math.abs(t[1]-c.rep)+R()*6+(t[3]!==rg?7:t[4]!=null&&t[4]!==pa?2.5:0); if (v<bv){ bv=v; b=k; } });
@@ -43,20 +45,20 @@ function unico(){ const g=G(), k=chN(g.eu.n); g.tl=tecLivres().filter(t=>chN(t[0
   // se for do mesmo nível, o técnico que perdeu o lugar para a pessoa assume o clube que ela deixou
   const s=g.tl.findIndex(t=>t[2]===g.eu.c), q=g.tl[s]; if (q&&Math.abs(C(g.eu.c).rep-c.rep)<10){ g.tl.splice(s,1); g.tcs[c.i]=q[0]; return [c.i,q[0]]; } return [c.i,entraTec(c.i,1)]; }
 // no fim do ano parte dos clubes troca de técnico
-function dancaTec(){ const g=G(), f=g.C.filter(c=>c.i!==g.eu.c&&!g.vg.some(v=>v.c===c.i)&&(g.tcs?.[c.i]===''||R()<.1)); const v=f.map(c=>[c,saiTec(c.i)]), o=[]; for (const [c,n] of v.sort((a,b)=>b[0].rep-a[0].rep)){ const e=entraTec(c.i); if (o.length<8&&n&&n!==e) o.push(`${e} assume o ${c.n} no lugar de ${n}.`); } return o; }
+function dancaTec(){ const g=G(), f=g.C.filter(c=>c.i!==g.eu.c&&!g.vg.some(v=>v.c===c.i)&&(g.tcs?.[c.i]===''||R()<.1)); const v=f.map(c=>[c,saiTec(c.i)]), o=[]; for (const [c,n] of v.sort((a,b)=>b[0].rep-a[0].rep)){ const e=entraTec(c.i); if (o.length<8&&n&&n!==e) o.push(`${e} assume ${art(c,'o')} no lugar de ${n}.`); } return o; }
 
 // ---------- vagas em outros clubes ----------
-const chance=c=>clamp(.52+(G().eu.rep-c.rep)*.055+dom('negociar')*.02+Math.min(.12,G().eu.tit.filter(t=>G().ano-t[0]<3).length*.03),.03,.95);
+const chance=c=>clamp(.52+(G().eu.rep-c.rep)*(x.D.ultra?.03:.055)+dom('negociar')*.02+Math.min(.12,G().eu.tit.filter(t=>G().ano-t[0]<3).length*.03),.03,.95);
 function vagasSemana(){ const g=G(), ag=semAbs(), e=g.eu;
-  for (const k of g.cand.slice()) if (ag>k.s){ g.cand.splice(g.cand.indexOf(k),1); const c=C(k.c), v=g.vg.find(v=>v.c===k.c); if (!v){ msg('vaga',`O ${c.n} escolheu outro treinador`,'A vaga foi preenchida antes da sua entrevista.'); continue; }
-    if (R()<chance(c)){ g.vg.splice(g.vg.indexOf(v),1); msg('vaga',`O ${c.n} quer você`,`O clube é o ${x.posicao(c)}º da liga e oferece ${dm(salTec(c))} por mês até o fim de ${g.ano+1}. Você tem 2 semanas para responder.`,{ev:'vaga',cl:c.i,lim:ag+2,pare:1}); }
-    else { msg('vaga',`O ${c.n} recusou sua candidatura`,'Eles procuram alguém com mais reputação.'); if (!g.livre){ g.conf=clamp(g.conf-4,0,100); msg('diretoria','A diretoria soube da sua candidatura','Procurar outro clube abalou a confiança no seu trabalho.'); } } }
-  g.vg=g.vg.filter(v=>{ if (ag<v.f) return true; noticia(`${entraTec(v.c)} é o novo treinador do ${C(v.c).n}.`); return false; });
-  if (g.sem>42||g.vg.length>=12) return; const mp=x.paisLiga(meu().l);
+  for (const k of g.cand.slice()) if (ag>k.s){ g.cand.splice(g.cand.indexOf(k),1); const c=C(k.c), v=g.vg.find(v=>v.c===k.c); if (!v){ msg('vaga',`${Art(c,'o')} escolheu outro treinador`,'A vaga foi preenchida antes da sua entrevista.'); continue; }
+    if (R()<chance(c)){ g.vg.splice(g.vg.indexOf(v),1); msg('vaga',`${Art(c,'o')} quer você`,`O clube é o ${x.posicao(c)}º da liga e oferece ${dm(salTec(c))} por mês até o fim de ${g.ano+1}. Você tem 2 semanas para responder.`,{ev:'vaga',cl:c.i,lim:ag+2,pare:1}); }
+    else { msg('vaga',`${Art(c,'o')} recusou sua candidatura`,'Eles procuram alguém com mais reputação.'); if (!g.livre){ g.conf=clamp(g.conf-4,0,100); msg('diretoria','A diretoria soube da sua candidatura','Procurar outro clube abalou a confiança no seu trabalho.'); } } }
+  g.vg=g.vg.filter(v=>{ if (ag<v.f) return true; noticia(`${entraTec(v.c)} é o novo treinador ${art(C(v.c),'do')}.`); return false; });
+  if (g.sem>42||g.vg.length>=12) return; const mp=x.paisLiga(meu().l), ul=!!x.D.ultra;
   // quem está sem clube sempre encontra algumas vagas, mesmo no começo do ano
-  for (let k=0;g.livre&&g.vg.length<4&&k<60;k++){ const c=pick(g.C); if (c.rep-e.rep>-15&&c.rep-e.rep<3&&!g.vg.some(v=>v.c===c.i)&&(k>30||x.paisLiga(c.l)===mp||R()<.25)) g.vg.push({c:c.i,s:ag,f:ag+3+ri(4),t:saiTec(c.i)}); }
+  for (let k=0;g.livre&&g.vg.length<4&&k<60;k++){ const c=pick(g.C); if (c.rep-e.rep>-15&&c.rep-e.rep<(ul?14:3)&&!g.vg.some(v=>v.c===c.i)&&(k>30||x.paisLiga(c.l)===mp||R()<.25)) g.vg.push({c:c.i,s:ag,f:ag+3+ri(4),t:saiTec(c.i)}); }
   if (g.sem<6) return;
-  for (let k=0;k<4;k++){ const ls=g.L.filter(l=>l.c.length>=8&&(k%2||l.p===mp||g.livre)), l=pick(ls); if (!l) continue; const t=x.tabela(l), r=t.slice().sort((a,b)=>b.rep-a.rep); let b=null,bv=3; t.forEach((c,i)=>{ if (c.sel||g.vg.some(v=>v.c===c.i)||c.t[1]+c.t[2]+c.t[3]<6) return; const v=i-r.indexOf(c)+R()*2; if (v>bv&&Math.abs(c.rep-e.rep)<16){ bv=v; b=c; } });
+  for (let k=ul&&g.sem%3?4:ul?3:0;k<4;k++){ const ls=g.L.filter(l=>l.c.length>=8&&(k%2||l.p===mp||g.livre)), l=pick(ls); if (!l) continue; const t=x.tabela(l), r=t.slice().sort((a,b)=>b.rep-a.rep); let b=null,bv=3; t.forEach((c,i)=>{ if (c.sel||g.vg.some(v=>v.c===c.i)||c.t[1]+c.t[2]+c.t[3]<6) return; const v=i-r.indexOf(c)+R()*2; if (v>bv&&Math.abs(c.rep-e.rep)<16){ bv=v; b=c; } });
     if (b&&R()<.55){ const nt=saiTec(b.i); g.vg.push({c:b.i,s:ag,f:ag+3+ri(4),t:nt}); if (b.rep>=e.rep-9) noticia(`${b.n} demite ${nt||'o treinador'}. O time é o ${t.indexOf(b)+1}º na liga.`); } } }
 function candidatar(ci){ const g=G(); if (g.cand.length>=3) return 'Você já espera a resposta de 3 clubes.'; if (g.cand.some(k=>k.c===ci)) return 'Você já se candidatou a essa vaga.'; g.cand.push({c:ci,s:semAbs()}); return 'Candidatura enviada. A resposta chega na semana que vem.'; }
 
@@ -65,7 +67,7 @@ const participantes=k=>{ const s=new Set(); for (const E of k.et){ (E.gr||[]).fo
 function metasCopas(){ const g=G(), c=g.eu.c; if (g.livre) return; g.metas=g.metas||[];
   for (const k of g.cups){ let m=g.metas.find(z=>z.k===k.id); const den=CP().dentro(k,c);
     if (!m){ if (!den||k.camp!=null) continue; const l=participantes(k), r=l.map(C).sort((a,b)=>b.rep-a.rep).indexOf(meu())+1, L=k.et.length; let alvo=r<=1&&L>1?L:r<=2?L-1:r<=4?L-2:r<=8?L-3:r<=16?L-4:k.e+1; alvo=clamp(alvo,Math.min(L-1,k.e+(L>2?1:0)),L); if (L===1) alvo=1;
-      const E=k.et[Math.min(alvo,L-1)], fim=k.et[L-1]; m={k:k.id,n:k.n,alvo,L,f:k.e,st:0,txt:alvo>=L?(L===1?'vencer':'ser campeão'):/final$/i.test(E.f)&&E===fim?'chegar à final':/semi/i.test(E.f)?'chegar à semifinal':/quartas/i.test(E.f)?'chegar às quartas':/oitavas/i.test(E.f)?'chegar às oitavas':'chegar à fase: '+E.f.toLowerCase()}; g.metas.push(m); }
+      const E=k.et[Math.min(alvo,L-1)], fim=k.et[L-1]; m={k:k.id,n:k.n,alvo,L,f:k.e,st:0,txt:alvo>=L?(L===1?'vencer':'ser campeão'):/final$/i.test(E.f)&&E===fim?'chegar à final':/semi/i.test(E.f)?'chegar à semifinal':/quartas/i.test(E.f)?'chegar às quartas':/oitavas/i.test(E.f)?'chegar às oitavas':/^(primeira|segunda|terceira|quarta|fase|rodada|repescagem)/i.test(E.f)?'chegar à '+E.f.toLowerCase():/^(playoffs|\d)/i.test(E.f)?'chegar aos '+E.f.toLowerCase():'chegar à fase: '+E.f.toLowerCase()}; g.metas.push(m); }
     if (m.st) continue; if (den&&k.camp==null) m.f=Math.max(m.f,k.e); const camp=k.camp===c; if (!m.ok&&(camp||m.f>=m.alvo)) m.ok=1; if (den&&k.camp==null) continue;
     const at=camp?m.L:m.f, d=at-m.alvo; m.st=d>=0?1:-1; m.f=at; const imp=k.t==='c'||k.t==='i'?1.4:k.t==='s'?.5:1; g.conf=clamp(g.conf+(d>=0?(camp?0:4):Math.max(-3,d)*3)*imp,0,100); if (d<0) msg('diretoria','Meta não cumprida: '+k.n,`A diretoria queria ${m.txt}.`); } }
 
@@ -137,10 +139,12 @@ const CONQ=[
  ['bol','Bola de Ouro','Ter o melhor jogador do mundo no time',g=>g.cnt.bola>=1],['tec','Técnico do ano','Ser eleito o melhor treinador do mundo',g=>g.cnt.tec>=1],['ven','Grande negócio','Vender um jogador por mais de € 50 mi',g=>g.cnt.venM>=5e7],['com','Contratação do século','Comprar um jogador por mais de € 80 mi',g=>g.cnt.comM>=8e7],
  ['bas','Prata da casa','Um garoto do sub-20 fazer 25 jogos no profissional',g=>g.cnt.bas>=1],['cra','Lapidador','Levar um jogador da base a força 80',g=>g.cnt.lap>=1],['sub','Futuro garantido','Ser campeão do sub-20',g=>g.cnt.sub>=1],['est','Caldeirão','Ter um estádio de 80 mil lugares',g=>g.estr?.est>=8e4],
  ['ct','Primeiro mundo','Centro de treinamento e base no nível 5',g=>g.estr?.ct>=5&&g.estr?.base>=5],['cx','Cofre cheio','Ter € 100 mi em caixa',g=>g.cx>=1e8],['tor','Ídolo da torcida','Levar o humor da torcida a 95%',g=>g.tor>=95],['rep','Respeitado','Chegar a 85 de reputação',g=>g.eu.rep>=85],
- ['mes','Mestre','Ter todas as habilidades no nível 3',g=>DOM.every(d=>(g.eu.dom?.[d[0]]||0)>=3)],['clu','Rodado','Trabalhar em 3 clubes',g=>new Set((g.eu.cl||[])).size>=3],['pai','Cidadão do mundo','Trabalhar em 3 países',g=>new Set((g.eu.cl||[]).map(i=>x.paisLiga(x.D.clubes[i]?.[1]??0))).size>=3],['anos','Uma década','Completar 10 temporadas',g=>g.hist.length>=10],
+ ['mes','Mestre','Ter todas as habilidades no nível 3',g=>DOM.every(d=>(g.eu.dom?.[d[0]]||0)>=3)],['clu','Rodado','Trabalhar em 3 clubes',g=>new Set((g.eu.cl||[])).size>=3],['pai','Cidadão do mundo','Trabalhar em 3 países',g=>new Set((g.eu.cl||[]).map(i=>x.paisC(C(i)||meu()))).size>=3],['anos','Uma década','Completar 10 temporadas',g=>g.hist.length>=10],
  ['csel','Professor da seleção','Dirigir uma seleção na Copa do Mundo',g=>g.cnt.csel>=1],['cmu','O mundo é nosso','Ganhar a Copa do Mundo com uma seleção',g=>g.cnt.cmu>=1],
  ['des3','Gosta de desafio','Cumprir 3 desafios de temporada',g=>g.cnt.des>=3],['nac10','Torre de Babel','Ter 10 nacionalidades no elenco',g=>!g.livre&&new Set(meu().e.map(i=>P(i).na)).size>=10]];
-function conquistas(){ const g=G(); if (!g.eu) return []; const o=[]; for (const c of CONQ) if (!g.conq[c[0]]){ let v=false; try{ v=c[3](g); }catch{} if (v){ g.conq[c[0]]=semAbs(); o.push(c); msg('trofeu','Conquista: '+c[1],c[2]+'.'); } } if (o.length) x.aoConquistar?.(o); return o; }
+// na Ultraliga entram as dela e saem as de acesso, país e seleção
+const listaConq=()=>x.D.ultra?CONQ.filter(c=>!x.UL.FORA.has(c[0])).concat(x.UL.CONQ):CONQ;
+function conquistas(){ const g=G(); if (!g.eu) return []; const o=[]; for (const c of listaConq()) if (!g.conq[c[0]]){ let v=false; try{ v=c[3](g); }catch{} if (v){ g.conq[c[0]]=semAbs(); o.push(c); msg('trofeu','Conquista: '+c[1],c[2]+'.'); } } if (o.length) x.aoConquistar?.(o); return o; }
 
 // ---------- depois de cada partida do usuário ----------
 const zeraAno=()=>{ const g=G(); g.an={gp:0,gc:0,sg:0,inv:0,invM:0,vit:0,vitM:0,cla:0,fora:0,vir:0,jov:0,g4:0,cp:0,sel0:g.cnt.sel||0}; };
@@ -150,7 +154,7 @@ function aposPartida(M,v){ const g=G(), eu=M.eu, a=g.an, n=g.cnt, gp=M.g[eu], gc
   const q={}; for (const z of gs) if (z[0]===eu){ up(q,z[2]); const i=idade(P(z[2])); if (i<=18) up(n,'g18'); if (i<=21) a.jov++; if (z[4]===2) up(n,'fal'); } if (Object.values(q).some(z=>z>=3)) up(n,'hat');
   for (const id in M.nt){ const p=P(id); if (p.c===c.i){ p.nn=(p.nn||0)+1; p.ns=Math.round(((p.ns||0)+M.nt[id])*10)/10; } } if (P(M.craque)?.c===c.i) P(M.craque).cq=(P(M.craque).cq||0)+1;
   g.ult=(g.ult||[]).concat(v).slice(-6); g.tor=clamp(g.tor+(v>0?1.9:v<0?-2.3:-.2)*(M.cla?2.8:1)+(v>0&&gp>=4?1:0)-(M.eu===0?Math.max(0,(g.ing||1)-1)*1.1:0)+(M.eu===0&&(g.ing||1)<1?.5:0),0,100);
-  recordes(M,v,gp,gc,op); verDesafio(); perguntar(M,v); }
+  if (v>0) x.UL.vitoria(M); recordes(M,v,gp,gc,op); verDesafio(); perguntar(M,v); }
 // recordes do clube desde a sua chegada
 function recordes(M,v,gp,gc,op){ const g=G(), r=g.recs[g.eu.c]=g.recs[g.eu.c]||{}, d=gp-gc, f=[gp,gc,op.i,g.ano]; if (d>0&&(!r.vit||d>r.vit[0]-r.vit[1]||d===r.vit[0]-r.vit[1]&&gp>r.vit[0])) r.vit=f; if (d<0&&(!r.der||d<r.der[0]-r.der[1])) r.der=f; if (!(r.inv>=g.an.inv)) r.inv=g.an.inv; if (M.pub&&!(r.pub>=M.pub)) r.pub=M.pub; }
 
@@ -173,6 +177,6 @@ function semana(){ const g=G(), e=g.eu, ag=semAbs(); if (e.cur&&ag>=e.cur.ate){ 
   if (!g.livre&&g.sem%4===0&&g.sem>0&&e.ct) e.din+=e.ct.w; if (!g.livre) g.tor=clamp(g.tor+(60-g.tor)*.012,0,100); vagasSemana(); metasCopas(); conquistas();
   for (const m of g.msgs) if (m.ev==='vaga'&&!m.ok&&ag>m.lim) m.ok=1; }
 function garantir(){ const g=G(), e=g.eu; if (!e) return; e.dom=e.dom||{}; g.cnt=g.cnt||{}; if (!g.an) zeraAno(); g.conq=g.conq||{}; g.vg=g.vg||[]; g.cand=g.cand||[]; g.metas=g.metas||[]; g.recs=g.recs||{}; g.tor=g.tor??clamp(g.conf||60,40,80); g.ing=g.ing||1; e.cl=e.cl||[...new Set((g.hist||[]).map(h=>h.c).concat(e.c??[]))]; if (e.c!=null&&!g.livre&&!e.ct) assinar(2); if (e.din==null&&e.ct) e.din=mil((e.ct?.w||5000)*4); if (!g.des&&!g.livre&&g.L[0]?.fx) sortearDesafios(); }
-return {tecDe,saiTec,entraTec,unico,classico,rivaisDe,DOM,dom,salTec,assinar,multaRescisao,custoCurso,tempoCurso,estudar,renovacao,pedirMais,aceitarRen,aoDemitir,chance,candidatar,vagasSemana,metasCopas,PRECOS,ocupacao,humor,notas,selecaoRodada,ENT,responderEnt,DESAF,sortearDesafios,escolherDesafio,premioDes,progresso,CONQ,conquistas,aposPartida,zeraAno,fimDoAno,semana,garantir};
+return {tecDe,saiTec,entraTec,unico,tecLivres,classico,rivaisDe,DOM,dom,salTec,assinar,multaRescisao,custoCurso,tempoCurso,estudar,renovacao,pedirMais,aceitarRen,aoDemitir,chance,candidatar,vagasSemana,metasCopas,PRECOS,ocupacao,humor,notas,selecaoRodada,ENT,responderEnt,DESAF,sortearDesafios,escolherDesafio,premioDes,progresso,CONQ,listaConq,conquistas,aposPartida,zeraAno,fimDoAno,semana,garantir};
 };
 if (typeof module!=='undefined'){ globalThis.CLASSICOS=require('./classicos.js'); module.exports=VIDA; }

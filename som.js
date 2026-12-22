@@ -15,8 +15,8 @@ function pacote(n){ if (!pac.has(n)) pac.set(n,fetch(`som/${n}.mp3`).then(r=>{ i
 function trecho(id){ if (!buf.has(id)) buf.set(id,(async()=>{ if (typeof id==='object') return A.decodeAudioData(id.b.slice(0)); const d=await dados(), [n,ini,tam]=d.t[id], b=await pacote(d.p[n]); return A.decodeAudioData(b.slice(ini,ini+tam)); })().catch(e=>{ buf.delete(id); throw e; })); return buf.get(id); }
 
 // ---------- quem canta o quê ----------
-function grupo(d,c){ const p=c.sg?({xGDR:'DE'})[c.nac]||c.nac:MC.D.paises[MC.G.L[c.l].p]; return d.reg[d.pais[p]]||d.reg['*']; }
-function plano(d,ci){ const c=MC.G.C[ci], r=grupo(d,c), k=!c.sg&&d.clube[ci]||{}, pega=x=>k[x]?.length?k[x]:r[x]||d.reg['*'][x]||[]; return {ci,proprio:!!k.canto,canto:pega('canto'),gol:pega('gol'),uh:pega('uh'),vaia:pega('vaia'),palmas:pega('palmas'),calmo:pega('calmo'),quente:pega('quente'),
+function grupo(d,c){ const p=c.sg?({xGDR:'DE'})[c.nac]||c.nac:MC.D.paises[MC.paisC(c)]; return d.reg[d.pais[p]]||d.reg['*']; }
+function plano(d,ci){ const c=MC.G.C[ci], r=grupo(d,c), k=!c.sg&&d.clube[c.b??ci]||{}, pega=x=>k[x]?.length?k[x]:r[x]||d.reg['*'][x]||[]; return {ci,proprio:!!k.canto,canto:pega('canto'),gol:pega('gol'),uh:pega('uh'),vaia:pega('vaia'),palmas:pega('palmas'),calmo:pega('calmo'),quente:pega('quente'),
   // de 2.500 a 82.000 lugares: estádio pequeno soa menor
   tam:cl((c.rep-30)/45,0,1)}; }
 // baixa antes da bola rolar, ainda sem abrir o áudio
@@ -84,5 +84,5 @@ function pararPrevia(){ if (!previaV) return; previaV.v?.calar(.4); const f=prev
 async function previa(id,fim){ const mesmo=previaV?.id===id; pararPrevia(); if (mesmo) return false; mesa(); acorda(); const p=previaV={id,f:fim}; const b=await trecho(id).catch(()=>null); if (previaV!==p) return false; if (!b){ previaV=null; fim?.(); return false; } const lc=typeof id==='object'?[]:(await dados()).t[id].slice(3); p.v=lc.length?voz(b,bus.casa,{ent:.3,sai:1.5,laco:lc,voltas:Math.max(1,Math.round(15/(lc[1]-lc[0])))}):voz(b,bus.casa,{g:typeof id==='object'?nivel(b):1,ent:.1,sai:.8,dur:Math.min(b.duration,30)}); setTimeout(()=>{ if (previaV===p) pararPrevia(); },(p.v.fim-A.currentTime)*1000); return true; }
 // confere se o navegador consegue abrir um arquivo e devolve a duração em segundos
 async function testar(b){ mesa(); try{ return (await A.decodeAudioData(b.slice(0))).duration; }catch{ return 0; } }
-return {trovao,abrir,preparar,ev,clima,pausar,fechar,encerrar,testar,previa,pararPrevia,acorda,mudo:emudecer,dados,doClube:async ci=>(await dados()).clube[ci]||null,set meus(f){ meus=f; },get aberto(){ return !!jogo; },get mesa(){ return A&&{A,bus,jogo}; }};
+return {trovao,abrir,preparar,ev,clima,pausar,fechar,encerrar,testar,previa,pararPrevia,acorda,mudo:emudecer,dados,doClube:async ci=>(await dados()).clube[MC.G?.C[ci]?.b??ci]||null,set meus(f){ meus=f; },get aberto(){ return !!jogo; },get mesa(){ return A&&{A,bus,jogo}; }};
 })();

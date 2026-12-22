@@ -12,7 +12,7 @@ const NAC=[4,8,12,18,30,39].map(s=>S(s)), LIGA8=[5,7,9,11,13,15,17,19].map(s=>S(
 const PLAY=[S(28),S(29)], OIT=[S(31),S(32)], QUA=[S(34),S(35)], SEM=[S(37),S(38)], FIN=[S(41)];
 const MUND=[[S(22,0)],[S(22)],[S(23,0)],[S(24,0)],[S(24)],[S(25)],[S(26)],[S(27,0)]];
 // no meio do ano há Mundial de Clubes (2029, 2033…) ou Copa do Mundo (2030, 2034…): as ligas param da semana 22 à 27
-const PAUSA=[22,27], temMundial=a=>a%4===1, temCopa=a=>a%4===2, temPausa=a=>temMundial(a)||temCopa(a);
+const PAUSA=[22,27], temMundial=a=>a%4===1, temCopa=a=>a%4===2&&!x.D?.ultra, temPausa=a=>temMundial(a)||temCopa(a);
 const MEIO=[10,14,20,33,36,40,42,46,1];
 // em que momento do ano cai cada rodada de uma liga
 function rodadasNoAno(n,W,ano){
@@ -49,7 +49,7 @@ function faseLiga(q,n){
   const N=q.length, s=q.slice().sort(forte), tam=Math.ceil(N/4), casas=[...Array(N).keys()]; let m=null,mv=1e9;
   const somas=Array.from({length:n},(_,r)=>r); // somas de restos diferentes: rodada r junta i com j quando i+j = s (mod N)
   for (let t=0;t<260&&mv>0;t++){
-    const pos=Array(N); for (let p=0;p<4;p++) emb(s.slice(p*tam,(p+1)*tam)).forEach((c,i)=>pos[(i*4+p)%N]===undefined?pos[(i*4+p)%N]=c:pos[pos.indexOf(undefined)]=c);
+    const pos=Array(N).fill(undefined); for (let p=0;p<4;p++) emb(s.slice(p*tam,(p+1)*tam)).forEach((c,i)=>pos[(i*4+p)%N]===undefined?pos[(i*4+p)%N]=c:pos[pos.indexOf(undefined)]=c);
     const de=ri(N), ss=somas.map(r=>(de+r+(r>=4?4*(1+ri(3)):0))%N); if (new Set(ss).size<n) continue;
     const rod=ss.map(z=>{ const v=new Set(), l=[]; for (const i of casas){ if (v.has(i)) continue; let j=((z-i)%N+N)%N; if (j===i) j=(i+N/2)%N; v.add(i); v.add(j); l.push([pos[i],pos[j]]); } return l; });
     const jogou=new Set(); let ruim=0; for (const l of rod) for (const [a,b] of l){ const k=Math.min(a,b)+'-'+Math.max(a,b); if (jogou.has(k)) ruim+=50; jogou.add(k); if (pais(a)===pais(b)) ruim++; }
@@ -90,7 +90,9 @@ const MONTA={
   comCampeoes(k,E){ const A=k.et[k.e-2], ca=emb(A.gr.map((_,g)=>tabela(A,g)[0].c)); E.js=semRepetir(k,ca,vivos(k),()=>0); },
   // chave fixa a partir dos grupos: 1A x 2B e assim por diante; terceiros entram onde o grupo permite
   cruzados(k,E){ const A=k.et[k.e-1]; campanha(k,A); const t=A.gr.map((_,g)=>tabela(A,g)), L='ABCDEFGHIJKL'; let te=null; if (E.ter){ const m=t.map((z,g)=>({...z[2],g})).sort(ordem).slice(0,E.ter.n); te=casar(E.mapa.flat().filter(y=>y[0]==='3').map(y=>y.slice(1)),m); }
-    let it=0; E.js=E.mapa.map(z=>z.map(y=>y[0]==='3'?te[it++]:t[L.indexOf(y[1])][+y[0]-1].c)); },
+    let it=0; E.js=E.mapa.map(z=>z.map(y=>y[0]==='3'?te[it++]:t[L.indexOf(y[1])][+y[0]-1].c)); if (E.ss.length>1) E.js=E.js.map(([a,b])=>par(k,a,b)); },
+  // os dezesseis primeiros da fase de liga: o 1º contra o 16º, o 2º contra o 15º…
+  dezesseis(k,E){ const l=campanha(k,k.et[k.e-1]).map(z=>z.c); E.js=[0,7,4,3,2,5,6,1].map(i=>[l[15-i],l[i]]); },
   // regiões: o 1º de cada tabela contra o 8º, o 2º contra o 7º…
   regioes(k,E){ const A=k.et[k.e-1]; campanha(k,A); E.js=A.gr.flatMap((_,g)=>{ const t=tabela(A,g).map(z=>z.c); return [0,3,2,1].map(i=>[t[7-i],t[i]]); }); },
   // segunda fase em grupos, como nas Copas de 1950, 1974, 1978 e 1982
@@ -140,6 +142,7 @@ const nomeCopa=p=>({BR:'Copa do Brasil','GB-ENG':'Copa da Inglaterra',ES:'Copa d
 const nomeSuper=p=>({BR:'Supercopa do Brasil','GB-ENG':'Supercopa da Inglaterra',ES:'Supercopa da Espanha',IT:'Supercopa da Itália',DE:'Supercopa da Alemanha',FR:'Supercopa da França',PT:'Supertaça de Portugal',NL:'Supercopa da Holanda',AR:'Supercopa Argentina',MX:'Supercopa do México',TR:'Supercopa da Turquia'})[x.D.paises[p]]||'Supercopa · '+x.D.nomePais(p);
 // monta todas as copas da temporada. classif traz as tabelas do ano anterior; sem ela, vale a base real de 2027
 function temporada(classif){
+  if (x.D.ultra) return ultraliga(classif);
   const g=x.G, o=g.cups=[], real=!classif&&x.D.reais?.ano===g.ano?x.D.reais:null; g.gal=g.gal||{};
   if (real) for (const id in real.camp) g.gal[id]=[[g.ano-1,real.camp[id]]];
   const ult=id=>{ const h=g.gal[id]; return h?.length?h[h.length-1][1]:null; };
@@ -178,9 +181,21 @@ function temporada(classif){
   sup('recopa','lib','sul',[S(5),S(6)],{cf:'S'}); sup('sue','ucl','uel',[S(3)],{cf:'E',neu:1});
   // Intercontinental, todo fim de ano
   if (o.some(k=>k.id==='lib')&&o.some(k=>k.id==='ucl')) o.push(nova('inter','i',NOMES.inter,.05,[mata('Primeira fase',[S(43)],'inter',{neu:1,ids:['lib','ccc','caf','acl'].map(z=>[z])}),mata('Copa Challenger',[S(44)],'chave',{neu:1}),mata('Final',[S(45)],'inter',{neu:1,so:1,ids:[['ucl']]})]));
-  if (temMundial(g.ano)){ const q=quem32(ult,F); if (q.length===32){ const f=mapa16(); o.push(nova('mundial','i',NOMES.mundial,.11,[{f:'Fase de grupos',t:'g',neu:1,cf:1,ss:MUND.slice(0,3).flat(),m:'potes'},mata('Oitavas de final',MUND[3],'cruzados',{neu:1,mapa:f}),mata('Quartas de final',MUND[4],'chave',{neu:1}),mata('Semifinal',MUND[5],'chave',{neu:1}),mata('Final',MUND[7],'chave',{neu:1})],{q})); } }
+  if (temMundial(g.ano)){ const q=quem32(ult,F); if (q.length===32) o.push(mundialDe(NOMES.mundial,q)); }
   pendentes();
 }
+// Ultraliga: a copa de todos, a supercopa, uma taça continental de cada lado do oceano, o Intercontinental e o Mundial
+function ultraliga(classif){
+  const g=x.G, o=g.cups=[], ul=x.D.ligas[0][1], tab=classif?.[0]||g.C.slice().sort((a,b)=>b.rep-a.rep).map(c=>c.i), de=cf=>tab.filter(i=>conf(i)===cf); g.gal=g.gal||{};
+  o.push(nova('N'+ul,'n','Copa Ultraliga',.014,NAC.map((s,i)=>mata(nomeFase(32>>i),[s],'sorteio',i===5?{neu:1}:{})),{p:ul,tc:'ultra',q:g.C.map(c=>c.i)}));
+  if (classif){ const a=tab[0], b=classif['N'+ul]; o.push(nova('R'+ul,'s','Supercopa Ultraliga',.015,[mata('Final',[S(2)],'fixos',{neu:1,fixos:[a,b!=null&&b!==a?b:tab[1]]})],{p:ul})); }
+  const fim=[mata('Quartas de final',QUA),mata('Semifinal',SEM),mata('Final',FIN,'chave',{neu:1})];
+  o.push(nova('lib','c','Libertadores das Lendas',.055,[{f:'Fase de grupos',t:'g',ss:GRU6,m:'potes'},mata('Oitavas de final',OIT,'cruzados',{ter:{n:4},mapa:[['2A','2C'],['1D','3BEF'],['1B','3ACD'],['1F','2E'],['1C','3ABF'],['1E','2D'],['1A','3CDE'],['2B','2F']]}),...fim],{cf:'S',d:0,q:de('S')}));
+  o.push(nova('ucl','c','Champions das Lendas',.055,[{f:'Fase de liga',t:'g',liga:1,ss:LIGA8,m:'liga'},mata('Oitavas de final',OIT,'dezesseis'),...fim.map(e=>({...e}))],{cf:'E',d:0,q:de('E')}));
+  o.push(nova('inter','i','Intercontinental das Lendas',.05,[mata('Final',[S(45)],'inter',{neu:1,ids:[['lib'],['ucl']]})]));
+  if (temMundial(g.ano)) o.push(mundialDe('Mundial das Lendas',de('S').slice(0,16).concat(de('E').slice(0,16))));
+  pendentes(); }
+const mundialDe=(n,q)=>nova('mundial','i',n,.11,[{f:'Fase de grupos',t:'g',neu:1,cf:1,ss:MUND.slice(0,3).flat(),m:'potes'},mata('Oitavas de final',MUND[3],'cruzados',{neu:1,mapa:mapa16()}),mata('Quartas de final',MUND[4],'chave',{neu:1}),mata('Semifinal',MUND[5],'chave',{neu:1}),mata('Final',MUND[7],'chave',{neu:1})],{q});
 // chave de 32 times: 1A x 2B, 1C x 2D… de um lado e o contrário do outro
 const mapa16=()=>[['1A','2B'],['1C','2D'],['1E','2F'],['1G','2H'],['1B','2A'],['1D','2C'],['1F','2E'],['1H','2G']];
 // Mundial de Clubes: campeões continentais dos últimos quatro anos e os mais fortes de cada continente

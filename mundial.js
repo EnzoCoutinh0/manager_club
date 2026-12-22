@@ -13,7 +13,8 @@ const nomeHist=c=>{ if (B) for (const k in B.nac) if (B.nac[k][1]===c) return B.
 const SEM=new Set('Angola|Cabo Verde|Camarões|Cuba|Curaçao|El Salvador|Gana|Honduras|Israel|Portugal|Trinidad e Tobago|Marrocos|Moçambique|Burkina Faso|Madagascar|Omã|Porto Rico|Luxemburgo|Chipre|Malta|Andorra|Mianmar|Singapura|Taiwan|Barbados|São Tomé e Príncipe|Montenegro|Kosovo|Hong Kong|Bangladesh|Ruanda|Uganda|Belarus|Granada|Fiji|Vanuatu'.split('|'));
 const genero=n=>SEM.has(n)?'':/^(Estados|Emirados)/.test(n)?'os':/^(Índias|Ilhas|Filipinas|Comores)/.test(n)?'as':/^(Alemanha|Macedônia|Papua|Costa|Nova|Coreia|RD |África|Arábia|União|Guiné|Bósnia|Irlanda|Sérvia|Rep)/.test(n)||/a$/.test(n)&&!/^(Quênia|Camboja|Sri)/.test(n)?'a':'o';
 const CONT={o:{o:'o ',a:'a ',os:'os ',as:'as ','':''},do:{o:'do ',a:'da ',os:'dos ',as:'das ','':'de '},no:{o:'no ',a:'na ',os:'nos ',as:'nas ','':'em '},ao:{o:'ao ',a:'à ',os:'aos ',as:'às ','':'a '},pelo:{o:'pelo ',a:'pela ',os:'pelos ',as:'pelas ','':'por '}};
-const art=(c,k)=>CONT[k][c.sg?genero(c.n):'o']+c.n, plural=c=>!!c.sg&&genero(c.n).length===2;
+const FEM=new Set('Juventus|Inter|Roma|Lazio|Fiorentina|Atalanta|Sampdoria|Udinese|Salernitana|Cremonese|Reggiana|Casertana|Sambenedettese|Carrarese|Juve Stabia|Virtus Entella|Triestina|Juventus Next Gen|Inter U23|Portuguesa|Portuguesa (RJ)|Ponte Preta|Chapecoense|Ferroviária|Inter de Limeira|Juazeirense|Real Sociedad|Real Sociedad B|Universidad Católica|Universidad Católica (EQU)|Universidad de Chile|LDU Quito|Académica|Oliveirense|Academia Puerto Cabello'.split('|'));
+const art=(c,k)=>CONT[k][c.sg?genero(c.n):FEM.has(c.nb||c.n)?'a':'o']+c.n, plural=c=>!!c.sg&&genero(c.n).length===2;
 
 // ---------- regras de cada época ----------
 // pv pontos por vitória · sb trocas · sx troca a mais na prorrogação · am amarelos para suspender · limpa quando os amarelos zeram

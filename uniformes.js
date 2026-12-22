@@ -54,8 +54,16 @@ function kitSel(c,ano,tipo){
   const s='S|'+c.sg+'|'+ano+'|'+tipo+'|'+c.uk[0].a+c.uk[1].a; let k=memo.get(s); if (k) return k; if (memo.size>6000) memo.clear();
   const t=c.uk[0]; k=pronto(tipo<2?{...c.uk[tipo]}:lum(t.a)>128?{a:'1b2130',b:t.a,m:'1b2130',cal:'1b2130',mei:'1b2130',des:0}:{a:'ffffff',b:t.a,m:'ffffff',cal:'ffffff',mei:'ffffff',des:0},s,c.k,ano<1992); memo.set(s,k); return k;
 }
+// time da Ultraliga: sempre o uniforme do ano dele. c.ks é a temporada na base; c.ku traz titular e reserva quando a base não tem
+function kitEpoca(c,tipo){
+  const s='U|'+c.i+'|'+c.n+'|'+tipo; let k=memo.get(s); if (k) return k; const H=historico({i:c.b}), l=[];
+  if (c.ku) for (const [a,b,m,cal,mei,des,c3] of c.ku) l.push({a,b,m,cal,mei,des,c:c3}); else { const e=H.find(e=>e.ano===c.ks)||H[H.length-1]; if (e) l.push(...e.k.slice(0,3)); }
+  if (!l[0]) return estimado(c,c.era,tipo); const casa=l[0], fora=tipo===2?kitEpoca(c,1):null, serve=q=>q&&dist(q.a,casa.a)>95&&(!fora||dist(q.a,fora.a)>70);
+  if (tipo&&!serve(l[tipo])){ const perto=H.filter(e=>Math.abs(e.ano-c.era)<12).sort((a,b)=>Math.abs(a.ano-c.era)-Math.abs(b.ano-c.era)).flatMap(e=>[e.k[tipo],e.k[3-tipo]]).find(serve); l[tipo]=perto||(a=>({a,b:casa.a,m:a,cal:a,mei:a,des:0}))(['ffffff','16181d','8f979c'].find(a=>serve({a}))||'16181d'); }
+  k=pronto({...l[tipo]},s,c.k,c.era<1992); memo.set(s,k); return k;
+}
 function kit(c,ano,tipo=0){
-  if (c.uk) return kitSel(c,ano,tipo);
+  if (c.uk) return kitSel(c,ano,tipo); if (c.ks||c.ku) return kitEpoca(c,tipo);
   const s=c.n+'|'+(c.i??'')+'|'+ano+'|'+tipo; let k=memo.get(s); if (k) return k; if (memo.size>6000) memo.clear();
   const H=historico(c), at=H[0]?.ano===ANO0?H[0]:null;
   k=ano<=ANO0&&at?.k[tipo]?pronto(at.k[tipo],s):H.some(e=>e.k[0])?futuro(c,ano,tipo,H,s):estimado(c,ano,tipo); memo.set(s,k); return k;

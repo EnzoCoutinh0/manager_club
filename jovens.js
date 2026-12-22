@@ -1,13 +1,13 @@
 // Sub-20: elenco próprio, liga com tabela e rodada toda semana, evolução e subida ao profissional.
 'use strict';
 const JOVENS = x => {
-const {R,ri,rr,pick,clamp,hash,msg,emb,POS,SETOR,nomeDe,D}=x, G=()=>x.G, meu=()=>x.meu(), C=i=>x.G.C[i];
+const {R,ri,rr,pick,clamp,hash,msg,emb,POS,SETOR,nomeDe}=x, G=()=>x.G, meu=()=>x.meu(), C=i=>x.G.C[i];
 const idade=j=>G().ano-j.by, POSS=[0,1,2,2,3,4,5,5,6,7,8,9,10,11,11], LIN=[0,1,2,2,3,4,5,8,9,10,11];
 // força média da base de um clube: o tamanho do clube e, no seu, o nível das categorias de base
-const nivel=c=>clamp(c.rep*.52+22+(c.sel?(G().estr.base-2.5)*2.2:0),38,68);
+const nivel=c=>clamp(c.rep*(x.D.ultra?.58:.52)+22+(c.sel?(G().estr.base-2.5)*2.2:0),38,x.D.ultra?76:68);
 // acima de 80 o teto fica cada vez mais raro: um 90 aparece poucas vezes numa carreira
 const potencial=v=>Math.round(clamp(v>80?80+(v-80)*.62:v,50,95));
-function garoto(c,pos,id){ const g=G(), b=c.sel?g.estr.base:clamp(Math.round((c.rep-50)/9),1,5), by=g.ano-id, na=x.pais(c), n=++g.sub.nid, o=clamp(nivel(c)+rr(-9,4)-(18-id)*2.2,32,72); return {n:nomeDe(na,n*37+c.i,by),na,p:pos,by,o:Math.round(o*10)/10,pt:potencial(o+rr(5,18)+b*1.1+(R()<.05+b*.008?8:0)),ft:R()<.24?1:R()<.08?2:0,j:0,g:0,as:0,id:n}; }
+function garoto(c,pos,id){ const g=G(), b=c.sel?g.estr.base:clamp(Math.round((c.rep-50)/9),1,5), by=g.ano-id, na=x.pais(c), n=++g.sub.nid, o=clamp(nivel(c)+rr(-9,4)-(18-id)*2.2,32,x.D.ultra?80:72); return {n:nomeDe(na,n*37+c.i,by),na,p:pos,by,o:Math.round(o*10)/10,pt:potencial(o+rr(5,18)+b*1.1+(R()<.05+b*.008?8:0)),ft:R()<.24?1:R()<.08?2:0,j:0,g:0,as:0,id:n}; }
 function criar(){ const g=G(), c=meu(); g.sub={nid:(g.ano-2026)*1e4+(g.sub?.nid||0)%1e4,e:[],tit:[]}; for (const p of POSS.concat([2,5,8])) g.sub.e.push(garoto(c,p,16+ri(4))); liga(); }
 // dez clubes: os mais fortes da sua liga e o seu
 function liga(){ const g=G(), c=meu(), l=g.L[c.l].c.filter(i=>i!==c.i).sort((a,b)=>C(b).rep-C(a).rep).slice(0,13), o=emb(l).slice(0,9).concat(c.i); while (o.length<10) o.push(pick(g.C.filter(k=>!o.includes(k.i)&&Math.abs(k.rep-c.rep)<12)).i); g.sub.c=o; g.sub.f=o.map(i=>Math.round((nivel(C(i))+rr(-3,3))*10)/10); g.sub.t=o.map(()=>[0,0,0,0,0,0]); g.sub.r=0; g.sub.ult=null; const n=o.length; g.sub.fx=[]; const b=emb(o.map((_,i)=>i)); for (let r=0;r<n-1;r++){ const q=[]; for (let i=0;i<n/2;i++) q.push(r%2?[b[n-1-i],b[i]]:[b[i],b[n-1-i]]); g.sub.fx.push(q); b.splice(1,0,b.pop()); } g.sub.fx.push(...g.sub.fx.map(q=>q.map(([h,a])=>[a,h]))); }

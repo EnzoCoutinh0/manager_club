@@ -1,7 +1,7 @@
 // Vestiário: personalidade, moral, conversas, promessas e quem força a saída.
 'use strict';
 const GRUPO = x => {
-const {R,ri,rr,pick,clamp,hash,idade,valor,msg,noticia,dm}=x, G=()=>x.G, meu=()=>x.meu(), P=i=>x.G.P[i];
+const {R,ri,rr,pick,clamp,hash,idade,valor,msg,noticia,dm,art}=x, G=()=>x.G, meu=()=>x.meu(), P=i=>x.G.P[i];
 const nome = p => p.n;
 // A personalidade é sorteada pelo jogo a partir do nome e do ano de nascimento: a mesma pessoa tem sempre a mesma.
 // [nome, o que muda, moral no banco, oscilação da moral, treino, cartões, recuperação, pedida salarial, liderança]
@@ -31,9 +31,9 @@ function semana(){ const g=G(), c=meu(), ag=x.semAbs();
     if (p.sai){ if (p.mo>=62){ delete p.sai; p.lst=0; p.ins=0; msg('elenco',p.n+' desistiu de sair','O ambiente melhorou e ele quer ficar.',{p:i}); } continue; }
     if (p.ins>=10) exigir(p); else if (p.ins===3) conversa(p); } }
 function conversa(p){ msg('elenco',p.n+' quer conversar',`Ele está insatisfeito há 3 semanas${p.o>meu().rep?' e acha que merece mais jogos':''}. Se nada mudar, vai pedir para sair.`,{p:p.i,ev:'conv',pare:1}); }
-function exigir(p){ p.sai=1; p.lst=1; muda(p,-4); msg('elenco',p.n+' exige sair',`Ele não quer mais jogar pelo ${meu().n} e foi para a lista de venda. Se não for vendido até o fim da janela, força a saída por 60% do valor.`,{p:p.i,pare:1}); const am=meu().e.map(P).filter(q=>q!==p&&q.na===p.na); if (lider(p)>=70) meu().e.forEach(i=>i!==p.i&&muda(P(i),-2)); else am.slice(0,4).forEach(q=>muda(q,-2)); }
+function exigir(p){ p.sai=1; p.lst=1; muda(p,-4); msg('elenco',p.n+' exige sair',`Ele não quer mais jogar ${art(meu(),'pelo')} e foi para a lista de venda. Se não for vendido até o fim da janela, força a saída por 60% do valor.`,{p:p.i,pare:1}); const am=meu().e.map(P).filter(q=>q!==p&&q.na===p.na); if (lider(p)>=70) meu().e.forEach(i=>i!==p.i&&muda(P(i),-2)); else am.slice(0,4).forEach(q=>muda(q,-2)); }
 // prazo final da janela: quem exigiu sair vai embora mesmo
-function fimDaJanela(){ for (const i of meu().e.slice()){ const p=P(i); if (!p.sai||meu().e.length<=15) continue; const c=x.compradorPara(p,-9,14); if (!c) continue; const v=Math.round(valor(p)*.6/1e3)*1e3; x.vender(p,c.i,v); msg('elenco',p.n+' forçou a saída',`Ele fechou com o ${c.n} por ${dm(v)}, 60% do valor de mercado.`,{p:i,pare:1}); } }
+function fimDaJanela(){ for (const i of meu().e.slice()){ const p=P(i); if (!p.sai||meu().e.length<=15) continue; const c=x.compradorPara(p,-9,14); if (!c) continue; const v=Math.round(valor(p)*.6/1e3)*1e3; x.vender(p,c.i,v); msg('elenco',p.n+' forçou a saída',`Ele fechou com ${art(c,'o')} por ${dm(v)}, 60% do valor de mercado.`,{p:i,pare:1}); } }
 // no fim da temporada, quem ainda está em guerra com o clube rompe o contrato
 function fimDoAno(){ const o=[]; for (const i of meu().e.slice()){ const p=P(i); if (p.sai){ x.mover(p,-1); o.push(p.n+' (rompeu o contrato)'); } } return o; }
 

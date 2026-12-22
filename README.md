@@ -51,6 +51,15 @@ Depois abra `http://localhost:8000`. Abrir o `index.html` com dois cliques não 
 - Ou escolha um dos 765 técnicos reais, dos históricos aos atuais e aos das Copas, 746 deles com foto.
 - O visual pode mudar no meio da carreira.
 
+**Ultraliga**
+
+- 50 times que fizeram história numa liga só, do Real Madrid de 1960 ao Paris Saint-Germain de 2025: Flamengo de 1981 e de 2019, Santos de Pelé, Real Madrid de Di Stéfano, Barcelona de Messi e muitos outros. Todos contra todos em 49 rodadas, para começar a carreira com o que você quiser.
+- 1.033 jogadores reais, cada um com o clube e o ano dele, e mais 939 lendas sem clube para contratar. 1.507 têm foto.
+- Uniformes, estádio, técnico, números e história de cada time na época dele.
+- Copa Ultraliga, Supercopa, Libertadores ou Champions das Lendas e a decisão intercontinental.
+- 270 finais que aconteceram de verdade entre esses clubes aparecem antes do jogo, da Copa do Rei de 1936 às decisões de 2026, e cada time vencido cola uma figurinha no álbum.
+- Quem encerra a carreira volta garoto no ano seguinte.
+
 **Copas do Mundo**
 
 - As 23 edições de 1930 a 2026 e a de 2030, para dirigir qualquer seleção do primeiro jogo à final.
@@ -118,6 +127,7 @@ Este repositório só tem código e dados livres. Ficam de fora os escudos dos c
 | `selecao.js`, `selecao_telas.js` | Seleção dentro da carreira: convites, candidatura, convocação e a Copa na pausa das ligas |
 | `cartazes.js` | Cartazes desenhados para cada Copa |
 | `tecnico.js`, `tecnico_telas.js` | Desenho dos treinadores, com rosto, cabelo e roupa, e a tela para criar o seu ou escolher um real |
+| `ultra.js`, `ultra_telas.js` | Ultraliga: a liga dos times históricos, o mercado das lendas e as telas dela |
 | `campo.js` | Partida jogável: física, passes, goleiros e inteligência dos times |
 | `corpo.js` | Desenho dos jogadores: corpo, movimentos, uniforme e cabelo |
 | `cena.js` | Desenho do estádio: gramado, torcida, bancos, placas e clima |
@@ -135,6 +145,7 @@ Este repositório só tem código e dados livres. Ficam de fora os escudos dos c
 | `desenhos.json` | Onde está o desenho de cada uniforme nas folhas `img/u*.webp` |
 | `creditos_uniformes.json` | Autor, licença e arquivo original de cada desenho |
 | `tecnicos.json`, `creditos_tecnicos.json` | Técnicos reais, e autor, licença e arquivo original de cada retrato |
+| `ultra.json`, `creditos_ultra.json` | Times históricos, lendas e finais entre os clubes, e autor, licença e arquivo original de cada foto |
 | `sons.json`, `som/` | Gravações cortadas em trechos e juntas em pacotes MP3 |
 | `creditos_sons.json` | Autor, licença e página original de cada gravação |
 | `copas.json` | Elencos, técnicos, jogos, estádios e cores das Copas do Mundo |

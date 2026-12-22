@@ -12,6 +12,8 @@
 | Uniformes das seleções (`img/un*.webp`) | [Wikimedia Commons](https://commons.wikimedia.org/wiki/Category:Football_kits), 811 desenhos de 174 autores | A de cada desenho, listada em `creditos_kits.json` |
 | Técnicos (`tecnicos.json`) | Listas próprias, Wikipédia em [inglês](https://en.wikipedia.org/) e [Wikidata](https://www.wikidata.org/) | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) (Wikidata: [CC0](https://creativecommons.org/publicdomain/zero/1.0/)) |
 | Retratos dos técnicos (`img/tc*.webp`) | [Wikimedia Commons](https://commons.wikimedia.org/), 511 fotos de 348 autores | A de cada foto, listada em `creditos_tecnicos.json` |
+| Ultraliga (`ultra.json`) | Wikipédia em [inglês](https://en.wikipedia.org/), páginas dos clubes, das temporadas e das finais, e [Wikidata](https://www.wikidata.org/) | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) (Wikidata: [CC0](https://creativecommons.org/publicdomain/zero/1.0/)) |
+| Fotos das lendas (`img/ul*.webp`) | [Wikimedia Commons](https://commons.wikimedia.org/), 293 fotos de 208 autores | A de cada foto, listada em `creditos_ultra.json` |
 | Sons (`som/*.mp3`) | [Freesound](https://freesound.org/) e [Wikimedia Commons](https://commons.wikimedia.org/), 100 gravações de 53 autores | A de cada gravação (CC0, CC BY e CC BY-SA), na [lista abaixo](#sons) |
 | Bandeiras (`bandeiras.json`) | [country-flag-icons](https://www.npmjs.com/package/country-flag-icons) | [MIT](licencas/country-flag-icons.txt) |
 | Fonte Archivo | [Google Fonts](https://fonts.google.com/specimen/Archivo) | [SIL Open Font License 1.1](https://openfontlicense.org/) |
@@ -24,13 +26,17 @@ Essas licenças tratam do direito do fotógrafo. A imagem de cada jogador contin
 
 Em `creditos.json`, a posição na lista é a posição da foto nas folhas, da esquerda para a direita e de cima para baixo, com 100 fotos por folha. `f` é o arquivo no Commons, `a` aponta para o autor em `au` e `l` aponta para a licença em `li`.
 
-As fotos das Copas e dos técnicos seguem o mesmo esquema em `creditos_copas.json` e `creditos_tecnicos.json`, com 400 por folha.
+As fotos das Copas e dos técnicos seguem o mesmo esquema em `creditos_copas.json` e `creditos_tecnicos.json`, com 400 por folha. As das lendas estão em `creditos_ultra.json`, com 324 por folha, e parte delas é a mesma foto das Copas.
 
 ## Copas do Mundo
 
 Elencos, técnicos, grupos, datas, estádios e resultados são reais. A força de cada jogador é uma conta do jogo, feita com a carreira, as Copas que disputou e a campanha da seleção. Os cartazes são desenhos próprios: os cartazes, mascotes, bolas e marcas oficiais das Copas têm dono e não estão aqui. O projeto não tem ligação com a FIFA nem com as federações.
 
 As seleções aparecem com a bandeira atual do país. As bandeiras de países que não existem mais, como União Soviética e Iugoslávia, foram desenhadas para o jogo.
+
+## Ultraliga
+
+Elencos, técnicos, estádios e finais são reais. A força de cada jogador é uma conta do jogo, feita com a carreira dele e a campanha do time. Os uniformes de época usam os desenhos livres dos clubes. Quando não há desenho da temporada certa, o jogo pinta um modelo com as cores que o time usava.
 
 ## Uniformes
 
@@ -155,6 +161,6 @@ Em `creditos_sons.json`, cada linha é `[título, autor, licença, endereço da 
 
 ## Dados
 
-As cores dos uniformes foram lidas dos próprios desenhos. Os dados dos jogadores foram combinados entre as línguas e receberam força, potencial e valores calculados pelo jogo. `kits.json`, `desenhos.json`, `clubes.json` e `jogadores_livres.json` seguem a licença da fonte, CC BY-SA 4.0.
+As cores dos uniformes foram lidas dos próprios desenhos. Os dados dos jogadores foram combinados entre as línguas e receberam força, potencial e valores calculados pelo jogo. `kits.json`, `desenhos.json`, `clubes.json`, `ultra.json` e `jogadores_livres.json` seguem a licença da fonte, CC BY-SA 4.0.
 
 Nomes de clubes, ligas e bancos aparecem só como referência. O projeto não tem ligação com eles, e as condições dos bancos no jogo são inventadas.

@@ -1,8 +1,8 @@
 // Negócios do clube: jogadores seus emprestados, troca na proposta, bônus e revenda, opção de compra, favoritos, teto salarial e relatório de um jogador.
 'use strict';
 const NEGOCIOS = x => {
-const {R,ri,rr,pick,clamp,hash,idade,valor,msg,noticia,dm,caixa,salBase,semAbs,mover,dom,D}=x, G=()=>x.G, meu=()=>x.meu(), P=i=>x.G.P[i], C=i=>x.G.C[i];
-const mil=v=>Math.round(v/1e3)*1e3, conf=c=>x.D.conf[G().L[c.l].p], pais=c=>G().L[c.l].p;
+const {R,ri,rr,pick,clamp,hash,idade,valor,msg,noticia,dm,caixa,salBase,semAbs,mover,dom,art,Art,D}=x, G=()=>x.G, meu=()=>x.meu(), P=i=>x.G.P[i], C=i=>x.G.C[i];
+const mil=v=>Math.round(v/1e3)*1e3, conf=c=>x.D.conf[G().L[c.l].p], pais=c=>x.paisC(c);
 
 // ---------- emprestar jogadores seus ----------
 const PAPEL=['Titular','Rodízio','Reserva'];
@@ -23,10 +23,10 @@ const valorTroca=(q,ci)=>{ const d=C(ci).rep-q.o; return mil(valor(q)*(d>7?.3:d>
 const extras=(p,q)=>(q.tr||[]).reduce((s,i)=>s+(P(i)?.c===G().eu.c?valorTroca(P(i),p.c):0),0)+(q.bon||0)*.6+(q.rev||0)*valor(p)*.55;
 const vale=(p,q)=>q.v/(q.n>1?1.05:1)+extras(p,q);
 // depois da compra: entrega os jogadores da troca e guarda as cláusulas
-function aoComprar(p,q,de){ const g=G(); for (const i of q.tr||[]){ const t=P(i); if (!t||t.c!==g.eu.c||de<0) continue; mover(t,de); t.ce=g.ano+2+ri(2); g.trans.unshift([g.ano,g.sem,'-',t.n,C(de).n+' (troca)',0]); noticia(`${t.n} vai para o ${C(de).n} na troca por ${p.n}.`); }
+function aoComprar(p,q,de){ const g=G(); for (const i of q.tr||[]){ const t=P(i); if (!t||t.c!==g.eu.c||de<0) continue; mover(t,de); t.ce=g.ano+2+ri(2); g.trans.unshift([g.ano,g.sem,'-',t.n,C(de).n+' (troca)',0]); noticia(`${t.n} vai para ${art(C(de),'o')} na troca por ${p.n}.`); }
   if (q.bon) g.bon.push({p:p.i,v:q.bon,c:de}); if (q.rev) g.rev[p.i]={pct:q.rev,c:de}; }
 // venda de um jogador seu: paga a parte prometida ao antigo clube
-function aoVender(p,v){ const g=G(), r=g.rev[p.i]; g.bon=g.bon.filter(b=>b.p!==p.i); if (!r) return 0; delete g.rev[p.i]; const t=mil(v*r.pct); if (t) caixa(-t,`Parte do ${C(r.c)?.n||'antigo clube'} na venda: ${p.n}`); return t; }
+function aoVender(p,v){ const g=G(), r=g.rev[p.i]; g.bon=g.bon.filter(b=>b.p!==p.i); if (!r) return 0; delete g.rev[p.i]; const t=mil(v*r.pct); if (t) caixa(-t,`Parte ${C(r.c)?art(C(r.c),'do'):'do antigo clube'} na venda: ${p.n}`); return t; }
 // jogador que você vendeu com parte da revenda e que trocou de clube outra vez
 function revenda(p,v){ const g=G(), k=g.rvd.findIndex(r=>r.p===p.i); if (k<0||!(v>0)) return; const r=g.rvd.splice(k,1)[0], t=mil(v*r.pct); caixa(t,'Parte da revenda: '+p.n); msg('mercado',`${p.n} rendeu mais ${dm(t)}`,`Ele foi vendido por ${dm(v)} e você tinha direito a ${Math.round(r.pct*100)}%.`,{p:p.i,pare:1}); }
 
@@ -37,8 +37,8 @@ function exercer(p,w,anos){ const g=G(), o=g.opc[p.i]; if (!o||p.c!==g.eu.c||g.c
 // ---------- favoritos ----------
 const favorito=i=>(G().fav||[]).includes(i);
 function favoritar(i){ const g=G(); g.fav=favorito(i)?g.fav.filter(z=>z!==i):[...(g.fav||[]),i].slice(-60); return favorito(i); }
-function aoMover(p,de,para){ const g=G(); if (!g.fav?.length||!favorito(p.i)||para===g.eu.c||de===g.eu.c||g.sem===0&&g.dia===0&&para>=0&&p.par===para) return; msg('fav',para>=0?`${p.n} foi para o ${C(para).n}`:para===-1?`${p.n} está sem clube`:`${p.n} se aposentou`,para===-1?'Ele está na sua lista de favoritos e pode assinar sem custo.':'Ele está na sua lista de favoritos.',{p:p.i,...(para===-1?{pare:1}:{})}); }
-function avisosFav(){ const g=G(); if (!g.fav?.length) return; const jan=x.janela(); for (const i of g.fav){ const p=P(i); if (!p||p.c<0||p.c===g.eu.c) continue; if (jan&&R()<.05&&p.ce<=g.ano&&!p.fv){ p.fv=1; msg('fav',`${p.n} tem contrato até o fim do ano`,`O ${C(p.c).n} aceita menos agora: ${dm(x.pedida(p))}.`,{p:i}); } } }
+function aoMover(p,de,para){ const g=G(); if (!g.fav?.length||!favorito(p.i)||para===g.eu.c||de===g.eu.c||g.sem===0&&g.dia===0&&para>=0&&p.par===para) return; msg('fav',para>=0?`${p.n} foi para ${art(C(para),'o')}`:para===-1?`${p.n} está sem clube`:`${p.n} se aposentou`,para===-1?`Ele está na sua lista de favoritos e ${x.UL.taxa(p)?'só paga a taxa da liga':'pode assinar sem custo'}.`:'Ele está na sua lista de favoritos.',{p:p.i,...(para===-1?{pare:1}:{})}); }
+function avisosFav(){ const g=G(); if (!g.fav?.length) return; const jan=x.janela(); for (const i of g.fav){ const p=P(i); if (!p||p.c<0||p.c===g.eu.c) continue; if (jan&&R()<.05&&p.ce<=g.ano&&!p.fv){ p.fv=1; msg('fav',`${p.n} tem contrato até o fim do ano`,`${Art(C(p.c),'o')} aceita menos agora: ${dm(x.pedida(p))}.`,{p:i}); } } }
 
 // ---------- teto salarial ----------
 const cem=v=>Math.round(v/100)*100;
@@ -52,7 +52,7 @@ function observar(p){ const g=G(); if (g.olh.length>=3||g.cx<custoObs()||g.vis[p
 
 // ---------- toda semana ----------
 function semana(){ const g=G(); avisosFav();
-  for (const b of g.bon.slice()){ const p=P(b.p); if (!p||p.c!==g.eu.c){ g.bon.splice(g.bon.indexOf(b),1); continue; } if ((p.jc||0)>=20){ g.bon.splice(g.bon.indexOf(b),1); caixa(-b.v,'Bônus por 20 jogos: '+p.n); msg('mercado','Bônus pago por '+p.n,`Ele chegou a 20 jogos e o ${C(b.c)?.n||'antigo clube'} recebeu ${dm(b.v)}.`,{p:p.i}); } }
+  for (const b of g.bon.slice()){ const p=P(b.p); if (!p||p.c!==g.eu.c){ g.bon.splice(g.bon.indexOf(b),1); continue; } if ((p.jc||0)>=20){ g.bon.splice(g.bon.indexOf(b),1); caixa(-b.v,'Bônus por 20 jogos: '+p.n); msg('mercado','Bônus pago por '+p.n,`Ele chegou a 20 jogos e ${C(b.c)?art(C(b.c),'o'):'o antigo clube'} recebeu ${dm(b.v)}.`,{p:p.i}); } }
   if (x.janela()) for (const r of g.rvd.slice()){ const p=P(r.p); if (!p||p.c<0){ g.rvd.splice(g.rvd.indexOf(r),1); continue; } if (R()<.02&&p.par<0&&p.c!==g.eu.c){ const c=x.compradorPara(p,-4,10); if (c){ const v=mil(valor(p)*rr(.95,1.3)); noticia(`${c.n} contrata ${p.n} (${C(p.c).n}) por ${dm(v)}.`); mover(p,c.i); p.ce=g.ano+2+ri(3); revenda(p,v); } } }
   if (g.sem%12===0&&g.sem&&g.sem<44){ const l=Object.keys(g.fora).map(i=>[P(i),g.fora[i]]).filter(z=>z[0]&&C(z[0].c)); if (l.length) msg('elenco','Como estão os emprestados',l.map(([p,f])=>`${p.n} (${C(p.c).n}): ${Math.max(0,p.j-f.j)} jogos, ${Math.max(0,p.g-f.g)} gols`).join('. ')+'.'); }
   if (g.sem===40) for (const i in g.opc){ const p=P(i); if (p?.c===g.eu.c) msg('mercado',`A opção de compra de ${p.n} está acabando`,`Você pode comprar por ${dm(g.opc[i].v)} até o fim da temporada, na ficha dele.`,{p:p.i,pare:1}); }
