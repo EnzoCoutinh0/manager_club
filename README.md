@@ -24,6 +24,8 @@ Depois abra `http://localhost:8000`. Abrir o `index.html` com dois cliques não 
 - Negociação de jogadores com proposta, contraproposta, salário e multa rescisória.
 - Transfer ban, empréstimos em bancos e investimentos.
 - Partida jogável em pixel art, no teclado ou no celular.
+- Som de estádio gravado de verdade: apito, chute, rede, trave e torcida. 26 clubes têm cantos gravados com a própria torcida: Flamengo, Vasco da Gama, Atlético-MG, Southampton, Brentford, Benfica, Cambuur, RB Leipzig, Aris, Copenhague, Viking, River Plate, Fenerbahçe, Belgrano, Chelsea, Feyenoord, Portland, Boca Juniors, Union Berlin, New York Red Bulls, Strasbourg, 1. FC Saarbrücken, Lech, Pumas UNAM, Toluca e Real Madrid. Nos outros toca a torcida do país ou da região.
+- Áudio seu na torcida de qualquer clube, na tela do clube. O arquivo fica só no aparelho.
 - Uniformes desenhados como são na vida real, com camisa, calção e meia: 3.932 de 2026/27 e 25.162 de temporadas passadas, desde 1990.
 - Uniformes novos a cada temporada. O jogo olha o que o clube já vestiu, escolhe um entre 600 modelos reais e pinta com as cores dele. De vez em quando o clube relança um uniforme antigo.
 - Salvamento automático no aparelho.
@@ -61,7 +63,8 @@ Este repositório só tem código e dados livres. Ficam de fora os escudos dos c
 |---|---|
 | `motor.js` | Regras: calendário, mercado, treino, finanças e simulação dos jogos |
 | `campo.js` | Partida jogável: física, passes, goleiros e inteligência dos times |
-| `jogar.js` | Desenho da partida, teclado, toque e som |
+| `jogar.js` | Desenho da partida, teclado e toque |
+| `som.js` | Som da partida: torcida, cantos e lances |
 | `telas.js` | Telas do jogo |
 | `uniformes.js` | Pintura e criação dos uniformes |
 | `elencos.js` | Jogadores fictícios para completar clubes |
@@ -72,6 +75,8 @@ Este repositório só tem código e dados livres. Ficam de fora os escudos dos c
 | `kits.json` | Cores e estilo dos uniformes por temporada |
 | `desenhos.json` | Onde está o desenho de cada uniforme nas folhas `img/u*.webp` |
 | `creditos_uniformes.json` | Autor, licença e arquivo original de cada desenho |
+| `sons.json`, `som/` | Gravações cortadas em trechos e juntas em pacotes MP3 |
+| `creditos_sons.json` | Autor, licença e página original de cada gravação |
 | `bandeiras.json` | Bandeiras |
 
 Os créditos e as licenças estão em [CREDITOS.md](CREDITOS.md).
