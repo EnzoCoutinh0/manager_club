@@ -1,6 +1,6 @@
 # Modo Carreira
 
-Jogo de futebol em que você é o treinador. Roda no navegador, sem instalar nada.
+Jogo de futebol em que você é o treinador do clube ou um dos jogadores. Roda no navegador, sem instalar nada.
 
 Você escolhe um clube, monta o time, treina, negocia, pega empréstimo e joga as partidas controlando os jogadores.
 
@@ -49,6 +49,15 @@ Depois abra `http://localhost:8000`. O servidor só precisa do [Node](https://no
 - Elenco à escolha: ficar com o do clube que sai, montar com jogadores reais sem clube, só jovens, equilibrado ou de veteranos, com a força que você quiser.
 - O clube criado também joga a partida rápida e a partida contra um amigo.
 - Uniformes novos podem ser desenhados em qualquer temporada, para qualquer clube que você dirige.
+
+**Carreira de jogador**
+
+- Crie um jogador com nome, país, posição, altura, pé bom, aparência e número, escolha onde ele começa e controle só ele em campo: peça a bola, se posicione e cumpra os pedidos do técnico em cada partida.
+- Vaga no time conquistada na confiança do técnico, com titulares, banco e jogos assistidos de fora. O grupo e a torcida também têm opinião sobre você.
+- Treino da semana com foco e ritmo, evolução por atributo, lesões, conversas com o técnico, entrevistas, patrocínio e o que fazer com o dinheiro.
+- Propostas de clubes que podem pagar, renovação, empréstimo, clube dos sonhos e janela de transferências em cada temporada.
+- Convocação para a seleção, Copa do Mundo com o seu jogador, prêmios do ano e recordes.
+- Despedida no fim da carreira e convites dos ex-clubes para voltar como treinador.
 
 **Elenco**
 
@@ -217,6 +226,7 @@ Este repositório só tem código e dados livres. Ficam de fora os escudos dos c
 | `telas.js`, `vida_telas.js` | Telas do jogo |
 | `uniformes.js` | Pintura e criação dos uniformes |
 | `fundar.js`, `fundar_telas.js` | Clube criado por você: vaga na liga, elenco, uniformes desenhados, e as telas de criação |
+| `jogador.js`, `jogador_telas.js`, `craque_telas.js` | Carreira de jogador: vaga no time, confiança do técnico, evolução, propostas e seleção, com as telas de criação e do dia a dia |
 | `brasao.js`, `simbolos.json` | Escudo montado por peças, e o traço de cada símbolo |
 | `elencos.js` | Jogadores fictícios para completar clubes |
 | `jogadores_livres.json` | Jogadores reais |

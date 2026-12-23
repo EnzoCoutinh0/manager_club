@@ -11,22 +11,28 @@ function dados(fotos,caras){ if (fotos){ LK=fotos.l||''; ALT=fotos.h||''; } if (
 
 // ---------- como a pessoa é ----------
 const lido=(t,p)=>{ const n=parseInt(t[4]||'6',36)||0; return ROSTO.detalhes({pe:+t[0],es:parseInt(t[1],36)-10,ca:+t[2],ba:+t[3],fx:n%6,so:Math.floor(n/6)%3,fa:n>17?t[4]<'a'?1:2:0},p.n); };
+// o craque da carreira de jogador leva a aparência na própria carreira. Depois que ele para, ela fica em G.jgf
+const doCraque=p=>{ const g=MC.G, j=g?.jg&&p&&g.P[g.jg.p]===p?g.jg:g?.jgf&&p&&g.P[g.jgf.p]===p&&g.jgf.n===p.n?g.jgf:null; return j?.v?j:null; };
+// a aparência montada no criador: o que a pessoa escolheu (olhos e nariz também) vale sobre o que sairia do nome
+const montada=(v,n)=>{ const r=ROSTO.detalhes({...v,cb:undefined},n); for (const k of ['ol','nz','bo','id']) if (v[k]!=null) r[k]=v[k]; return r; };
 const PELE5=[1,3,4,6,7], CAB4=[0,1,2,4], ANTIGO=[0,22,8,19,0,2,22,10];
 const mundoReal=p=>!(p.y||p.pi!=null||p.i<0||MC.D.ultra);
 function sorteada(p){ const c=MC.D.paises[p.na], s=NAC[c]||(c?.[0]==='x'?NAC.IT:'')||'', q=ROSTO.semente('a'+p.n), l=[]; for (let k=0;k<s.length;k+=4) l.push(s.substr(k,4)); let v;
   if (p.tn!=null){ const pe=PELE5[Math.floor(p.tn/10)]??2, m=l.filter(t=>Math.abs(+t[0]-pe)<2); v=ROSTO.sorteio(p.n,m); v.pe=pe; v.ca=pe>4?0:CAB4[p.tn%10]??0; } else v=ROSTO.sorteio(p.n,l);
   const by=nasceu(p); if (by&&by<1966){ v.es=ANTIGO[q(8)]; v.ba=by<1935?(q(9)?0:4):[0,0,0,1,4,0][q(6)]; v.fa=0; if (v.ca>4&&v.ca<8) v.ca=2; } else if (p.y&&v.ba>1) v.ba=q(3)?0:1; delete v.cb; return ROSTO.detalhes(v,p.n); }
+// um rosto comum em um país, para o criador de jogador
+const doPais=(n,na)=>{ const s=NAC[MC.D.paises[na]]||'', l=[]; for (let k=0;k<s.length;k+=4) l.push(s.substr(k,4)); return ROSTO.sorteio(n,l); };
 // altura de verdade quando se sabe; senão, uma comum para a posição
-function altura(p){ const a=(p.ui!=null?HU.charCodeAt(p.ui):p.pi>=0?HC.charCodeAt(p.pi):p.oa?HU.charCodeAt(p.i):mundoReal(p)?ALT.charCodeAt(p.fj??p.i):0)-48; if (a>0&&a<70) return 150+a; const q=ROSTO.semente('h'+p.n), s=p.p?.[0]??6; return s===0?186+q(10):s===2?182+q(11):s===11?178+q(14):171+q(15); }
+function altura(p){ const cq=doCraque(p); if (cq?.alt) return cq.alt; const a=(p.ui!=null?HU.charCodeAt(p.ui):p.pi>=0?HC.charCodeAt(p.pi):p.oa?HU.charCodeAt(p.i):mundoReal(p)?ALT.charCodeAt(p.fj??p.i):0)-48; if (a>0&&a<70) return 150+a; const q=ROSTO.semente('h'+p.n), s=p.p?.[0]??6; return s===0?186+q(10):s===2?182+q(11):s===11?178+q(14):171+q(15); }
 // quem mudou de visual ao longo da carreira aparece como era naquela Copa ou naquele time histórico
 const naEpoca=p=>{ const a=p.oa||(p.pi!=null?p.ce:0), l=a&&KE[chave(p)]; return l&&l.find(x=>a<=x[0])?.[1]; };
-function look(p){ let v=guarda.get(p); if (v) return v; const m=meus[chave(p)], ep=m?null:naEpoca(p);
-  if (m) v=ROSTO.detalhes({...m},p.n); else if (ep) v=lido(ep,p); else { const n=p.fc==null?u.nFoto(p):null, t=p.fc>=u.FUL?LU.substr((p.fc-u.FUL)*5,5):p.fc!=null?LC.substr(p.fc*5,5):n!=null?LK.substr(n*5,5):''; v=t.length===5&&t[0]!=='-'?lido(t,p):KN[chave(p)]?lido(KN[chave(p)],p):sorteada(p); }
+function look(p){ let v=guarda.get(p); if (v) return v; const cq=doCraque(p), m=meus[chave(p)], ep=m?null:naEpoca(p);
+  if (cq) v=montada(cq.v,p.n); else if (m) v=ROSTO.detalhes({...m},p.n); else if (ep) v=lido(ep,p); else { const n=p.fc==null?u.nFoto(p):null, t=p.fc>=u.FUL?LU.substr((p.fc-u.FUL)*5,5):p.fc!=null?LC.substr(p.fc*5,5):n!=null?LK.substr(n*5,5):''; v=t.length===5&&t[0]!=='-'?lido(t,p):KN[chave(p)]?lido(KN[chave(p)],p):sorteada(p); }
   v.al=altura(p); guarda.set(p,v); return v; }
 
 // ---------- retrato desenhado ----------
 const cvs=document.createElement('canvas');
-function desenho(v,k,o,perto){ const q=[perto?1:0,v.pe,v.ca,v.es,v.ba,v.ol,v.so,v.fx,v.nz,v.bo,v.fa||0,v.oc||0,v.cb??'',v.id,k.a,k.b,k.des||0,o?.fundo||''].join(); let s=img.get(q); if (s) return s;
+function desenho(v,k,o,perto){ const q=[perto?1:0,v.pe,v.ca,v.es,v.ba,v.ol,v.so,v.fx,v.nz,v.bo,v.fa||0,v.oc||0,v.cb??'',v.id,k.a,k.b,k.des||0,o?.fundo||'',o?.limpo?1:0].join(); let s=img.get(q); if (s) return s;
   const T=ROSTO.T, f=ROSTO.desenha(v,k,o), g=cvs.getContext('2d'), L=perto?Math.round(T*.74):T, z=perto?1:2, W=L*z, x0=(T-L)>>1, y0=perto?Math.round(T*.07):0; cvs.width=cvs.height=W; const d=g.createImageData(W,W), a=new Uint32Array(d.data.buffer); for (let y=0;y<W;y++) for (let x=0;x<W;x++) a[y*W+x]=f[(y0+(y/z|0))*T+x0+(x/z|0)]; g.putImageData(d,0,0); s=cvs.toDataURL();
   if (img.size>1200) for (const c of img.keys()){ img.delete(c); if (img.size<900) break; } img.set(q,s); return s; }
 const camisaDe=p=>{ const c=p.c>=0?C(p.c):null; return p.i<0?{a:'2b303a',b:'e8e8e2'}:c?p.p?.[0]===0?UNI.goleiro(c,u.anoK(),UNI.kit(c,u.anoK(),0).a):UNI.kit(c,u.anoK(),0):{a:'8a968f',b:'5d6963'}; };
@@ -68,11 +74,12 @@ const cores=(k,l,v,n)=>`<fieldset class="apc"><legend>${n}</legend>${l.map((c,i)
 const caras=(k,l,v,n,p,base)=>`<fieldset class="apr ${k}"><legend>${n}</legend>${l.map((t,i)=>`<button data-a="apmuda" data-k="${k}" data-v="${i}" aria-pressed="${i===v}"><img alt="" width="52" height="52" src="${desenho(ROSTO.detalhes({...base,cb:undefined,[k]:i},p.n),camisaDe(p))}">${t}</button>`).join('')}</fieldset>`;
 const opcoes=(k,l,v,n)=>`<label>${n}<select data-c="apsel" data-k="${k}">${l.map((t,i)=>`<option value="${i}"${i===v?' selected':''}>${t}</option>`).join('')}</select></label>`;
 // a comemoração: a que o jogo já dá a esse jogador ou uma escolhida
+const cru=v=>({pe:v.pe,es:v.es,ca:v.ca,ba:v.ba,so:v.so,fx:v.fx,ol:v.ol,nz:v.nz,bo:v.bo,id:v.id,fa:v.fa||0,...(v.cm?{cm:v.cm}:{})});
 const nomes=()=>Object.entries(COMEMORA.GESTO).sort((a,b)=>a[1].n.localeCompare(b[1].n,'pt')), daCasa=p=>COMEMORA.de({nome:p.n,id:-1,by:nasceu(p)});
 const festas=(p,v)=>`<label class="apfe">Comemoração do gol<select data-c="apsel" data-k="cm"><option value="">${COMEMORA.GESTO[daCasa(p)].n} (a dele)</option>${nomes().map(([k,g])=>`<option value="${k}"${k===v.cm?' selected':''}>${g.n}</option>`).join('')}</select></label>`;
-function tela(i){ const p=P(i), k=chave(p); if (ed?.i!==i) ed={i,v:{...look(p)}}; const v=ed.v, tem=mf.has(k), rolou=$('#dlg')?.scrollTop||0, aberto=!!$('#apeb');
-  abrir(`<div class="dt">${u.foto(p,92)}<div><h2>${esc(p.n)}</h2><p class="fra">${tem?'Foto que você colocou.':u.temFoto(p)?'Foto livre do Wikimedia Commons.':'Retrato desenhado: ninguém publicou ainda uma foto livre.'}</p></div>${u.X}</div>
-  <div class="lin"><label class="bt p arqv">${tem?'Trocar a foto':'Colocar uma foto'}<input type="file" accept="image/*" data-c="apfoto"></label>${tem?'<button class="bt" data-a="aptira">Tirar a minha foto</button>':''}<button class="bt" data-a="apvarias">Colocar várias</button>${meus[k]?'<button class="bt" data-a="apvolta">Voltar ao original</button>':''}</div>
+function tela(i){ const p=P(i), k=chave(p), cq=doCraque(p); if (ed?.i!==i) ed={i,v:{...look(p)}}; const v=ed.v, tem=mf.has(k), rolou=$('#dlg')?.scrollTop||0, aberto=!!$('#apeb');
+  abrir(`<div class="dt">${u.foto(p,92)}<div><h2>${esc(p.n)}</h2><p class="fra">${tem?'Foto que você colocou.':u.temFoto(p)?'Foto livre do Wikimedia Commons.':cq?'O rosto que você criou.':'Retrato desenhado: ninguém publicou ainda uma foto livre.'}</p></div>${u.X}</div>
+  <div class="lin"><label class="bt p arqv">${tem?'Trocar a foto':'Colocar uma foto'}<input type="file" accept="image/*" data-c="apfoto"></label>${tem?'<button class="bt" data-a="aptira">Tirar a minha foto</button>':''}<button class="bt" data-a="apvarias">Colocar várias</button>${meus[k]&&!cq?'<button class="bt" data-a="apvolta">Voltar ao original</button>':''}</div>
   <div class="apeb" id="apeb"><div class="apv"><canvas id="apcorpo" width="150" height="230" aria-hidden="true"></canvas><img alt="Retrato desenhado" width="104" height="104" src="${desenho(v,camisaDe(p))}"></div><div class="apo"><p class="fra pq">Assim ele aparece em campo.</p>${cores('pe',ROSTO.PELE,v.pe,'Pele')}${cores('ca',ROSTO.CAB,v.ca,'Cabelo')}<div class="dois2">${opcoes('fa',['Nenhuma','Branca','Preta'],v.fa||0,'Faixa')}${opcoes('fx',['Oval','Quadrado','Fino','Largo','Comprido','Marcado'],v.fx,'Rosto')}</div>${festas(p,v)}</div></div>
   ${caras('es',CORTES,v.es,'Corte',p,v)}${caras('ba',BARBAS,v.ba,'Barba',p,v)}
   <div class="lin apfim"><button class="bt" data-a="jog" data-v="${i}">Voltar</button><button class="bt p" data-a="apsalva">Salvar aparência</button></div>`);
@@ -84,11 +91,11 @@ function corpo(p,v){ const cv=$('#apcorpo'); if (!cv) return; cancelAnimationFra
   // ao escolher, o boneco mostra a comemoração por alguns segundos
   const anda=n=>{ if (!cv.isConnected) return; roda=requestAnimationFrame(anda); ini=ini||n; const u=(n-ini)/1000, f=u*14|0; if (u>4.2){ cancelAnimationFrame(roda); return parado(); } if (f===ant) return; ant=f; if (G.p){ const [a,q,ang,z]=COMEMORA.gesto(G,f/14); pinta(a,q,ang,cv.width*.58,.5,.95,z*42); } else pinta(G.c,f/14*1.35%1,Math.PI/2,cv.width*.58,.5,.95); };
   const vai=r=>{ t=r; if (G&&!ini) roda=requestAnimationFrame(anda); else if (!G) parado(); }; vai(UNI.textura(k,(r,ok)=>{ if (ok&&$('#apcorpo')===cv) vai(r); })); }
-const troca=(k,x)=>{ if (!ed) return; const o=ed.v, p=P(ed.i), v={pe:o.pe,es:o.es,ca:o.ca,ba:o.ba,so:o.so,fx:o.fx,fa:o.fa||0,cm:o.cm,[k]:k==='cm'?x||undefined:+x}; ed.v={...ROSTO.detalhes(v,p.n),al:o.al}; ed.festeja=k==='cm'; tela(ed.i); };
+const troca=(k,x)=>{ if (!ed) return; const o=ed.v, p=P(ed.i), v={pe:o.pe,es:o.es,ca:o.ca,ba:o.ba,so:o.so,fx:o.fx,fa:o.fa||0,cm:o.cm,...(doCraque(p)?{ol:o.ol,nz:o.nz,bo:o.bo,id:o.id}:{}),[k]:k==='cm'?x||undefined:+x}; ed.v={...(doCraque(p)?montada(v,p.n):ROSTO.detalhes(v,p.n)),al:o.al}; ed.festeja=k==='cm'; tela(ed.i); };
 const acoes={ aparencia:v=>{ ed=null; tela(+v); }, apmuda:(v,d)=>troca(d.k,v), aptira:()=>tira(P(ed.i)), apvarias:()=>telaImp(), aplimpa:()=>u.confirma('Apagar todas as fotos que você colocou?','As fotos livres e os retratos desenhados voltam a aparecer.','aplimpa2','','Apagar'), aplimpa2:tiraTodas, appara:()=>{ if (imp) imp.pare=true; },
-  apsalva:()=>{ const p=P(ed.i), v=ed.v; meus[chave(p)]={pe:v.pe,es:v.es,ca:v.ca,ba:v.ba,so:v.so,fx:v.fx,fa:v.fa||0,cm:v.cm}; gravar('caras',JSON.stringify(meus)); guarda.delete(p); u.re(); u.ficha(p.i); aviso(`A aparência de ${p.n} foi salva.`); },
+  apsalva:()=>{ const p=P(ed.i), v=ed.v, cq=doCraque(p); if (cq){ cq.v=cru(v); guarda.delete(p); u.re(); u.ficha(p.i); u.salvar?.(); return aviso('A sua aparência foi salva.'); } meus[chave(p)]={pe:v.pe,es:v.es,ca:v.ca,ba:v.ba,so:v.so,fx:v.fx,fa:v.fa||0,cm:v.cm}; gravar('caras',JSON.stringify(meus)); guarda.delete(p); u.re(); u.ficha(p.i); aviso(`A aparência de ${p.n} foi salva.`); },
   apvolta:()=>{ const p=P(ed.i); delete meus[chave(p)]; gravar('caras',JSON.stringify(meus)); guarda.delete(p); ed=null; tela(p.i); u.re(); } };
 const muda={ apfoto:(v,t)=>{ const f=t.files?.[0]; if (f&&ed) poe(P(ed.i),f); }, apvarias:(v,t)=>{ if (t.files?.length) varias(t.files); }, apsel:(v,t)=>troca(t.dataset.k,v) };
-return {torcedor,dados,iniciar,look,retrato,minha,desenho,tela,acoes,muda,chave,get n(){ return mf.size; }};
+return {torcedor,dados,iniciar,CORTES,BARBAS,montada,cru,doPais,esquece:p=>guarda.delete(p),look,retrato,minha,desenho,tela,acoes,muda,chave,get n(){ return mf.size; }};
 };
 if (typeof module!=='undefined') module.exports=APARENCIA;

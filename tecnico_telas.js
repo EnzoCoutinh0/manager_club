@@ -24,6 +24,8 @@ function fotoEu(e,w){ const i=e.rl?acha(e.n):-1; return i>=0?foto(i,w):img(visEu
 let CR=null; const lerCr=async()=>CR||(CR=await fetch('creditos_tecnicos.json').then(r=>r.ok?r.json():null).catch(()=>null));
 function credito(i){ const n=D.i[i]; if (n<0) return ''; const id='ctec'+i; setTimeout(async()=>{ const copa=n>=1e4, c=copa?await u.lerCredC():await lerCr(), e=document.getElementById(id); if (c&&e) e.innerHTML=u.txCred(c,copa?n-1e4:n); }); return `<p class="fra pq" id="${id}">Foto do Wikimedia Commons.</p>`; }
 // à beira do campo: o técnico conhecido sai como ele é; os outros, sorteados pelo nome
+// a aparência de um técnico pelo nome: a real, quando se conhece, ou a sorteada que ele sempre tem
+const visDe=(nome,ano)=>{ const i=acha(nome); return i>=0?visReal(i):K.sorteado(nome,ano); };
 function visualDe(nome,ano,kit,tons){ const i=acha(nome); return K.visual(K.doClube(i>=0?visReal(i):K.sorteado(nome,ano,tons),kit)); }
 
 // ---------- o técnico escolhido ----------
@@ -126,5 +128,5 @@ const acoes={
 // campos que mudam a cada letra ou movimento
 let te=0;
 function digita(e){ const k=e.dataset.q, v=e.value; if (!S) return; if (k==='n'){ S.t.n=v; clearTimeout(te); te=setTimeout(pinta,60); } else if (k==='id'){ S.t.id=+v; $('#qid').textContent=v+' anos'; } else if (k==='cor'){ S.t.vis[S.cor]=v.slice(1); e.parentNode.style.setProperty('--x',v); clearTimeout(te); te=setTimeout(pinta,40); } else if (k==='busca'){ S.q=v; S.lim=36; clearTimeout(te); te=setTimeout(cartoes,120); } }
-return {dados,atual,fotoEu,visEu,visualDe,tQuem,tVisual,faixa,minhas,minhaSel,acoes,digita,lerCr,muda:{qna:v=>{ S.t.na=v; pinta(); }}};
+return {dados,atual,fotoEu,visEu,visualDe,visDe,tQuem,tVisual,faixa,minhas,minhaSel,acoes,digita,lerCr,muda:{qna:v=>{ S.t.na=v; pinta(); }}};
 };

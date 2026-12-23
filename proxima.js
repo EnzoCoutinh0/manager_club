@@ -19,7 +19,7 @@ function envelhecer(j,anos){ const [n,na,ps,by,o0,pt,ft,,c]=j, gol=ps[0]==='A', 
   o+=a<=31?rr(-.9,1.1):a<=33?-rr(.4,2.8):a<=35?-rr(1.8,5):-rr(4,9); return {n,na,p:[...ps].map(l=>l.charCodeAt(0)-65),by,o:clamp(o,20,96),ft,cb:c>=0?D().clubes[c][0]:''}; }
 function base(anos){ const o=new Map(); D().J.forEach((j,i)=>{ if (!CF[D().paises[j[1]]]||j[3]<1988) return; const q=envelhecer(j,anos); if (!q) return; q.fj=i; o.has(q.na)?o.get(q.na).push(q):o.set(q.na,[q]); }); return o; }
 // dentro da carreira valem os jogadores como estão agora
-function daCarreira(g){ const o=new Map(), n0=D().J.length; for (const p of g.P){ if (p.c===-2||!CF[D().paises[p.na]]) continue; const q={n:p.n,na:p.na,p:p.p.slice(),by:p.by,o:p.o,ft:p.ft,cb:p.c>=0?g.C[p.c].n:'',ci:p.i,...(p.i<n0?{fj:p.i}:{y:1}),...(p.le>3?{lesao:p.le}:{})}; o.has(q.na)?o.get(q.na).push(q):o.set(q.na,[q]); } return o; }
+function daCarreira(g){ const o=new Map(), n0=D().J.length; for (const p of g.P){ if (p.c===-2||!CF[D().paises[p.na]]) continue; const q={n:p.n,na:p.na,p:p.p.slice(),by:p.by,o:p.o,ft:p.ft,cb:p.c>=0?g.C[p.c].n:'',ci:p.i,...(p.i<n0&&!p.y?{fj:p.i}:{y:1}),...(p.le>3?{lesao:p.le}:{})}; o.has(q.na)?o.get(q.na).push(q):o.set(q.na,[q]); } return o; }
 
 // ---------- convocação ----------
 const ALVO=[[0,3],[1,2],[2,4],[3,2],[4,2],[5,3],[8,2],[9,2],[10,2],[11,3]];

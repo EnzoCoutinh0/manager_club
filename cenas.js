@@ -138,7 +138,7 @@ const APRES={ som:'apres', parado:2.4, toque(S){ if (S.t-S.t0>1.6) S.t0=S.t-.2; 
   tamanho:w=>{ const pz=w<440?2:w<760?3:cl(round(w/300),3,5), W=ceil(w/pz); return {pz,W,H:cl(round(W*.68),124,138)}; },
   prep(S){ const {W,H,d}=S, k=S.kit=d.p.p[0]===0?UNI.goleiro(d.c,u.anoK(),UNI.kit(d.c,u.anoK(),0).a):UNI.kit(d.c,u.anoK(),0); S.luz=[-.3,-.62,.72]; S.t0=0; S.j=jogador(S,d.p,k,{luva:0}); S.tc=d.tec?tecnico(d.tec,k):null; S.pl=plateia(S,ceil(W/26),H-9,{sem:21}); this.cenario(S); },
   cenario(S){ const {W,H,d}=S; S.b=S.fundo=new Uint32Array(W*H); painel(S,0,H,S.kit,d.c); brilho(S,W*.42|0,H*.3|0,60,pac(255,255,255),.16); },
-  quadro(S,dt){ const {b,W,H,t,d}=S, K=90, x=round(W*(d.tec?.4:.5)), y=round(10+K*1.62*S.j.v.esc), f=t-S.t0, alto=f>.55; b.set(S.fundo); if (S.tc){ const kx=round(W*.8), s=figura(S,S.tc,alto&&f<4.2?'palmas':'maos',t*1.6,FRENTE+.22,84); carimbo(S,s,kx,round(16+84*1.63)); }
+  quadro(S,dt){ const {b,W,H,t,d}=S, K=90, x=round(W*(d.tec?.4:.5)), y=round(18+K*1.62*S.j.v.esc), f=t-S.t0, alto=f>.55; b.set(S.fundo); if (S.tc){ const kx=round(W*.8), s=figura(S,S.tc,alto&&f<4.2?'palmas':'maos',t*1.6,FRENTE+.22,84); carimbo(S,s,kx,round(16+84*1.63)); }
     const pisca=(t+.6)%3.4<.13?1:0, sb=suave((f-.25)/.5), s=busto(S,S.j,sb>.5?POSES.mostra:POSES.baixa,t*.3,FRENTE,K,x,y,pisca,4), cs=costas(S,S.kit,d.nome,d.num), mx=round((s.mao[0][0]+s.mao[1][0])/2), my=round((s.mao[0][1]+s.mao[1][1])/2), Y=y+my+round((1-abs(sb*2-1))*3)-2; carimbo(S,cs,x+mx,Y); for (const l of [0,1]) mao(S,x+mx+(l?1:-1)*22,Y+4,S.j.v.pele);
     pintaPlateia(S,S.pl,dt,alto&&f<2.6); pintaFlash(S,dt); if (alto&&f<.75) for (let i=0,a=(.75-f)*600|0;i<b.length;i++) b[i]=mixP(b[i],pac(255,255,255),a); }
 };
@@ -181,10 +181,10 @@ function balao(S,x,y,t,lado=-1){ const m=letra(t), w=m.w+9, h=12, X=round(cl(lad
 // ---------- entrevista coletiva ----------
 POSES.mesa={id:'mesa',f:q=>B({alt:.9,inc:.07+.01*sin(q*2*PI),b:[[.62,.16,1.0,.5],[.62,.16,1.0,.5]],c:[.02,0]})};
 POSES.explica={id:'explica',f:q=>B({alt:.9,inc:.05,lad:.03*sin(q*2*PI),b:[[.95+.25*sin(q*2*PI),.34,.95,.1],[.7+.22*cos(q*2*PI),.2,1.15,.25]],c:[-.03,.1*sin(q*2*PI)]})};
-// d: {c, tec, nome, p (jogador ao lado), fala (quanto tempo o técnico ainda fala)}
+// d: {c, tec, nome, p (jogador ao lado), fala (quanto tempo quem responde ainda fala), eu (o jogador que dá a entrevista no lugar do técnico)}
 const COLETIVA={ parado:1,
   tamanho:w=>{ const pz=w<460?2:w<900?3:4, W=ceil(w/pz); return {pz,W,H:cl(round(W*.52),104,112)}; },
-  prep(S){ const {W,H,d}=S, k=S.kit=UNI.kit(d.c,u.anoK(),0); S.luz=[-.3,-.62,.72]; S.tc=tecnico(d.tec,k); S.j=d.p?jogador(S,d.p,d.p.p[0]===0?UNI.goleiro(d.c,u.anoK(),k.a):k):null; S.pl=plateia(S,ceil(W/21),H-1,{sem:14,cam:.55}); S.my=H-32; this.cenario(S); },
+  prep(S){ const {W,H,d}=S, k=S.kit=UNI.kit(d.c,u.anoK(),0); S.luz=[-.3,-.62,.72]; S.tc=d.eu?jogador(S,d.eu,d.eu.p[0]===0?UNI.goleiro(d.c,u.anoK(),k.a):k):tecnico(d.tec,k); S.j=d.p?jogador(S,d.p,d.p.p[0]===0?UNI.goleiro(d.c,u.anoK(),k.a):k):null; S.pl=plateia(S,ceil(W/21),H-1,{sem:14,cam:.55}); S.my=H-32; this.cenario(S); },
   cenario(S){ const {W,H,d}=S; S.b=S.fundo=new Uint32Array(W*H); painel(S,0,H,S.kit,d.c); brilho(S,W*.4|0,H*.3|0,56,pac(255,255,255),.14); },
   mesa(S){ const {b,W,H,d,my}=S, A=rgb(S.kit.a), fd=claro(A)>205?rgb(S.kit.b):A, c=vz(fd,.6); caixa(b,W,H,6,my,W-12,3,pac(232,226,214)); caixa(b,W,H,6,my+3,W-12,1,pac(150,140,126)); caixa(b,W,H,8,my+4,W-16,H-my-4,pk(c)); for (let x=8;x<W-8;x+=9) caixa(b,W,H,x,my+5,1,H-my-5,pk(vz(c,.84))); const e=W>=180||!S.j?brasao(S,d.c,17):null; if (e) carimbo(S,e,S.j?(S.xt+S.xj)/2:S.xt+48,my+13);
     const placa=(x,t)=>{ const m=cabe(t,50,1); caixa(b,W,H,x-m.w/2-4,my+6,m.w+8,10,pac(250,250,246)); caixa(b,W,H,x-m.w/2-4,my+15,m.w+8,1,pac(120,120,126)); escreve2(S,m,x-m.w/2,my+7,pac(26,30,38)); }; placa(S.xt,d.nome); if (S.j) placa(S.xj,d.nj);
