@@ -65,7 +65,7 @@ function candidatar(ci){ const g=G(); if (g.cand.length>=3) return 'Você já es
 // ---------- metas das copas ----------
 const participantes=k=>{ const s=new Set(); for (const E of k.et){ (E.gr||[]).forEach(q=>q.forEach(i=>s.add(i))); (E.js||[]).forEach(j=>{ s.add(j[0]); s.add(j[1]); }); (E.by||[]).forEach(i=>s.add(i)); (E.fixos||[]).forEach(i=>s.add(i)); } return [...s].filter(i=>i!=null&&i>=0&&C(i)); };
 function metasCopas(){ const g=G(), c=g.eu.c; if (g.livre) return; g.metas=g.metas||[];
-  for (const k of g.cups){ let m=g.metas.find(z=>z.k===k.id); const den=CP().dentro(k,c);
+  for (const k of g.cups){ if (k.t==='p') continue; let m=g.metas.find(z=>z.k===k.id); const den=CP().dentro(k,c);
     if (!m){ if (!den||k.camp!=null) continue; const l=participantes(k), r=l.map(C).sort((a,b)=>b.rep-a.rep).indexOf(meu())+1, L=k.et.length; let alvo=r<=1&&L>1?L:r<=2?L-1:r<=4?L-2:r<=8?L-3:r<=16?L-4:k.e+1; alvo=clamp(alvo,Math.min(L-1,k.e+(L>2?1:0)),L); if (L===1) alvo=1;
       const E=k.et[Math.min(alvo,L-1)], fim=k.et[L-1]; m={k:k.id,n:k.n,alvo,L,f:k.e,st:0,txt:alvo>=L?(L===1?'vencer':'ser campeão'):/final$/i.test(E.f)&&E===fim?'chegar à final':/semi/i.test(E.f)?'chegar à semifinal':/quartas/i.test(E.f)?'chegar às quartas':/oitavas/i.test(E.f)?'chegar às oitavas':/^(primeira|segunda|terceira|quarta|fase|rodada|repescagem)/i.test(E.f)?'chegar à '+E.f.toLowerCase():/^(playoffs|\d)/i.test(E.f)?'chegar aos '+E.f.toLowerCase():'chegar à fase: '+E.f.toLowerCase()}; g.metas.push(m); }
     if (m.st) continue; if (den&&k.camp==null) m.f=Math.max(m.f,k.e); const camp=k.camp===c; if (!m.ok&&(camp||m.f>=m.alvo)) m.ok=1; if (den&&k.camp==null) continue;
@@ -112,7 +112,7 @@ const ENT=[
  ['pen','A vaga saiu nos pênaltis. Foi sorte?',['Treinamos muito para isso.',3,2,1],['Um pouco de sorte sempre ajuda.',1,0,1],['Nosso goleiro foi gigante.',2,0,3]],
  ['tit','Campeão! O que você diz para a torcida?',['Essa taça é de vocês.',2,0,8],['Quero mais títulos.',3,3,4],['Agradeço a cada jogador.',7,0,2]]];
 function perguntar(M,v){ const g=G(), eu=M.eu, op=C(M.t[1-eu].c), gols=(M.gols||[]).filter(q=>q[0]===eu), ult=(g.ult||[]).slice(-5), cla=M.cla, k=[]; g.ent=null;
-  const c=v>0&&M.dec===2?'tit':M.pen&&v>0?'pen':cla?(v>0?'cla+':v<0?'cla-':'emp'):v<0&&M.jg.mata&&M.dec!==undefined&&M.elim?'elim':null; if (c) k.push(c,c); if (!c&&R()>.5) return null;
+  const c=M.passa&&M.dec===2?'tit':M.pen&&v>0?'pen':M.elim&&M.dec===2?'elim':cla?(v>0?'cla+':v<0?'cla-':'emp'):M.elim&&M.dec!==undefined?'elim':null; if (c) k.push(c,c); if (!c&&R()>.5) return null;
   if (!c){ const jov=gols.find(q=>idade(P(q[2]))<=19); if (jov) k.push('jov'); if (M.g[eu]>=5) k.push('gol5'); const sv=ult.filter(z=>z>0).length; if (ult.length===5&&sv>=4) k.push('seq'); if (ult.length>=4&&!ult.slice(-4).some(z=>z>0)) k.push('cri'); if (x.janela()&&R()<.3) k.push('jan'); if (gols.length&&v>=0&&R()<.4) k.push('gol'); k.push(v>0?'vit':v<0?'der':'emp'); if (R()<.35) k.push('nor'); }
   const ct=pick(k), l=ENT.map((q,i)=>i).filter(i=>ENT[i][0]===ct&&!(g.entF||[]).includes(i)), i=l.length?pick(l):pick(ENT.map((q,i)=>i).filter(i=>ENT[i][0]===ct)); if (i==null) return null; const mel=meu().e.map(P).sort((a,b)=>b.o-a.o)[0], ar=ct==='jov'?gols.find(q=>idade(P(q[2]))<=19):gols[gols.length-1], a=ar?P(ar[2]):mel; g.entF=(g.entF||[]).concat(i).slice(-8);
   return g.ent={i,q:ENT[i][1].replace(/\{(\w)\}/g,(_,z)=>({r:op.n,c:meu().n,j:a.n,i:idade(a),g:M.g[eu],m:mel.n})[z])}; }

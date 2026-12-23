@@ -37,6 +37,8 @@ Depois abra `http://localhost:8000`. O servidor só precisa do [Node](https://no
 - Metas na liga e nas copas, desafios, conquistas, recordes, prêmios do ano e sala de troféus.
 - Entrevistas que mexem com o grupo, a diretoria e a torcida, e clássicos reais com peso maior.
 - Cenas desenhadas com o seu elenco: a festa do título com o capitão levantando a taça e o técnico jogado para o alto, a apresentação do reforço, a chegada ao clube, a coletiva e o vestiário. A torcida do clube canta na festa, e um botão desliga o som.
+- Pré-temporada: treinar em casa, jogar um torneio no país ou viajar para um no exterior, com cota, prêmio e o cansaço da viagem.
+- Oito torcedores de cada clube comentam resultados, contratações, títulos, lesões e o preço do ingresso.
 - Conversa com o time antes do jogo e no intervalo: acalmar, motivar ou cobrar. O efeito vale só naquela partida e depende do placar, do adversário e do momento do grupo.
 
 **Elenco**
@@ -45,12 +47,14 @@ Depois abra `http://localhost:8000`. O servidor só precisa do [Node](https://no
 - Time sub-20 com liga própria, capitão e líderes, personalidade, entrosamento e treino em posição nova.
 - Escalação automática que junta os onze mais fortes, cada um na posição dele. O titular machucado ou suspenso volta sozinho quando pode jogar.
 - Número fixo na camisa de cada jogador, escolhido na contratação ou depois, na ficha dele. Se o número tem dono, os dois trocam.
+- Departamento médico: diagnóstico, data de volta, tratamento no clube, na clínica ou com pressa, e quem corre mais risco de se machucar.
 - Histórico de cada jogador por temporada e comparação de dois jogadores lado a lado.
 
 **Mercado**
 
 - Proposta, contraproposta, salário e multa rescisória, com troca de jogadores, bônus e parte da revenda.
 - Empréstimo com opção de compra, empréstimo dos seus jogadores, favoritos e teto salarial.
+- Pré-contrato nos últimos seis meses: quem está em fim de contrato acerta de graça com outro clube, e os seus também podem sair assim.
 - Transfer ban, empréstimos em bancos e investimentos.
 
 **Técnico**
@@ -175,6 +179,11 @@ Este repositório só tem código e dados livres. Ficam de fora os escudos dos c
 | `classicos.js` | Clássicos reais de cada país |
 | `jovens.js` | Time sub-20 e a liga dele |
 | `negocios.js` | Empréstimos, trocas, bônus, revenda, favoritos e teto salarial |
+| `pretemporada.js` | Convites, torneios amistosos e o treino antes da estreia |
+| `medico.js` | Lesões, tratamento e risco de cada jogador |
+| `precontrato.js` | Acertos de graça com quem está em fim de contrato |
+| `arquibancada.js` | Torcedores de cada clube e o que eles comentam |
+| `rotina_telas.js` | Telas da pré-temporada, do médico, dos pré-contratos e da torcida |
 | `copas.js`, `copas_telas.js` | Formatos, sorteios e calendário das copas, e as telas delas |
 | `mundial.js`, `mundial_telas.js` | Copas do Mundo: regras de cada época, tabela, chave, prêmios e as telas delas |
 | `proxima.js` | Eliminatórias, sorteio e convocação da próxima Copa |

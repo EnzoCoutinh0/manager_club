@@ -30,6 +30,11 @@ function desenho(v,k,o,perto){ const q=[perto?1:0,v.pe,v.ca,v.es,v.ba,v.ol,v.so,
   const T=ROSTO.T, f=ROSTO.desenha(v,k,o), g=cvs.getContext('2d'), L=perto?Math.round(T*.74):T, z=perto?1:2, W=L*z, x0=(T-L)>>1, y0=perto?Math.round(T*.07):0; cvs.width=cvs.height=W; const d=g.createImageData(W,W), a=new Uint32Array(d.data.buffer); for (let y=0;y<W;y++) for (let x=0;x<W;x++) a[y*W+x]=f[(y0+(y/z|0))*T+x0+(x/z|0)]; g.putImageData(d,0,0); s=cvs.toDataURL();
   if (img.size>1200) for (const c of img.keys()){ img.delete(c); if (img.size<900) break; } img.set(q,s); return s; }
 const camisaDe=p=>{ const c=p.c>=0?C(p.c):null; return p.i<0?{a:'2b303a',b:'e8e8e2'}:c?p.p?.[0]===0?UNI.goleiro(c,u.anoK(),UNI.kit(c,u.anoK(),0).a):UNI.kit(c,u.anoK(),0):{a:'8a968f',b:'5d6963'}; };
+// torcedor inventado: gente do país do clube, com a camisa dele. q: {n nome, m mulher, v mais velho, s semente}
+const MULHER=[4,12,11,9,17,4,12,11];
+function torcedor(q,na,c,w=46){ const s=NAC[MC.D.paises[na]]||'', l=[], z=ROSTO.semente('v'+q.n+q.s); for (let k=0;k<s.length;k+=4) l.push(s.substr(k,4)); const v=ROSTO.sorteio('t'+q.n+q.s,l); v.fa=0;
+  if (q.m){ v.ba=0; v.es=v.pe>4&&z(3)?[15,16,5,9][z(4)]:MULHER[z(8)]; v.fx=[4,2,0][z(3)]; v.so=0; v.nz=0; } if (q.v){ v.ca=z(3)?6:7; v.oc=z(3)?1:0; if (!q.m){ v.es=[0,19,10,22,7][z(5)]; v.ba=[0,4,3,6][z(4)]; } } else if (!z(4)) v.oc=z(2)+1; delete v.cb;
+  return `<img class="foto fdes" width="${w}" height="${w}" alt="" src="${desenho(v,UNI.kit(c,u.anoK(),0),undefined,true)}">`; }
 const retrato=(p,w)=>`<img class="foto fdes" width="${w}" height="${w}" alt="" src="${desenho(look(p),camisaDe(p),undefined,w<70)}">`;
 
 // ---------- fotos colocadas pela pessoa: ficam só neste aparelho ----------
@@ -84,6 +89,6 @@ const acoes={ aparencia:v=>{ ed=null; tela(+v); }, apmuda:(v,d)=>troca(d.k,v), a
   apsalva:()=>{ const p=P(ed.i), v=ed.v; meus[chave(p)]={pe:v.pe,es:v.es,ca:v.ca,ba:v.ba,so:v.so,fx:v.fx,fa:v.fa||0,cm:v.cm}; gravar('caras',JSON.stringify(meus)); guarda.delete(p); u.re(); u.ficha(p.i); aviso(`A aparência de ${p.n} foi salva.`); },
   apvolta:()=>{ const p=P(ed.i); delete meus[chave(p)]; gravar('caras',JSON.stringify(meus)); guarda.delete(p); ed=null; tela(p.i); u.re(); } };
 const muda={ apfoto:(v,t)=>{ const f=t.files?.[0]; if (f&&ed) poe(P(ed.i),f); }, apvarias:(v,t)=>{ if (t.files?.length) varias(t.files); }, apsel:(v,t)=>troca(t.dataset.k,v) };
-return {dados,iniciar,look,retrato,minha,desenho,tela,acoes,muda,chave,get n(){ return mf.size; }};
+return {torcedor,dados,iniciar,look,retrato,minha,desenho,tela,acoes,muda,chave,get n(){ return mf.size; }};
 };
 if (typeof module!=='undefined') module.exports=APARENCIA;
