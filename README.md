@@ -55,14 +55,14 @@ Depois abra `http://localhost:8000`. O servidor só precisa do [Node](https://no
 
 **Técnico**
 
-- Antes de começar, crie o seu técnico: país, idade, rosto, 13 cortes de cabelo, barba, óculos, chapéu, 11 roupas e as cores de cada peça. Ele aparece à beira do campo nos jogos.
+- Antes de começar, crie o seu técnico: país, idade, rosto, 22 cortes de cabelo, barba, óculos, chapéu, 11 roupas e as cores de cada peça. Ele aparece à beira do campo nos jogos.
 - Ou escolha um dos 765 técnicos reais, dos históricos aos atuais e aos das Copas, 746 deles com foto.
 - O visual pode mudar no meio da carreira.
 
 **Ultraliga**
 
 - 50 times que fizeram história numa liga só, do Real Madrid de 1960 ao Paris Saint-Germain de 2025: Flamengo de 1981 e de 2019, Santos de Pelé, Real Madrid de Di Stéfano, Barcelona de Messi e muitos outros. Todos contra todos em 49 rodadas, para começar a carreira com o que você quiser.
-- 1.033 jogadores reais, cada um com o clube e o ano dele, e mais 939 lendas sem clube para contratar. 1.507 têm foto.
+- 1.033 jogadores reais, cada um com o clube e o ano dele, e mais 939 lendas sem clube para contratar. 1.638 têm foto.
 - Uniformes, estádio, técnico, números e história de cada time na época dele.
 - Copa Ultraliga, Supercopa, Libertadores ou Champions das Lendas e a decisão intercontinental.
 - 270 finais que aconteceram de verdade entre esses clubes aparecem antes do jogo, da Copa do Rei de 1936 às decisões de 2026, e cada time vencido cola uma figurinha no álbum.
@@ -71,7 +71,7 @@ Depois abra `http://localhost:8000`. O servidor só precisa do [Node](https://no
 **Copas do Mundo**
 
 - As 23 edições de 1930 a 2026 e a de 2030, para dirigir qualquer seleção do primeiro jogo à final.
-- 9.727 jogadores e técnicos convocados na vida real, 5.989 deles com foto, e os grupos, as datas, os estádios e os uniformes de cada edição.
+- 9.727 jogadores e técnicos convocados na vida real, 6.576 deles com foto, e os grupos, as datas, os estádios e os uniformes de cada edição.
 - Regras da época ou as de hoje: pontos por vitória, jogos desempate, prorrogação, gol de ouro em 1998 e 2002, substituições, cartões e critérios de desempate mudam conforme o ano.
 - Copa de 2030 com eliminatórias, sorteio dos grupos, convocação de 26 jogadores e 104 jogos nas sedes anunciadas.
 - Copa dentro da carreira a cada quatro anos: as seleções convidam você conforme a sua reputação, ou você se oferece a uma delas. Dá para convocar os 26, dirigir a Copa na pausa das ligas e voltar ao clube, com lesões, cansaço e evolução dos convocados. Quem recusa acompanha os jogos.
@@ -100,7 +100,9 @@ Depois abra `http://localhost:8000`. O servidor só precisa do [Node](https://no
 **Partida**
 
 - Partida jogável em pixel art, no teclado ou no celular, com jogadores de corpo inteiro em 48 movimentos, o uniforme real e número.
-- Cada boneco se parece com o jogador: pele, altura, barba e 21 tipos de cabelo, lidos da foto dele. A foto de quem você controla fica no canto da tela.
+- Cada boneco se parece com o jogador: rosto, pele, altura, barba e 22 tipos de cabelo, lidos da foto dele. Quem mudou de visual aparece como era naquela Copa ou naquele time. A foto de quem você controla fica no canto da tela.
+- Câmera com três distâncias: perto, normal ou longe. O replay do gol e a comemoração são vistos de perto.
+- 36 comemorações de gol, do soco no ar de Pelé à dança de Vinícius Júnior, cada uma com quem ficou conhecido por ela. Dá para trocar a de qualquer jogador na ficha dele.
 - Imagem em alta definição, que baixa sozinha em aparelho lento. Na pausa dá para escolher.
 - Estádio com o tamanho do clube, torcida nas cores do time, árbitros, bancos, placas, dia e noite, e chuva, neve, vento e calor que mudam o ritmo do jogo.
 - Passe, enfiada, cruzamento e saída do goleiro calculados pelo tempo da bola e pela corrida de cada jogador. O companheiro vai ao encontro da bola e o rival pode cortar.
@@ -185,8 +187,9 @@ Este repositório só tem código e dados livres. Ficam de fora os escudos dos c
 | `servidor.js`, `sala.js` | Servidor que entrega o jogo e liga os aparelhos, e o lado do navegador dessa ligação |
 | `campo.js` | Partida jogável: física, passes, goleiros e inteligência dos times |
 | `treino.js` | Lições do treino dos controles |
+| `comemora.js` | Comemorações de gol e quem ficou conhecido por cada uma |
 | `corpo.js` | Desenho dos jogadores: corpo, movimentos, uniforme e cabelo |
-| `rosto.js` | Desenho do rosto: pele, olhos, 21 cortes de cabelo e barba |
+| `rosto.js` | Desenho do rosto: pele, olhos, cabelo e barba |
 | `aparencia.js` | Aparência de cada jogador, fotos da pessoa e o editor |
 | `cena.js` | Desenho do estádio: gramado, torcida, bancos, placas e clima |
 | `jogar.js` | Câmera, replay, teclado e toque |

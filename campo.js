@@ -1,6 +1,7 @@
 // Partida jogável: simulação em tempo real (metros e segundos). Sem DOM, roda também no Node para testes.
 'use strict';
 const CAMPO=(()=>{
+const FESTA=typeof COMEMORA==='undefined'?require('./comemora.js'):COMEMORA;
 const L=105,H=68,GY=34,GW=3.66,GH=2.44,G9=9.8,ATR_V=.62;
 const R=Math.random, rr=(a,b)=>a+R()*(b-a), cl=(x,a,b)=>x<a?a:x>b?b:x, hyp=Math.hypot, gauss=()=>(R()+R()+R()-1.5)*1.15;
 // v: velocidade do rival, t: força do desarme rival, r: demora para decidir, e: erro no chute, aj: colegas ajudam na marcação
@@ -195,7 +196,7 @@ function fimPen(J,ok){ const q=J.pen,s=q.vez; if (J.fase==='penfim') return; q.n
 // ---------- passo da simulação ----------
 function passo(J,dt){ J.t+=dt; const M=J.M,B=J.B; if (J.hum>=0) ocio(J,dt); for (const p of J.P){ if (p.st>0) p.st-=dt; if (p.cd>0) p.cd-=dt; if (p.tk>0) p.tk-=dt; if (p.at>0){ p.at-=dt; if (p.at<=0) p.ani=''; } }
   if (J.fase==='fim') return; if (J.fase==='meio') return;
-  if (J.fase==='gol'){ J.golT+=dt; naRede(J,dt); const g=J.P[J.golP]; for (const p of J.P){ if (p.fora) continue; if (p.s===J.golS&&!p.gk&&p!==g) ir(J,p,g.x+(p.k%4-1.5)*1.3,g.y+(p.k%3-1)*1.4,dt,.8); else if (p===g) ir(J,p,gx(J,p.s)-J.dir[p.s]*6,g.y<GY?4:H-4,dt,.7); else frear(p,dt); } if (J.golT>3.6){ J.golT=0; if (MC.ouro(J.M)) fim(J); else if (J.tr){ arruma(J); nota(J,'volta'); } else saida(J,1-J.golS); } return; }
+  if (J.fase==='gol'){ J.golT+=dt; naRede(J,dt); FESTA.passo(J,dt,ir,frear); if (J.golT>FESTA.dura(J)){ J.golT=0; if (MC.ouro(J.M)) fim(J); else if (J.tr){ arruma(J); nota(J,'volta'); } else saida(J,1-J.golS); } return; }
   if (J.fase==='penfim'){ J.golT+=dt; if (B.x>L) naRede(J,dt); else { B.vx*=.92;B.vy*=.92; } if (J.golT>1.7){ if (J.pen.acab){ M.pen=J.pen.g.slice(); fala(J,`Nos pênaltis: ${M.pen[0]} a ${M.pen[1]}. Vitória ${MC.art(MC.G.C[M.t[M.pen[0]>M.pen[1]?0:1].c],'do')}!`,'g'); fim(J); } else proxPen(J); } return; }
   if (!J.pen&&!J.tr){ J.ms+=dt; const m=J.ms/J.dur*90; while (M.min<m&&!M.fim){ MC.minutoCampo(M,(x,k,l,id)=>fala(J,x,k,l,id)); sincronizar(J); if (M.aviso?.length){ for (const x of M.aviso) fala(J,x,'s',M.eu); M.aviso=null; } }
     if (!J.inter&&M.min>=45&&(J.fase==='parada'||(B.own>=0&&Math.abs(B.x-L/2)<25)||M.min>=48)){ J.inter=1; J.fase='meio'; for (const t of M.t) for (const id of t.xi) if (id>=0) t.en[id]=Math.min(100,t.en[id]+4); fala(J,'Intervalo de jogo.','i'); som(J,'fim'); return; }

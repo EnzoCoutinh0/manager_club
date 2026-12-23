@@ -26,13 +26,9 @@ const semente=ROSTO.semente;
 // o tecido do uniforme chega depois da imagem: até lá vale a cor chapada, e a cena se repinta quando ele vem
 function tecido(S,k){ const id=JSON.stringify([k.a,k.b,k.c,k.m,k.des,k.cal,k.mei,k.d]); let t=S.tx.get(id); if (!t){ t={id}; S.tx.set(id,t); t.t=UNI.textura(k,(r,ok)=>{ if (ok){ t.t=r; t.ok=1; S.sp.clear(); S.suja=1; } }); } return t; }
 const corDoNumero=(k)=>{ const m=rgb(k.a); return [rgb(k.b),[250,250,248],[18,20,24]].sort((x,y)=>abs(claro(y)-claro(m))-abs(claro(x)-claro(m)))[0]; };
-function jogador(S,p,k,o={}){ const v=u.look(p), q=semente('x'+p.n), tx=tecido(S,k), id='j'+p.i+tx.id+(o.cap?'c':'')+(o.num??''); return {id,k,tx,p,v:{pele:ROSTO.PELE[v.pe],cab:ROSTO.CAB[v.ca],cabB:ROSTO.CAB[v.cb??v.ca],est:v.es,barba:v.ba,fa:v.fa===1?[246,246,244]:v.fa===2?[26,26,30]:null,cabecao:.158,esc:cl(1+(v.al-181)/181*1.15,.9,1.12),lg:1,chut:CORPO.CHUT[q(7)],get kit(){ return tx.t; },num:o.num,corN:corDoNumero(k),manga1:p.p?.[0]===0||q(5)===0?1:0,luva:o.luva&&p.p?.[0]===0?[240,240,236]:null,faixa:o.cap?[255,214,30]:null}}; }
+function jogador(S,p,k,o={}){ let m=null; const v=u.look(p), q=semente('x'+p.n), tx=tecido(S,k), id='j'+p.i+tx.id+(o.cap?'c':'')+(o.num??''); return {id,k,tx,p,v:{pele:ROSTO.PELE[v.pe],cab:ROSTO.CAB[v.ca],cabB:ROSTO.CAB[v.cb??v.ca],est:v.es,barba:v.ba,fa:v.fa===1?[246,246,244]:v.fa===2?[26,26,30]:null,face:()=>m||(m=ROSTO.mapa(v)),cabecao:.158,esc:cl(1+(v.al-181)/181*1.15,.9,1.12),lg:1,chut:CORPO.CHUT[q(7)],get kit(){ return tx.t; },num:o.num,corN:corDoNumero(k),manga1:p.p?.[0]===0||q(5)===0?1:0,luva:o.luva&&p.p?.[0]===0?[240,240,236]:null,faixa:o.cap?[255,214,30]:null}}; }
 // rosto do retrato (52 por 52) sem a camisa, para as cenas de perto. est: 1 de olhos fechados, 2 falando
-function rosto(S,p,est=0){ const id='r'+p.i+'|'+est; let s=S.sp.get(id); if (s) return s; const v=u.look(p), T=52, a=ROSTO.desenha(v,{a:'ff00ff',b:'ff00ff'},{limpo:1}).slice(), C=i=>[a[i]&255,a[i]>>8&255,a[i]>>16&255], pinta=(x,y,c)=>{ a[y*T+x]=pk(c); };
-  for (let i=0;i<a.length;i++) if (a[i]){ const [r,g,b]=C(i); if (r-g>38&&b-g>38) a[i]=0; }
-  const X=(l,n)=>l?26+n:25-n; if (est===1&&!v.oc) for (const l of [0,1]) for (let n=3;n<=8;n++){ const c=C(27*T+X(l,n)); for (let y=23;y<27;y++) pinta(X(l,n),y,y===26?vz(c,n>3&&n<8?.45:.8):y===23?vz(c,.86):c); }
-  if (est===2) for (const l of [0,1]) for (let n=0;n<3;n++){ pinta(X(l,n),33,n<2?[238,234,226]:[70,18,22]); pinta(X(l,n),34,[78,18,24]); if (n<2) pinta(X(l,n),35,[150,52,56]); }
-  s={w:T,h:T,ox:26,oy:43,px:a}; S.sp.set(id,s); return s; }
+function rosto(S,p,est=0){ const id='r'+p.i+'|'+est; let s=S.sp.get(id); if (s) return s; s={w:52,h:52,ox:26,oy:43,px:ROSTO.metade(ROSTO.desenha(u.look(p),undefined,{limpo:1,semCamisa:1,dorme:est===1,fala:est===2}))}; S.sp.set(id,s); return s; }
 // jogador de perto: corpo do boneco com o rosto do retrato
 function busto(S,g,pose,q,ang,K,x,y,est,n=8){ const id=g.id+'|b|'+(typeof pose==='string'?pose:pose.id)+'|'+(((q*n|0)%n+n)%n)+'|'+ang.toFixed(2)+'|'+K; let s=S.sp.get(id); const qi=(((q*n|0)%n+n)%n)/n; if (!s){ s=CORPO.desenhar(g.v,typeof pose==='string'?pose:pose.f(qi),ang,K,{q:qi,luz:S.luz,semCabeca:1}); S.sp.set(id,s); } carimbo(S,s,x,y); carimbo(S,rosto(S,g.p,est),x+s.cab[0],y+s.cab[1]+round(K*.17*.888)); return s; }
 // imagens de fora (escudos): chegam depois e avisam a cena
@@ -40,7 +36,7 @@ const imagens=new Map();
 function brasao(S,c,h){ const f=u.escudo(c), src=f.src||desenhoSvg(f.svg,200,c.nac?136:228), id=src.slice(0,40)+src.length+'|'+(f.n??'')+'|'+h; if (S.br.has(id)) return S.br.get(id); let m=imagens.get(src); if (!m){ m={im:new Image(),fila:[]}; imagens.set(src,m); m.im.onload=()=>{ m.ok=1; m.fila.splice(0).forEach(z=>z()); }; m.im.src=src; } if (!m.ok){ m.fila.push(()=>{ S.suja=1; S.C.cenario?.(S); }); return null; }
   const W=m.im.naturalWidth||200, H=m.im.naturalHeight||228, l=f.n!=null?W/f.cols:0, w=f.n!=null?h:round(h*W/H), s=pontos(m.im,w,h,f.n!=null?{sx:f.n%f.cols*l,sy:floor(f.n/f.cols)*l,sw:l,sh:l,borda:false}:{borda:false}); s.oy=s.h>>1; S.br.set(id,s); return s; }
 const tecnico=(vis,k)=>({id:'t'+JSON.stringify(vis),v:TECNICO.visual(TECNICO.doClube(vis,k))});
-function figura(S,g,pose,q,ang,k,n=8){ const qi=((q*n|0)%n+n)%n, nome=typeof pose==='string'?pose:pose.id, id=g.id+'|'+nome+'|'+qi+'|'+ang.toFixed(2)+'|'+k; let s=S.sp.get(id); if (!s){ s=CORPO.desenhar(g.v,typeof pose==='string'?pose:pose.f(qi/n),ang,k,{q:qi/n,luz:S.luz,tom:S.tom}); S.sp.set(id,s); } return s; }
+function figura(S,g,pose,q,ang,k,n=8){ const qi=((q*n|0)%n+n)%n, nome=typeof pose==='string'?pose:pose.id, id=g.id+'|'+nome+'|'+qi+'|'+ang.toFixed(2)+'|'+k; let s=S.sp.get(id); if (!s){ s=CORPO.desenhar(g.v,typeof pose==='string'?pose:pose.f(qi/n),ang,k,{q:qi/n,luz:S.luz,tom:S.tom,perto:k>=CENA.FINO}); S.sp.set(id,s); } return s; }
 const {B}=CORPO;
 // movimentos que só existem nas cenas
 const POSES={

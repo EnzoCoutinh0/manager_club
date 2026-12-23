@@ -320,6 +320,8 @@ input[type=range]{padding:0;border:0;min-height:36px;accent-color:var(--gr1);bac
 .escs ol{list-style:none;margin:0;padding:0;display:grid}.escs li{display:grid;grid-template-columns:22px 28px minmax(0,1fr);gap:7px;align-items:center;min-height:32px;font-size:15px;font-weight:600;line-height:1.15}.escs li b{text-align:right;font-weight:850;font-variant-numeric:tabular-nums;color:var(--ama)}.escs li .foto{border-radius:50%;background-color:#24433a}.escs li span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .escn{font-size:14px;color:#c9d6cd;margin-top:6px;line-height:1.25}.jesc .bt{margin:6px 12px 12px;position:relative;overflow:hidden;justify-content:center}.jesc .bt i{position:absolute;inset:0;background:#fff7;transform-origin:left;scale:0 1}.jesc .bt span{position:relative}
 .abrindo :is(.jtoque,.jradar,.jinfo,.jdica,.jfala,.jvel){visibility:hidden}
+.perto :is(.jtoque,.jradar,.jinfo,.jdica){visibility:hidden}
+.jvin{position:absolute;inset:0;overflow:hidden;pointer-events:none}.jvin i{position:absolute;inset:-2% -45%;background:var(--ca);animation:vinheta .62s cubic-bezier(.6,.1,.4,.9) both}.jvin i+i{background:linear-gradient(90deg,var(--cb) 0 7%,#fff 7% 8%,var(--ca) 8% 92%,#fff 92% 93%,var(--cb) 93%);animation-delay:.05s}.jvin span{position:absolute;inset:0;display:grid;place-items:center;animation:vinheta .62s .05s cubic-bezier(.6,.1,.4,.9) both;filter:drop-shadow(0 4px 14px #0008)}@keyframes vinheta{from{transform:translateX(-150%) skewX(-14deg)}44%,56%{transform:none}to{transform:translateX(150%) skewX(-14deg)}}
 @media(max-height:620px){.jesc{width:min(760px,calc(100vw - 20px));bottom:8px;max-height:calc(100% - 60px)}.escs ol{grid-template-rows:repeat(6,auto);grid-auto-flow:column;grid-auto-columns:minmax(0,1fr)}.escs li{min-height:25px;grid-template-columns:22px minmax(0,1fr);font-size:14px}.escs li .foto{display:none}.esct{grid-auto-flow:column;justify-content:center;align-items:baseline;gap:12px;padding:6px}.esch{min-height:26px;margin-bottom:2px}.escn{margin-top:2px}.escs>div{padding-block:5px 3px}.jesc .bt{min-height:40px;padding-block:6px;margin:4px 12px 8px}}
 @media(prefers-reduced-motion:no-preference){.jesc{animation:sobe .28s cubic-bezier(.2,.8,.3,1)}.escs li{animation:quadro .24s calc(120ms + var(--i)*45ms) both cubic-bezier(.2,.8,.3,1)}}@keyframes sobe{from{transform:translateY(40px);opacity:0}}
 /* intervalo */
@@ -372,3 +374,6 @@ input[type=range]{padding:0;border:0;min-height:36px;accent-color:var(--gr1);bac
 .cnsom:hover{background:rgba(8,20,14,.85)}
 .cnsom:active{transform:scale(.94)}
 .cnsom:focus-visible{outline:3px solid #ffd21f;outline-offset:2px}
+/* aviso do gol: embaixo quando a câmera chega perto, para não tapar a festa, e acima do rótulo do replay */
+@media(orientation:portrait) and (pointer:coarse){.perto .jfala.g{top:auto;bottom:calc(max(12px,env(safe-area-inset-bottom)) + 74px)}}
+.arena:has(.jrep:not([hidden])) .jfala.g{top:auto;bottom:calc(max(26px,env(safe-area-inset-bottom)) + 60px)}

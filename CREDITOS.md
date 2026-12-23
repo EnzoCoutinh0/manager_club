@@ -9,12 +9,12 @@
 | Estádios, lugares, treinadores e fundação (`clubes.json`) | Wikipédia em [inglês](https://en.wikipedia.org/), páginas dos clubes | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) |
 | Fotos dos jogadores (`img/fj*.webp`) | [Wikimedia Commons](https://commons.wikimedia.org/) | A de cada foto, listada em `creditos.json` |
 | Copas do Mundo (`copas.json`) | Wikipédia em [inglês](https://en.wikipedia.org/), páginas das Copas e dos elencos, e [Wikidata](https://www.wikidata.org/) | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) (Wikidata: [CC0](https://creativecommons.org/publicdomain/zero/1.0/)) |
-| Fotos das Copas (`img/fc*.webp`) | [Wikimedia Commons](https://commons.wikimedia.org/), 5.989 fotos de 1.938 autores | A de cada foto, listada em `creditos_copas.json` |
+| Fotos das Copas (`img/fc*.webp`) | [Wikimedia Commons](https://commons.wikimedia.org/), 6.576 fotos de 2.100 autores | A de cada foto, listada em `creditos_copas.json` |
 | Uniformes das seleções (`img/un*.webp`) | [Wikimedia Commons](https://commons.wikimedia.org/wiki/Category:Football_kits), 811 desenhos de 174 autores | A de cada desenho, listada em `creditos_kits.json` |
 | Técnicos (`tecnicos.json`) | Listas próprias, Wikipédia em [inglês](https://en.wikipedia.org/) e [Wikidata](https://www.wikidata.org/) | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) (Wikidata: [CC0](https://creativecommons.org/publicdomain/zero/1.0/)) |
 | Retratos dos técnicos (`img/ft*.webp`) | [Wikimedia Commons](https://commons.wikimedia.org/), 511 fotos de 348 autores | A de cada foto, listada em `creditos_tecnicos.json` |
 | Ultraliga (`ultra.json`) | Wikipédia em [inglês](https://en.wikipedia.org/), páginas dos clubes, das temporadas e das finais, e [Wikidata](https://www.wikidata.org/) | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) (Wikidata: [CC0](https://creativecommons.org/publicdomain/zero/1.0/)) |
-| Fotos das lendas (`img/fl*.webp`) | [Wikimedia Commons](https://commons.wikimedia.org/), 293 fotos de 208 autores | A de cada foto, listada em `creditos_ultra.json` |
+| Fotos das lendas (`img/fl*.webp`) | [Wikimedia Commons](https://commons.wikimedia.org/), 293 fotos de 209 autores | A de cada foto, listada em `creditos_ultra.json` |
 | Sons (`som/*.mp3`) | [Freesound](https://freesound.org/) e [Wikimedia Commons](https://commons.wikimedia.org/), 100 gravações de 53 autores | A de cada gravação (CC0, CC BY e CC BY-SA), na [lista abaixo](#sons) |
 | Bandeiras (`bandeiras.json`) | [country-flag-icons](https://www.npmjs.com/package/country-flag-icons) | [MIT](licencas/country-flag-icons.txt) |
 | Fonte Archivo | [Google Fonts](https://fonts.google.com/specimen/Archivo) | [SIL Open Font License 1.1](https://openfontlicense.org/) |

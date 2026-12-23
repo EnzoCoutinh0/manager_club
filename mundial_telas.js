@@ -128,7 +128,7 @@ const BOLA={1966:'laranja',1970:'classica',1974:'classica',2002:'dourada',2006:'
 const bolaDe=a=>BOLA[a]||(a<1966?'couro':a<2000?'tango':'branca');
 const tons=t=>t?.tn!=null?[Math.floor(t.tn/10),t.tn%10]:null;
 function cenario(m){ const g=G(), y=g.a, h=C(m.t[0].c), a=C(m.t[1].c), N=s=>s.toUpperCase(), on=m.jg.onde||['',''], fin=m.jg.dec===2, vis=c=>c.sel?TECNICO.visual(g.eu.vis||TECNICO.sorteado(g.eu.n,y)):u.TT.visualDe(c.tec?.n||c.n,y,null,tons(c.tec));
-  return {tecn:[h,a].map(c=>c.sel?g.eu.n:c.tec?.n),tam:Math.min(5,(y<1950?3:y<1970?4.2:4.8)+(fin?1:0)),lot:fin?1:m.jg.anf!=null?.97:.87,...(y<1994?{era:y}:{}),bola:bolaDe(y),tec:[vis(h),vis(a)],pista:/ol[ií]mp|olymp|nationale|nazionale/i.test(on[0]),faixas:[N(h.n),'COPA DE '+y,N(a.n),N(on[1]||g.sede),'VAI, '+N(h.n),'FORÇA, '+N(a.n)],placas:[g.sede+' '+y,on[1]||g.sede,'Copa do Mundo',on[0]||g.sede,h.n,a.n],escudo:c=>escudo(c,26)}; }
+  return {tecn:[h,a].map(c=>c.sel?g.eu.n:c.tec?.n),tam:Math.min(5,(y<1950?3:y<1970?4.2:4.8)+(fin?1:0)),lot:fin?1:m.jg.anf!=null?.97:.87,...(y<1994?{era:y}:{}),bola:bolaDe(y),tec:[vis(h),vis(a)],pista:/ol[ií]mp|olymp|nationale|nazionale/i.test(on[0]),faixas:[N(h.n),'COPA DE '+y,N(a.n),N(on[1]||g.sede),'VAI, '+N(h.n),'FORÇA, '+N(a.n)],placas:[g.sede+' '+y,on[1]||g.sede,'Copa do Mundo',on[0]||g.sede,h.n,a.n],escudo:(c,w=26)=>escudo(c,w)}; }
 
 // ---------- depois do jogo ----------
 function posJogo(m,r){ const g=G(), c=MC.meu(), k=K(), z=m.jg.z, v=m.pen?m.pen[m.eu]-m.pen[1-m.eu]:m.g[m.eu]-m.g[1-m.eu], denovo=!v&&m.jg.rep, ou=r.outros.filter(o=>o.h!==c.i&&o.a!==c.i), rl=MU.real(m.jg.h,m.jg.a,m.jg.mata&&!z?.xt), E=k.et[z.e], ge=E.t==='g'?E.gr.findIndex(q=>q.includes(c.i)):-1, js=MU.jogos();

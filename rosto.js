@@ -1,93 +1,132 @@
-// Retratos desenhados: um rosto em 52 por 52 pontos, montado a partir da aparência de cada pessoa.
-// Serve para quem não tem foto livre e usa os mesmos códigos de pele, cabelo e barba do boneco da partida.
+// Retratos desenhados: um rosto em 104 por 104 pontos, montado a partir da aparência de cada pessoa.
+// Serve para quem não tem foto livre, veste a cabeça do boneco de perto e usa os mesmos códigos de pele, cabelo e barba dele.
 'use strict';
 const ROSTO=(()=>{
-const T=52, {abs,min,max,sqrt,pow,floor,round,sin,cos,PI,hypot}=Math;
-const rgb=x=>{ const n=parseInt(x,16); return [n>>16,n>>8&255,n&255]; }, mix=(a,b,t)=>[a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t,a[2]+(b[2]-a[2])*t], pac=c=>(255<<24|cl(c[2])<<16|cl(c[1])<<8|cl(c[0]))>>>0, cl=v=>v<0?0:v>255?255:v|0, lum=c=>.299*c[0]+.587*c[1]+.114*c[2];
+// as medidas do rosto estão numa grade de 52; cada unidade vale 2 pontos do desenho
+const T=104, E=2, {abs,min,max,sqrt,pow,floor,round,sin,cos,exp,hypot}=Math;
+const rgb=x=>{ const n=parseInt(x,16); return [n>>16,n>>8&255,n&255]; }, mix=(a,b,t)=>[a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t,a[2]+(b[2]-a[2])*t], cl=v=>v<0?0:v>255?255:v|0, pac=c=>(255<<24|cl(c[2])<<16|cl(c[1])<<8|cl(c[0]))>>>0, lum=c=>.299*c[0]+.587*c[1]+.114*c[2], lim=(v,a,b)=>v<a?a:v>b?b:v;
 // oito tons de pele e nove cores de cabelo, os mesmos do boneco
 const PELE=['f7d8bd','f0c6a0','e3b088','cd9468','b0784c','8c5a38','6b422a','4c2e1f'].map(rgb);
 const CAB=['17110e','33221a','5a3a22','8a5f36','c79a55','ead9a8','8f8d8b','dcdad5','a8461e'].map(rgb);
 const OLHO=['2a1a10','4a2e18','6b5a2a','3f6a4a','4a7aa6','7f94a3'].map(rgb);
 function semente(s){ let x=2166136261; for (const c of String(s)) x=Math.imul(x^c.charCodeAt(0),16777619)>>>0; return n=>{ x=Math.imul(x^x>>>13,1540483477)>>>0; return (x>>>8)%n; }; }
 const ruido=(x,y,s)=>{ let h=Math.imul(x*374761393+y*668265263+s*982451653|0,1274126177); h^=h>>>13; h=Math.imul(h,1103515245); return ((h^h>>>16)>>>0)/4294967296; };
+// o mesmo ruído, contínuo: vira fio de cabelo, cacho e pele sem mancha
+function onda(x,y,s){ const a=floor(x), b=floor(y); let u=x-a, w=y-b; u=u*u*(3-2*u); w=w*w*(3-2*w); return (ruido(a,b,s)*(1-u)+ruido(a+1,b,s)*u)*(1-w)+(ruido(a,b+1,s)*(1-u)+ruido(a+1,b+1,s)*u)*w; }
 // queixos: expoentes da curva do maxilar e largura do rosto
-const QUEIXO=[[2.3,.55,11.2],[3.2,.5,11.3],[1.8,.66,11],[2.5,.5,11.9],[2.1,.62,10.5],[2.9,.52,10.8]];
+const QUEIXO=[[2.3,.55,11.2],[3.2,.5,11.3],[1.8,.66,11],[2.5,.5,11.9],[2.1,.62,10.5],[2.9,.52,10.8]], NARIZ=[[1.5,29.9],[1.95,30.1],[1.6,30.7],[2.05,30.8]];
+const yT=7.6, yM=22, yJ=29.5;
+function contorno(fx){ const [ea,eb,LW]=QUEIXO[fx%6||0], yQ=38.6+(fx===4?.8:fx===3?-.6:0); return y=>y<yT||y>yQ?-1:y<=yM?LW*sqrt(max(0,1-pow((yM-y)/(yM-yT),2.15))):y<=yJ?LW-(y-yM)*.06:(LW-.45)*pow(max(0,1-pow((y-yJ)/(yQ-yJ),ea)),eb); }
+
+// ---------- relevo ----------
+// a luz de cada ponto sai do relevo do rosto (testa, olhos fundos, nariz, maçãs, lábios e queixo). Só depende do formato, então fica guardada
+const relevos=new Map();
+function relevo(fx,nz,plano){ const id=fx*8+nz*2+(plano?1:0); let R=relevos.get(id); if (R) return R; const hw=contorno(fx), LW=QUEIXO[fx%6||0][2], [nl,ny]=NARIZ[nz%4||0], G=(a,b)=>exp(-(a*a+b*b)), M=T/2, z=new Float32Array((M+1)*T); R=new Float32Array(T*T);
+  for (let j=0;j<T;j++) for (let i=0;i<=M;i++){ const X=(i+.5)/E, Y=(j+.5)/E, w=max(.5,hw(Y)); let h=plano?0:12.5*sqrt(max(0,1-pow(X/(LW+1.4),2)-pow((Y-23.5)/19.5,2)))+2.2*sqrt(max(0,1-pow(min(1,X/w),4)));
+    const po=lim((Y-20.5)/(ny-21.5),0,1), na=lim((Y-19)/4,0,1); h+=(.55*na+1.6*po)*exp(-pow(X/(1.15+.3*po),2))*(Y<ny+.4?1:max(0,1-(Y-ny-.4)*1.3)); h+=1.1*G(X/1.5,(Y-ny+.3)/1.3)+.8*G((X-nl)/.75,(Y-ny-.1)/.8);
+    h+=-1.35*G((X-5.1)/2.8,(Y-23.6)/2)+.75*G((X-4.9)/3.3,(Y-20.2)/1.3)+.95*G((X-6.9)/2.3,(Y-28)/2)-.7*G((X-7.3)/2,(Y-32.4)/2.2)+.5*G(X/6,(Y-13.5)/3.4);
+    h+=.75*G(X/3.3,(Y-33.6)/1.35)-.75*G(X/2.4,(Y-35.7)/.75)+.95*G(X/2.6,(Y-37.2)/1.4)-.2*G(X/.6,(Y-31.9)/.8); const t=lim((Y-30.4)/3.6,0,1); h-=.4*exp(-pow((X-2.7-1.9*t)/.55,2))*(Y>30&&Y<35?1:0); z[j*(M+1)+i]=h; }
+  const alt=(i,j)=>{ j=lim(j,0,T-1); return z[j*(M+1)+(i>=M?i-M:M-1-i)]; };
+  for (let j=0;j<T;j++) for (let i=0;i<T;i++){ const a=i>0?i-1:0,b=i<T-1?i+1:T-1, dx=(alt(b,j)-alt(a,j)), dy=(alt(i,j+1)-alt(i,j-1)), n=sqrt(dx*dx+dy*dy+1); R[j*T+i]=(.42*dx+.42*dy+.8)/n; }
+  relevos.set(id,R); return R; }
+
+// corte: t topo, l lados, h altura da testa, x textura (0 liso, 1 cacho, 2 para trás, 3 raspado, 4 gomos, 5 tranças), c até onde descem as costeletas,
+// d lados raspados, f topete, p repartido, j franja, e entradas, m moicano, g brilho de gomalina
+const CORTE=[{t:2,l:.9,h:14.4,x:0,c:24},{t:.5,l:.2,h:13.6,x:3,c:22},{t:5.2,l:.8,h:13.4,x:2,c:23,f:2},{t:5.6,l:0,h:14,x:2,c:14,m:1},{t:2.8,l:2.8,h:13,x:0,c:46},{t:0,x:1},{t:1.6,l:.6,h:12.6,x:2,c:22},null,{t:3,l:1.1,h:14.6,x:0,c:24,p:1},{t:4,l:2.4,h:15.4,x:1,c:25},{t:-9,l:.9,h:0,x:0,c:24},{t:1.6,l:.8,h:12.6,x:2,c:23},{t:2.8,l:2.7,h:14,x:0,c:34},{t:4.6,l:.4,h:14.6,x:1,c:22,d:1},{t:3.4,l:.4,h:13.8,x:2,c:22,d:1,f:1},{t:3,l:2.6,h:14.2,x:4,c:38},{t:1,l:.4,h:12.8,x:5,c:22},{t:3,l:1.8,h:12.4,x:2,c:29},{t:2.6,l:1.3,h:19,x:0,c:25,j:1},{t:1.6,l:.8,h:14.2,x:0,c:24,e:1},{t:3.4,l:.4,h:14.2,x:4,c:22,d:1},{t:.5,l:.2,h:13.6,x:3,c:22},{t:1.5,l:.7,h:13,x:2,c:24.5,e:.42,g:1}];
+// a camisa e o fundo são os mesmos para o clube inteiro: ficam guardados
+const guardado=new Map(), guarda=(id,f)=>{ let q=guardado.get(id); if (!q){ if (guardado.size>90) guardado.clear(); guardado.set(id,q=f()); } return q; };
+const camisa=(k,nw)=>guarda(['c',k.a,k.b,k.des||0,nw].join(),()=>{ const px=new Uint32Array(T*T), camA=rgb(k.a), camB=rgb(k.b||k.a), d=k.des; for (let j=80;j<T;j++) for (let i=0;i<T;i++){ const X=(i+.5)/E-26, Y=(j+.5)/E, A=abs(X), om=42.6+(A>nw?pow(A-nw,1.18)*.27:0), go=45.6-pow(A/8.2,2)*3.2; if (Y<=om||A<=8.2&&Y<=go) continue;
+    let c=camA; const n=floor((X+30)/4.2); if (d===1||d===6) c=n%2?camB:camA; else if (d===2||d===5) c=floor(Y/3.4)%2?camB:camA; else if (d===3) c=X<0?camA:camB; else if (d===4&&A<3) c=camB;
+    const l=.12+.3*(onda(X*.35+Y*.22,Y*.12,9)-.5)+(X<0?.1+X*.004:-X*.014)-(Y-om<1.1?-.12:0); c=l>0?mix(c,[255,255,255],min(.3,l*.55)):mix(c,[0,0,14],min(.5,-l*1.05)); if (A<9.7&&Y<go+2.1) c=mix(camB,Y>go+1.5?[0,0,14]:[255,255,255],Y>go+1.5?.28:X>4?0:.1); px[j*T+i]=pac(c); } return px; });
+const fundo=(k,cor)=>guarda(['f',k.a,cor||''].join(),()=>{ const px=new Uint32Array(T*T), camA=rgb(k.a), f0=cor?rgb(cor):mix(mix(camA,[214,222,217],.62),[255,255,255],lum(camA)<70?.1:0), f1=mix(f0,[40,60,54],.18); for (let y=0;y<T;y++) for (let x=0;x<T;x++) px[y*T+x]=pac(mix(f0,f1,lim(y/T*.9+hypot(x/T-.42,y/T-.36)*.35-.12,0,1))); return px; });
+// cachos: cada ponto olha o centro do cacho mais perto. Devolve de 0 (entre dois) a 1 (no alto do cacho)
+function cacho(x,y,s){ const a=floor(x), b=floor(y); let d=9; for (let j=b-1;j<=b+1;j++) for (let i=a-1;i<=a+1;i++){ const u=i+.2+.6*ruido(i,j,s)-x, w=j+.2+.6*ruido(j,i,s+3)-y, q=u*u+w*w; if (q<d) d=q; } return max(0,1-sqrt(d)*1.25); }
 
 // v: pe, ca, es, ba, ol (olho), so (sobrancelha 0 a 2), fx (rosto), nz, bo, fa (faixa), oc (óculos), id (semente dos detalhes). k: uniforme {a,b,des}
+// o: limpo (sem fundo), semCamisa, fundo, mapa (para vestir o boneco), dorme (olhos fechados), fala (boca aberta)
 function desenha(v,k={a:'8a968f',b:'5d6963'},o={}){
-  const px=new Uint32Array(T*T), Z=new Uint8Array(T*T), P=PELE[v.pe]||PELE[2], H=CAB[v.ca]||CAB[0], HB=CAB[v.cb??v.ca]||H, [ea,eb,LW]=QUEIXO[v.fx%6||0], sd=v.id||1, esc=v.pe>=5;
-  const sombra=v.pe>=5?[30,10,14]:[120,48,40], pel=[mix(P,[255,244,226],esc?.2:.34),P,mix(P,sombra,.2),mix(P,sombra,.42),mix(P,sombra,.62)];
-  const hE=lum(H)<40, cab=[mix(H,[255,240,220],hE?.24:.3),mix(H,[255,240,220],hE?.1:.1),H,mix(H,[8,4,6],.42)];
-  const yT=7.6,yM=22,yJ=29.5,yQ=38.6+(v.fx===4?.8:v.fx===3?-.6:0), hw=y=>y<yT||y>yQ?-1:y<=yM?LW*sqrt(max(0,1-pow((yM-y)/(yM-yT),2.15))):y<=yJ?LW-(y-yM)*.06:(LW-.45)*pow(max(0,1-pow((y-yJ)/(yQ-yJ),ea)),eb);
-  const bot=(x,y,c,z)=>{ if (x>=0&&y>=0&&x<T&&y<T){ px[y*T+x]=pac(c); Z[y*T+x]=z; } }, luz=(nx,ny)=>{ const nz=sqrt(max(0,1-nx*nx-ny*ny)); return -.46*nx-.42*ny+.78*nz; };
-  const camA=rgb(k.a), camB=rgb(k.b||k.a), est=v.es;
+  const px=new Uint32Array(T*T), P=v.corP||PELE[v.pe]||PELE[2], H=v.corH||CAB[v.ca]||CAB[0], HB=v.cb!=null&&CAB[v.cb]||H, fx=v.fx%6||0, LW=QUEIXO[fx][2], sd=v.id||1, escura=v.pe>=5, est=v.es, hw=contorno(fx), B=CORTE[est], [nl,ny]=NARIZ[v.nz%4||0];
+  const claro=[255,243,224], sombra=v.pe>=5?[26,8,14]:[112,42,40], RP=[mix(P,claro,escura?.27:.5),mix(P,claro,escura?.17:.3),mix(P,claro,escura?.08:.13),P,mix(P,sombra,.11),mix(P,sombra,.23),mix(P,sombra,.37),mix(P,sombra,.52),mix(P,sombra,.68)];
+  const RPp=RP.map(pac), peleP=l=>RPp[l>.98?0:l<.05?8:round((.98-l)*8.6)], pele=l=>RP[lim(round((.98-l)*8.6),0,8)], preto=lum(H)<40, RC=[mix(H,[255,238,214],preto?.34:.42),mix(H,[255,238,214],preto?.21:.24),mix(H,[255,238,214],preto?.1:.1),H,mix(H,[6,3,8],.24),mix(H,[6,3,8],.46),mix(H,[4,2,6],.66)], fio=l=>RC[lim(round((1-l)*6),0,6)], RCp=RC.map(pac), fioP=l=>RCp[l>1?0:l<0?6:round((1-l)*6)];
+  const pinta=(i,c)=>{ px[i]=pac(c); }, por=(i,c,t)=>{ const q=px[i]; px[i]=pac(mix([q&255,q>>8&255,q>>16&255],c,t)); }, luz=(nx,n)=>{ const nz=sqrt(max(0,1-nx*nx-n*n)); return -.46*nx-.42*n+.78*nz; };
+  const todo=(y0,y1,x0,x1,f)=>{ const j1=min(T,y1*E), i0=max(0,floor((x0+26)*E)), i1=min(T,(x1+26)*E); for (let j=max(0,floor(y0*E));j<j1;j++) for (let i=i0;i<i1;i++) f((i+.5)/E-26,(j+.5)/E,j*T+i,i,j); };
+  const larg=new Float32Array(T); for (let j=0;j<T;j++) larg[j]=hw((j+.5)/E); // meia largura do rosto em cada linha
   // cabelo que passa atrás do pescoço
-  const tr=(x,y)=>{ const X=x+.5-26,Y=y+.5; const f=est===4?[14.6,46]:est===12?[13.8,34]:est===17?[12.9,33]:est===15?[14.4,40]:est===5?null:null; if (!f||Y<16||Y>f[1]) return 0; let w=f[0]+(est===4?(Y-20)*.06:0); if (est===15) w+=(ruido(floor((x)/2),0,sd)-.5)*3; if (Y>f[1]-2.5-(est===4||est===15?ruido(floor(x/2),1,sd)*4:0)) return 0; return abs(X)<w?1:0; };
-  for (let y=0;y<T;y++) for (let x=0;x<T;x++) if (tr(x,y)){ const X=x+.5-26, s=est===15?(x%3===0?3:2):ruido(x,floor(y/5),sd)<.3?3:2; bot(x,y,abs(X)<7?cab[3]:cab[s],3); }
-  if (est===11) for (let y=20;y<43;y++) for (let x=36;x<44;x++){ const X=x+.5-39.5-sin((y-20)*.12)*1.2, w=3.1-abs(y-30)*.1; if (abs(X)<w) bot(x,y,cab[X<-.6?1:X<1?2:3],3); }
+  const LT={4:[14.6,46],12:[13.8,34],15:[14.4,40],17:[12.9,33]}[est];
+  if (LT) todo(16,LT[1],-18,18,(X,Y,i)=>{ const g=est===15?floor(X/1.7+40):0, w=LT[0]+(est===4?(Y-20)*.06:0)+(est===15?(ruido(g,0,sd)-.5)*2.4:(onda(Y*.4,0,sd)-.5)*.9), f=LT[1]-(est===15?ruido(g,1,sd)*4.5:est===4?1+onda(X*1.3,1,sd)*4:.6+onda(X*1.5,1,sd)*1.6+abs(X)*.02); if (abs(X)>w||Y>f) return; const t=est===15?1-abs(((X/1.7+40)%1)*2-1):onda(X*2.6+onda(Y*.2,3,sd)*2,Y*.16,sd+2); pinta(i,fio((abs(X)<7?.04:.2)+t*.4-(X>0?.1:0))); });
+  if (est===11) todo(19,44,9,18,(X,Y,i)=>{ const c=13.4+sin((Y-20)*.14)*1.3, w=3.3-abs(Y-29)*.12, q=(X-c)/w; if (abs(q)<1) pinta(i,fio(.55-q*.4+(onda(X*2.4,Y*.2,sd)-.5)*.5)); });
   // pescoço e camisa
-  const nw=6.9+(v.fx===1||v.fx===3?.6:0);
-  for (let y=33;y<T;y++) for (let x=0;x<T;x++){ const X=x+.5-26,Y=y+.5,A=abs(X), om=42.6+(A>nw?pow(A-nw,1.18)*.27:0), go=45.6-pow(A/8.2,2)*3.2;
-    if (A<nw+(Y>40?(Y-40)*.35:0)&&Y<48) bot(x,y,pel[Y<41.5-(X<0?1.4:0)+A*.12?3:X>nw*.42?3:X<-nw*.55?1:2],1);
-    if (Y>om&&(A>8.2||Y>go)){ let c=camA; const d=k.des, n=floor((X+30)/4.2); if (d===1||d===6) c=n%2?camB:camA; else if (d===2||d===5) c=floor(Y/3.4)%2?camB:camA; else if (d===3) c=X<0?camA:camB; else if (d===4&&A<3) c=camB;
-      const s=X<-14?.02:X>12?.34:X>4?.16:Y-om<1.6?-.12:.04; c=s<0?mix(c,[255,255,255],.14):mix(c,[0,0,10],s); if (A<9.6&&Y<go+2.1&&A>.2||A<9.6&&Y<go+2.1) c=mix(camB,[0,0,10],X>3?.22:0); bot(x,y,c,2); } }
+  const nw=6.9+(fx===1||fx===3?.6:0);
+  todo(33,49,-9,9,(X,Y,i)=>{ const A=abs(X); if (A<nw+(Y>40?(Y-40)*.35:0)&&Y<48.5){ const q=X/(nw+1); px[i]=peleP(.22+.62*sqrt(max(0,1-q*q))-.3*q-(Y<42.6-X*.12-A*.16?.34:0)-.1*exp(-pow((A-2.6-(Y-40)*.12)/.8,2))); } });
+  if (!o.mapa&&!o.semCamisa){ const cam=camisa(k,nw); for (let i=80*T;i<T*T;i++) if (cam[i]) px[i]=cam[i]; }
   // orelhas
-  if (![4,12].includes(est)) for (const l of [-1,1]) for (let y=21;y<31;y++) for (let x=11;x<41;x++){ const X=(x+.5-26)*l-(LW+.7), Y=(y+.5-25.6)/4.1, r=X*X/3.4+Y*Y; if (r<1) bot(x,y,pel[r<.34?3:l<0?1:2],1); }
+  if (![4,12,15].includes(est)&&!(est===5)) for (const s of [-1,1]) todo(20.5,31.5,s<0?-15:10,s<0?-10:15,(X,Y,i)=>{ const a=(X*s-(LW+.45))/1.7, b=(Y-25.4)/(3.75-(X*s-LW)*.2), r=a*a+b*b; if (r>1) return; const d=hypot((X*s-(LW+.6))/.75,(Y-25.2)/1.9); pinta(i,pele((s<0?.72:.5)-(d<1?.3:0)+(r>.62?.08:0))); });
   // rosto
-  const face=(x,y)=>{ const w=hw(y+.5); return w>0&&abs(x+.5-26)<w; };
-  for (let y=6;y<41;y++) for (let x=12;x<40;x++) if (face(x,y)){ const X=x+.5-26,Y=y+.5,w=hw(Y), nx=X/(LW+1.2)*.98, ny=(Y-22.5)/17.5, l=luz(nx,ny); let s=l>.8?0:l>.46?1:l>.2?2:3;
-    const B=abs(X); if (Y>21.4&&Y<24&&B>2.4&&B<8) s=max(s,2); // cavidade dos olhos
-    if (X>1.1&&X<2.6&&Y>23&&Y<30.6) s=max(s,2); // lado do nariz
-    if (X>5.4&&Y>27.5&&Y<33-(X-5)*.3) s=max(s,2); if (Y>36.2&&B<4&&Y<37) s=max(s,2); if (B>w-1.3&&Y>29) s=max(s,X>0?3:2);
-    bot(x,y,pel[s],1); }
+  const RL=relevo(fx,v.nz%4||0,o.mapa), face=(X,Y)=>abs(X)<larg[Y*E|0];
+  for (let j=14;j<80;j++) for (let i=26;i<78;i++) if (abs((i+.5)/E-26)<larg[j]) px[j*T+i]=peleP(RL[j*T+i]*1.02-.04);
+  if (!escura) todo(26,31.5,-9.5,9.5,(X,Y,i)=>{ const d=hypot((abs(X)-6.6)/2.6,(Y-28.7)/2); if (d<1&&face(X,Y)) por(i,[214,96,84],.13*(1-d)); }); // maçãs do rosto
   // barba: mancha em volta da boca, no queixo e no maxilar
-  const ba=v.ba, dens=[0,.34,.86,.9,.86,.94,.62][ba]||0, barb=(X,Y)=>{ const B=abs(X), w=hw(Y); if (w<0) return 0; const boca=B<4.1&&Y>32.6&&Y<35.6; if (boca) return 0; const big=Y>30.9&&Y<=32.8&&B<5.2-(Y<31.6?1.4:0), que=Y>=35.4&&B<5.4-(Y-35.4)*.5, anel=B>=4.1&&B<5.5&&Y>31.6&&Y<37, mand=Y>24.5&&B>w-(1.5+max(0,Y-26)*.36)||Y>35.8;
-    return ba===4?big:ba===2?big||que||anel:ba===0?0:big||que||anel||mand&&(Y>27||B>w-1.7); };
-  if (ba) for (let y=23;y<41;y++) for (let x=12;x<40;x++){ const X=x+.5-26,Y=y+.5; if (!face(x,y)||!barb(X,Y)) continue; const n=ruido(x,y,sd+5), d=dens*(ba===1?.75+n*.5:ba===6?.8+n*.35:1), b=ba>1&&ba!==6?mix(HB,P,lum(HB)>90?.18:.04):mix(HB,P,.1); const i=px[y*T+x], q=[i&255,i>>8&255,i>>16&255]; bot(x,y,mix(q,n>.78?mix(b,[255,230,200],.14):n<.2?mix(b,[0,0,0],.25):b,min(1,d)),1); }
-  if (ba===5) for (let y=36;y<44;y++) for (let x=16;x<36;x++){ const X=abs(x+.5-26),Y=y+.5; if (X<9.4*sqrt(max(0,1-pow((Y-33)/10,2)))-ruido(x,3,sd)*1.2&&!(face(x,y)&&Y<36)) bot(x,y,ruido(x,y,sd)>.75?mix(HB,[255,240,220],.12):x>28?mix(HB,[8,4,6],.42):HB,1); }
-  // olhos, sobrancelhas, nariz e boca
-  const iris=OLHO[v.ol]||OLHO[1], bran=mix([246,243,238],P,.14), lid=mix(pel[4],[20,10,10],.55), sb=mix(HB,lum(HB)>120?[90,60,30]:[10,6,6],lum(HB)>120?.35:.25), g=v.so??1, dy=v.nz===2?1:0;
-  for (const l of [0,1]){ const X=n=>l?26+n:25-n, y=23; // n cresce do nariz para fora
-    for (let n=3;n<=7;n++) bot(X(n),y,lid,1); bot(X(8),y+1,mix(pel[3],lid,.4),1);
-    bot(X(3),y+1,mix(bran,pel[3],.35),1); bot(X(4),y+1,l?bran:mix(iris,[0,0,0],.0),1); bot(X(5),y+1,l?iris:[14,10,10],1); bot(X(6),y+1,l?[14,10,10]:bran,1); bot(X(4),y+1,l?bran:bran,1); bot(X(5),y+1,iris,1); bot(X(6),y+1,[16,11,10],1); bot(X(7),y+1,bran,1); if (!l){ bot(X(5),y+1,[16,11,10],1); bot(X(6),y+1,iris,1); }
-    for (const [n,c] of [[4,mix(bran,pel[2],.25)],[5,mix(iris,[0,0,0],.25)],[6,mix(iris,[0,0,0],.25)],[7,mix(bran,pel[2],.4)]]) bot(X(n),y+2,c,1); for (let n=4;n<=7;n++) bot(X(n),y+3,mix(pel[2],pel[3],n>5?.8:.4),1);
-    for (let n=2;n<=8;n++){ const a=n<4?1:n>7?1:0, yb=19+a-(g===2?1:0); if (n===2&&g===0) continue; bot(X(n),yb,sb,1); if (g>0&&n>2&&n<8) bot(X(n),yb+1,g===2||n<6?sb:mix(sb,pel[2],.45),1); } }
-  const nar=[[2,30],[3,30],[2,31],[3,31]][v.nz%4||0], nn=mix(pel[3],pel[4],.55); for (let n=0;n<nar[0]+1;n++){ bot(26+n,nar[1],n>0&&n<nar[0]?nn:pel[2],1); bot(25-n,nar[1],n>0&&n<nar[0]?nn:pel[2],1); } bot(25,nar[1]-1,pel[0],1); bot(24,nar[1]-1,pel[0],1); bot(25,nar[1]-2,pel[0],1); bot(26,nar[1]-1,pel[1],1); bot(26+nar[0],nar[1]-1,pel[2],1); for (let y=24;y<nar[1]-2;y++) bot(25,y,mix(pel[1],pel[0],.7),1);
-  const lab=mix(P,esc?[120,50,54]:[196,92,84],esc?.45:.42), boc=mix(pel[4],[70,16,20],.55), bw=[3,4,3,4][v.bo%4||0], ab=v.bo===3; for (let n=0;n<bw;n++){ bot(26+n,33,boc,1); bot(25-n,33,boc,1); if (n<bw-1){ bot(26+n,34,n<2?mix(lab,[255,230,220],.12):lab,1); bot(25-n,34,mix(lab,[255,230,220],.18),1); bot(26+n,32,mix(lab,pel[2],.45),1); bot(25-n,32,mix(lab,pel[1],.45),1); } } if (ab) for (let n=0;n<bw-1;n++){ bot(26+n,33,[240,236,230],1); bot(25-n,33,[248,244,238],1); } bot(26+bw,ab||v.bo===2?32:33,mix(boc,pel[2],.4),1); bot(25-bw,ab||v.bo===2?32:33,mix(boc,pel[2],.4),1);
+  const ba=v.ba, dens=[0,.42,.88,.92,.9,.95,.7][ba]||0, corB=mix(HB,P,lum(HB)>90?.1:.02);
+  if (ba) todo(22,40,-13,13,(X,Y,i,x,y)=>{ if (!face(X,Y)) return; const A=abs(X), w=larg[Y*E|0]; if (A<3.9&&Y>32.5&&Y<35.2||Y<30.6&&A<w-4.6) return; const m=onda(X*1.1,Y*1.1,sd+5)*.7;
+    const bi=lim((Y-31-A*.13+m*.3)*2.2,0,1)*lim((33.3-Y+A*.1)*2.4,0,1)*lim((5.2-A)*1.6,0,1), qu=lim((Y-35.2)*2,0,1)*lim((5.2-(Y-35.4)*.35-A)*1.8,0,1), an=lim((A-3.7)*3,0,1)*lim((5.6-A)*2.4,0,1)*lim((Y-31.7)*2,0,1)*lim((37.3-Y)*2,0,1), ma=lim((A-(w-(1.35+max(0,Y-25.5)*.42))+m*.8)*1.3,0,1)*lim((Y-23)*.6,0,1)+lim((Y-35.6)*1.6,0,1); let d=ba===4?bi:ba===2?max(bi,qu,an):max(bi,qu,an,min(1,ma)); if (d<=0) return; const n=ruido(x,y,sd+5), f=onda(X*2.6,Y*1.2,sd+6);
+    d*=ba===1?dens*(.55+n*.9):ba===6?dens*(.72+n*.5):dens*(.86+f*.2); por(i,mix(corB,f>.5?claro:[0,0,0],(ba===1||ba===6?.05:.14)*abs(f-.5)*2),min(1,d)); });
+  if (ba===5) todo(30,46,-11,11,(X,Y,i)=>{ const A=abs(X), f=onda(X*1.9,Y*.35,sd+7), w=larg[Y*E|0]; if (A<(LW-1.2)*pow(max(0,1-pow((Y-30)/14.5,2)),.62)-f*1.1&&(Y>35.6||A>max(5.4,w-2.4))) pinta(i,mix(HB,f>.52?claro:[4,2,6],f>.52?.14:(X>1?.36:.2)-(Y<37?.08:0))); });
+  // olhos e sobrancelhas
+  const iris=OLHO[v.ol]||OLHO[1], bran=mix([244,241,236],P,.16), lid=mix(RP[8],[16,8,10],.62), sb=mix(HB,lum(HB)>120?[92,60,30]:[8,5,5],lum(HB)>120?.42:.3), g=v.so??1, ab=1+((sd%5)-2)*.045, ti=((sd%7)-3)*.028, oy=24.35;
+  for (const s of [-1,1]){ const cx=4.95*s;
+    todo(17,28.5,cx-4.4,cx+4.4,(X,Y,i)=>{ const a=(X-cx)*s, q=a/2.38, yc=oy-a*ti, sup=1.13*ab*pow(max(0,1-pow(abs(q+.08),2.3)),.66), inf=.86*pow(max(0,1-q*q),.85), dy=Y-yc;
+      if (o.dorme){ if (abs(q)<1.08){ if (abs(dy-.55*(1-q*q)-.1)<.34) pinta(i,lid); else if (dy<.4&&dy>-1.5) por(i,RP[5],.45); } }
+      else if (abs(q)<1){ if (dy>-sup&&dy<inf){ const r=hypot(X-cx+.12,(dy+.08)*1.02); let c=mix(bran,RP[6],dy<-sup+.55?.5:abs(q)>.7?.32:.1); if (r<1.26) c=r<.56?[12,8,9]:r>1.02?mix(iris,[8,6,8],.5):dy<-.35?mix(iris,[8,6,8],.35):mix(iris,[255,255,255],.1); if (hypot(X-cx+.45,dy+.45)<.3) c=[250,250,250]; pinta(i,c); }
+        else if (dy<=-sup&&dy>-sup-.5-(q>.2?.16:0)) pinta(i,lid); else if (dy<=-sup-1&&dy>-sup-1.5&&abs(q)<.92) por(i,RP[7],.42); else if (dy>=inf&&dy<inf+.5) por(i,RP[7],.5); else if (dy>=inf+.9&&dy<inf+1.4&&abs(q)<.7) por(i,RP[6],.22); }
+      else if (q>=1&&q<1.22&&dy>-.75&&dy<-.1) pinta(i,mix(lid,P,.25));
+      // sobrancelha
+      const b=(a+2.75)/6; if (b>0&&b<1){ const arco=19.9-1.15*sin(min(1,b*1.28)*1.75)+(b>.7?(b-.7)*2.6:0)-ti*a, es=(g===0?.42:g===1?.62:.86)*(b<.12?.55+b*3.6:b>.6?1-(b-.6)*1.7:1), d=abs(Y-arco)/es; if (d<1.12) por(i,sb,(d<.7?.94:.62)*(.74+.36*onda(a*2.4+Y*1.7,Y*2.2,sd+s))); } }); }
+  // nariz: narinas, asas e brilho na ponta
+  todo(26,33,-4,4,(X,Y,i)=>{ const A=abs(X), nn=hypot((A-nl*.66)/.72,(Y-ny-.55)/.36); if (nn<1) por(i,mix(RP[8],[40,12,14],.5),.82); else if (abs(hypot((A-nl+.05)/1.05,(Y-ny+.05)/1.15)-1)<.2&&A>nl) por(i,RP[7],.42); if (hypot((X+.45)/.62,(Y-ny+1.35)/.7)<1) por(i,RP[0],.5); });
+  // boca
+  const bo=v.bo%4||0, bw=[3,3.45,3.15,3.5][bo], so=[.05,-.12,.55,.85][bo], lab=mix(P,escura?[120,48,54]:[196,88,82],escura?.36:.34), li=mix(RP[8],[60,10,16],.6), ab2=o.fala?1.5:bo===3?.8:0;
+  todo(30.5,37.5,-5,5,(X,Y,i)=>{ const q=X/bw, a=1-q*q; if (abs(q)>1.12) return; const ym=(bo===3?33.2:33.55)-so*q*q, top=ym-(.8*pow(max(0,a),.8)-.24*exp(-q*q*26)), bx=ym+ab2*pow(max(0,a),.8), fim=bx+1.12*pow(max(0,a),.7);
+    if (a>0){ if (Y>top&&Y<ym-.02) return pinta(i,mix(lab,RP[7],.34)); if (Y>=ym&&Y<bx) return pinta(i,o.fala?(Y<ym+.62?[242,238,230]:[88,20,28]):Y<ym+.1?li:mix(mix([240,235,226],P,.22),li,lim((abs(q)-.4)*1.5,0,.85))); if (Y>=bx&&Y<fim) return pinta(i,Y<bx+(ab2?.18:.42)?li:hypot((X+.5)/1.7,(Y-bx-.75)/.3)<1?mix(lab,claro,.34):Y>fim-.35?mix(lab,RP[6],.4):lab); }
+    if (abs(q)>=.96&&abs(Y-(33.55-so*.95))<.42) por(i,li,.62); });
   // cabelo da frente
-  const CB=[ // topo, lados, altura da testa, textura (0 liso, 1 cacho, 2 fio para trás), até onde descem as costeletas, lados raspados
-    {t:2,l:.9,h:14.4,x:0,c:24},{t:.5,l:.2,h:13.6,x:3,c:22},{t:5.2,l:.8,h:13.4,x:0,c:23,f:2},{t:5.6,l:0,h:14,x:0,c:14,m:1},{t:2.8,l:2.8,h:13,x:0,c:46},{t:0},{t:1.6,l:.6,h:12.6,x:2,c:22},null,{t:3,l:1.1,h:14.6,x:0,c:24,p:1},{t:4,l:2.4,h:15.4,x:1,c:25},{t:-9,l:.9,h:0,x:0,c:24},{t:1.6,l:.8,h:12.6,x:2,c:23},{t:2.8,l:2.7,h:14,x:0,c:34},{t:4.6,l:.4,h:14.6,x:1,c:22,d:1},{t:3.4,l:.4,h:13.8,x:0,c:22,d:1,f:1},{t:3,l:2.6,h:14.2,x:4,c:38},{t:1,l:.4,h:12.8,x:5,c:22},{t:3,l:1.8,h:12.4,x:2,c:29},{t:2.6,l:1.3,h:19,x:0,c:25,j:1},{t:1.6,l:.8,h:14.2,x:0,c:24,e:1},{t:3.4,l:.4,h:14.2,x:4,c:22,d:1}][est];
-  const tem=(x,y)=>{ const X=x+.5-26,Y=y+.5,A=abs(X), b=CB; if (est===7||!b) return 0;
-    if (est===5){ const r=hypot(X/1.02,Y-16.4)+(ruido(floor(x/2),floor(y/2),sd)-.5)*1.6; return r<16.8&&!(Y>14.6-pow(A/9,4)*0+(A<8.6?0:0)&&A<LW-1.4-(Y<17?1.6:0)&&Y<40)&&Y<31?1:0; }
-    if (est===10) return A>LW-2.2-(Y-13)*.03&&A<LW+.9&&Y>14&&Y<b.c+(A>LW?-1:0)?1:0;
-    const cur=b.x===1||b.x===4?(ruido(floor(x/2),floor(y/2),sd)-.4)*2.4:(ruido(x,0,sd)-.5)*(b.x===3?0:.7), rx=LW+b.l+(b.x===1?cur*.5:0), ty=yT-b.t-(b.f===2?(X<0?-X*.02:X*.12)-1:b.f===1?X*.07:0)-cur*(b.x===3?0:1), ry=yM-ty;
-    let fora=Y<yM?A<rx*sqrt(max(0,1-pow((yM-Y)/ry,b.t>3.5?2.9:2.4))):A<rx; if (b.m) fora=A<4.6&&Y>ty-0&&Y<yM; if (!fora) return 0;
-    let hl=b.h; if (b.e) hl-=A>3.4&&A<9.4?3.4-abs(A-6.4)*.5:0; else hl+=A>7.4?(A-7.4)*.9:0; if (b.p) hl+=X<-3?-1.6+(-X-3)*.42:X*.12-.4; if (b.j) hl+=[0,1.4,.4,-.8,1,0][x%6]-(A>8?1:0); if (b.x===1) hl+=(ruido(floor(x/2),7,sd)-.5)*2.6; if (b.f===2) hl+=X*.06; if (b.m) return Y<hl||Y<yT+3?1:0;
-    if (Y<hl) return 1; const li=LW-(b.d?1.2:1.5)-(Y>20&&b.l<2?.4+(Y-20)*.12:0)+(b.l>2.3?-.2:0); if (A>li&&Y<b.c) return b.d?2:1; return 0; };
-  const M=new Uint8Array(T*T); for (let y=0;y<T;y++) for (let x=0;x<T;x++) M[y*T+x]=tem(x,y);
-  for (let y=0;y<T;y++) for (let x=0;x<T;x++){ const m=M[y*T+x]; if (!m) continue; const X=x+.5-26,Y=y+.5,b=CB,tx=est===5?1:b.x, l=luz(X/17,(Y-19)/21); let s;
-    if (tx===1){ const n=ruido(floor((x+(floor(y/2)%2))/2),floor(y/2),sd+3); s=l>.62?(n>.62?0:n>.3?1:2):l>.3?(n>.75?1:n>.25?2:3):n>.6?2:3; }
-    else if (tx===4){ const n=(x+floor(y/3))%3; s=n===0?3:l>.6?(n===1?0:1):n===1?1:2; }
-    else if (tx===5){ s=(floor(X*.55+(X<0?-1:1)*(Y-8)*.18)&1)?3:l>.5?1:2; }
-    else if (tx===2){ const n=ruido(floor((X+Y*.3)/1.6),floor(Y/6),sd); s=l>.66?(n>.5?0:1):l>.3?(n>.6?1:2):3; }
-    else { const n=ruido(floor((X*1.2+(Y*.42)*(X<0?1:-1)*.7)),floor(Y/4),sd); s=l>.72?(n>.55?0:1):l>.4?(n>.7?1:2):l>.12?(n>.7?2:3):3; }
-    let c=cab[s]; if (tx===3) c=mix(pel[min(3,s+1)],H,.62+(ruido(x,y,sd)-.5)*.16); // raspado
-    if (m===2||b?.d&&Y>13&&abs(X)>LW-2.4){ const q=min(1,max(0,(Y-10)/12)); c=mix(c,pel[X>0?3:2],.18+q*.62); } bot(x,y,c,1+4); }
-  if (est===3) for (let y=8;y<22;y++) for (let x=13;x<39;x++){ const X=abs(x+.5-26); if (face(x,y)&&!M[y*T+x]&&(y<14||X>9)&&X>4.4) bot(x,y,mix(px2(px[y*T+x]),H,.42),1); }
-  if (est===10) for (let y=8;y<15;y++) for (let x=16;x<37;x++) if (face(x,y)&&ruido(x,y,sd)>.86) bot(x,y,mix(px2(px[y*T+x]),H,.25),1);
-  if (est===6) for (let y=0;y<9;y++) for (let x=20;x<32;x++){ const r=hypot((x+.5-26)/4.6,(y+.5-4.2)/3.7); if (r<1) bot(x,y,cab[r<.45&&x<26?1:x>27?3:2],5); }
-  if (est===8) for (let y=6;y<15;y++){ const x=round(19-(14-y)*.12); if (M[y*T+x]) bot(x,y,cab[3],5); }
-  if (v.fa) for (let y=11;y<16;y++) for (let x=12;x<40;x++){ const X=x+.5-26, Y=y+.5+abs(X)*abs(X)*.012-.4; if ((face(x,y)||M[y*T+x])&&Y>12.2&&Y<(v.fa===2?13.6:15.3)) bot(x,y,v.fa===1?(X>5?[206,208,210]:[246,246,244]):X>5?[14,14,16]:[34,34,38],5); }
-  if (v.oc){ const c=[22,22,26]; for (const l of [0,1]){ const X=n=>l?26+n:25-n; for (let n=2;n<=8;n++){ bot(X(n),22,c,5); bot(X(n),27,c,5); } for (let y=23;y<27;y++){ bot(X(2),y,c,5); bot(X(8),y,c,5); if (v.oc===2) for (let n=3;n<8;n++) bot(X(n),y,[30,32,40],5); } bot(X(9),23,c,5); bot(X(10),23,c,5); } bot(25,23,c,5); bot(26,23,c,5); }
+  const M=new Uint8Array(T*T); if (B) todo(0,min(34,(B.c||33)+1),-19,19,(X,Y,i)=>{ const A=abs(X);
+    if (est===5){ const r=hypot(X/1.02,Y-16.4)+(onda(X*.7,Y*.7,sd)-.5)*1.5-cacho(X*.62,Y*.62,sd)*.9; M[i]=r<16.4&&Y<31&&!(Y>14.6&&A<LW-1.4-(Y<17?(17-Y)*.7:0)+(onda(Y,1,sd)-.5)*.8)?1:0; return; }
+    if (est===10){ M[i]=A>LW-2.2-(Y-13)*.03+(onda(Y*1.2,X>0?1:2,sd)-.5)*.6&&A<LW+.9&&Y>14&&Y<B.c+(A>LW?-1:0)?1:0; return; }
+    const cur=B.x===1?(onda(X*.62,Y*.62,sd)-.42)*2.4+cacho(X*.62,Y*.62,sd)*.8:B.x===4?(1-abs((X/1.7+40)%1*2-1))*1.1-.3+(ruido(floor(X/1.7+40),0,sd)-.5):(onda(X*1.4,0,sd)-.5)*(B.x===3?.15:.9), rx=LW+B.l+(B.x===1?cur*.45:0), ty=yT-B.t-(B.f===2?(X<0?-X*.02:X*.12)-1:B.f===1?X*.07:0)-cur*(B.x===3?0:1), ry=yM-ty;
+    if (B.m){ const lm=4.4-(Y<6?(6-Y)*.12:0)+(onda(Y*1.3,X>0?1:0,sd)-.5)*.5; M[i]=A<lm&&Y>ty&&Y<B.h+(onda(X*1.6,4,sd)-.5)*1.2?1:0; return; }
+    if (!(Y<yM?A<rx*sqrt(max(0,1-pow((yM-Y)/ry,B.t>3.5?2.9:2.4))):A<rx-(Y-yM)*.03)) return;
+    let hl=B.h; if (B.e) hl-=A>3.2&&A<9.6?3.5*B.e*(1-pow((A-6.4)/3.2,2)):0; if (!B.e||B.g) hl+=A>7.4?(A-7.4)*.9:0; if (B.p) hl+=X<-3?-1.6+(-X-3)*.42:X*.12-.4; if (B.j){ const u=(X*.42+sd%3*.3+20)%1; hl+=(u<.7?u/.7:(1-u)/.3)*2.1-1.1-(A>8?1:0); } if (B.x===1) hl+=(cacho(X*.62,Y*.62,sd)-.4)*2; else if (B.x===4) hl+=(1-abs((X/1.7+40)%1*2-1)-.4)*1.5; else if (B.x!==3) hl+=(onda(X*2.1,7,sd)-.5)*(B.j?.5:.9); if (B.f===2) hl+=X*.06;
+    if (Y<hl){ M[i]=1; return; } const li=LW-(B.d?1.3:1.7)+(B.l<2?lim((Y-15)/(B.c-14),0,1)*(B.d?1.1:1.25):0)+(B.l>2.3?-.2:0)+(onda(Y*1.1,X>0?8:9,sd)-.5)*(B.x===3||B.d?.12:.5); if (A>li&&Y<B.c) M[i]=B.d?2:1; });
+  // sombra do cabelo na testa
+  if (est!==10) for (let j=2;j<T;j++) for (let i=1;i<T;i++){ const n=j*T+i; if (!M[n]&&px[n]&&j<62&&(M[n-T]===1||M[n-T-1]===1||M[n-2*T]===1)&&face((i+.5)/E-26,(j+.5)/E)) por(n,RP[7],M[n-T]===1?.42:.22); }
+  if (B) todo(0,35,-19,19,(X,Y,i,x,y)=>{ const m=M[i]; if (!m) return; const A=abs(X), l=luz(lim(X/17,-1,1),lim((Y-19)/21,-1,1)), tx=B.x===0&&v.pe>=5&&v.ca<3?1:B.x; let t=.3+l*.42;
+    if (tx===1) t+=(cacho(X*.62,Y*.62,sd)-.42)*.62+(onda(X*2,Y*2,sd)-.5)*.14; else if (tx===4){ const u=(X/1.7+40)%1, n=floor(X/1.7+40), w=(Y/1.5+ruido(n,3,sd))%1; t+=(1-abs(u*2-1)-.62)*.85-(w<.2?.16:0); } else if (tx===5){ const u=((X*.42+(X<0?-1:1)*(Y-8)*.15+40)%1+1)%1; if (u<.24){ pinta(i,mix(pele(l*.8),H,.42)); return; } t+=(1-abs((u-.24)/.76*2-1)-.5)*.6-((Y*.9+floor(X*.42)*.5)%1<.25?.12:0); }
+    else { const topo=tx===2?1:0, r=topo?X/(yM+9-Y)*17:X/max(3,Y-2)*9, n=onda(r*2.1+(B.p?(X<-3?-1:1)*Y*.35:0),Y*.2,sd), f=onda(r*5.2,Y*.35,sd+1); t+=(n-.5)*.46+(f-.5)*.26; if (topo&&Y>B.h-2.2) t-=.12; if (B.g){ const q=(Y-9.6-X*X*.02+X*.1)/1.15; t+=.34*exp(-q*q)*(.55+.45*n)-.1; } }
+    let c=fio(t); if (tx===3) c=mix(pele(l*.86),H,.66+(ruido(x,y,sd)-.5)*.2); if (m===2||B.d&&Y>12.5&&A>LW-2.6) c=mix(c,pele(X>0?.44:.66),lim((Y-10.5)/11,0,1)*.66+.16+(ruido(x,y,sd)-.5)*.12); pinta(i,c); });
+  if (est===3) todo(8,22,-13,13,(X,Y,i,x,y)=>{ const A=abs(X); if (face(X,Y)&&!M[i]&&(Y<14||A>8.6)&&A>4) por(i,H,.4+(ruido(x,y,sd)-.5)*.16); });
+  if (est===10) todo(8,15,-10,10,(X,Y,i,x,y)=>{ if (face(X,Y)&&ruido(x,y,sd)>.9) por(i,H,.3); });
+  if (est===21) todo(7.6,15.2,-7,7,(X,Y,i)=>{ if (hypot(X/6.1,(Y-14.8)/6.4)<1-(onda(X*1.4,Y,sd)-.5)*.1&&Y<14.8-abs(X)*.05){ M[i]=1; pinta(i,fio(.42-X*.03+(onda(X*2.4,Y*.5,sd)-.5)*.5)); } }); // meia-lua na frente e o resto raspado
+  if (est===6) todo(0,9,-6,6,(X,Y,i)=>{ const a=X/4.7, b=(Y-4.3)/3.8, r=a*a+b*b; if (r<1){ M[i]=1; pinta(i,fio(.5+luz(a*.9,b*.9)*.3+(onda(X*1.6+Y,Y*.8,sd)-.5)*.5-.2)); } });
+  if (est===8) todo(6,15.2,-9,-4,(X,Y,i)=>{ if (M[i]&&abs(X+6.7+(14-Y)*.14)<.3) pinta(i,mix(RC[5],P,.2)); });
+  if (v.fa) todo(10,17,-14,14,(X,Y,i)=>{ const y=Y+X*X*.012-.4; if ((face(X,Y)||M[i])&&y>12.2&&y<(v.fa===2?13.6:15.3)){ const s=X>5?.16:X<-4?.06:0; pinta(i,v.fa===1?mix([247,247,245],[60,64,80],s+(y>14.8?.14:0)):mix([36,36,42],[0,0,0],s*2)); } });
+  if (v.oc) todo(21,28.5,-15,15,(X,Y,i)=>{ const A=abs(X), a=max(abs(A-5.2)-2.5,0), b=max(abs(Y-24.6)-1.35,0), d=hypot(a,b); if (d<1.25&&d>.72||A<1.8&&abs(Y-23.7)<.28||A>9&&A<LW+1&&abs(Y-23.6)<.3) pinta(i,[24,24,28]); else if (d<=.72) por(i,v.oc===2?[18,20,30]:[236,244,250],v.oc===2?.82:abs((X+Y)%5)<.8?.3:.08); });
+  if (o.mapa) return {tudo:px,cabelo:M,T};
   // contorno e fundo
-  const f0=o.fundo?rgb(o.fundo):mix(mix(camA,[214,222,217],.62),[255,255,255],lum(camA)<70?.1:0), f1=mix(f0,[40,60,54],.16), out=px.slice(); for (let y=0;y<T;y++) for (let x=0;x<T;x++){ const i=y*T+x; if (px[i]) continue; let c=0; for (const j of [y<T-1?i+T:-1,x>0?i-1:-1,x<T-1?i+1:-1,y>0?i-T:-1]) if (j>=0&&px[j]){ c=px[j]; break; } out[i]=c?pac(mix(px2(c),[10,8,14],.66)):o.limpo?0:pac(mix(f0,f1,floor(y/T*5)/4)); }
+  const out=o.limpo?px.slice():fundo(k,o.fundo).slice(); for (let i=0;i<T*T;i++){ if (px[i]){ out[i]=px[i]; continue; } const x=i%T, j=px[i+T]?i+T:x>0&&px[i-1]?i-1:x<T-1&&px[i+1]?i+1:i>=T&&px[i-T]?i-T:-1; if (j>=0){ const c=px[j]; out[i]=(255<<24|((c>>16&255)*.34+9)<<16|((c>>8&255)*.34+5)<<8|((c&255)*.34+7))>>>0; } }
   return out; }
-const px2=i=>[i&255,i>>8&255,i>>16&255];
+// o mesmo rosto para vestir a cabeça do boneco de perto: a cara com cabelo e onde o cabelo está
+// guarda os últimos, porque o mesmo rosto volta em toda jogada
+const MAPAS=new Map(), mapa=v=>{ let m=MAPAS.get(v); if (m){ MAPAS.delete(v); MAPAS.set(v,m); return m; } if (MAPAS.size>=90) MAPAS.delete(MAPAS.keys().next().value); MAPAS.set(v,m=desenha(v,undefined,{mapa:1})); return m; };
+// aparência completa de quem só tem as cores do boneco: técnico, juiz, banco e gandulas. mais: o que a pessoa escolheu
+const maisPerto=(l,c)=>{ let m=0, d=1e9; l.forEach((q,i)=>{ const e=hypot(q[0]-c[0],q[1]-c[1],q[2]-c[2]); if (e<d){ d=e; m=i; } }); return m; };
+const daCor=(v,id,mais)=>{ const o=Object.assign(detalhes({pe:maisPerto(PELE,v.pele),ca:maisPerto(CAB,v.cab),es:v.est,ba:v.barba,oc:v.oculos||0},id),mais); o.corP=v.pele; o.corH=v.cab; delete o.cb; return o; };
+// metade do tamanho, na média dos quatro pontos: para quando o rosto aparece pequeno
+function metade(px){ const n=sqrt(px.length)/2, out=new Uint32Array(n*n); for (let y=0;y<n;y++) for (let x=0;x<n;x++){ let r=0,g=0,b=0,t=0; for (const i of [0,1,n*2,n*2+1]){ const c=px[y*4*n+x*2+i]; if (c){ r+=c&255; g+=c>>>8&255; b+=c>>>16&255; t++; } } if (t>1) out[y*n+x]=pac([r/t,g/t,b/t]); } return out; }
 // aparência por sorteio, sempre a mesma para o mesmo nome. l: aparências de quem é do mesmo país, em 'pele corte cor barba'
 const COMUM=['1c20','2c11','1a21','5b01','6n01','2n11','1c30','3b01','4n02','2o16','1s20','2c03','6b00','1j21','3c01','1c41','5n06','2r11','1b26','7b01'];
 function sorteio(nome,l,o={}){ const q=semente(nome), m=l?.length?l:COMUM, t=m[q(m.length)], v={pe:+t[0],es:parseInt(t[1],36)-10,ca:+t[2],ba:+t[3]}; return detalhes(v,nome,o); }
 // o que a foto não diz (olhos, nariz, boca) sai do nome, dentro do que combina com a pele e o cabelo
 function detalhes(v,nome,o={}){ const q=semente('d'+nome), r=q(100); v.ol=v.pe>=4?(r<82?0:1):v.pe>=2?(r<34?0:r<74?1:r<86?2:3):v.ca>=3&&v.ca<6||v.ca===8?(r<22?1:r<34?2:r<52?3:r<84?4:5):(r<20?0:r<56?1:r<68?2:r<80?3:4); v.so??=q(3); v.fx??=q(6); v.nz=q(4); v.bo=q(4)===3&&q(2)?1:q(4); v.id=q(9973)+1; if (v.cb==null&&v.ca>3&&v.ca<8&&(v.pe>1||v.ca===5||v.ca===7)&&v.ca!==6) v.cb=v.pe>3?0:v.pe>1?1:2; return v; }
-return {T,PELE,CAB,OLHO,desenha,semente,ruido,rgb,mix,sorteio,detalhes};
+return {T,PELE,CAB,OLHO,desenha,mapa,metade,daCor,semente,ruido,onda,cacho,rgb,mix,sorteio,detalhes};
 })();
 if (typeof module!=='undefined') module.exports=ROSTO;
