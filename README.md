@@ -21,8 +21,8 @@ Depois abra `http://localhost:8000`. O servidor só precisa do [Node](https://no
 **Mundo**
 
 - 4.090 clubes em 306 ligas de 224 países e territórios, cada um com copa nacional.
-- 75.108 jogadores reais em 3.150 clubes, com os elencos de 2026/27, e cerca de mil jogadores sem clube no mercado.
-- 14.158 fotos reais, com autor e licença na ficha de cada jogador. Quem não tem foto livre ganha um retrato desenhado, com tom de pele, corte de cabelo, barba e a camisa do clube.
+- 75.027 jogadores reais em 3.147 clubes, com os elencos de 2026/27, e cerca de mil jogadores sem clube no mercado.
+- 14.249 fotos reais, com autor e licença na ficha de cada jogador. Quem não tem foto livre ganha um retrato desenhado, com tom de pele, corte de cabelo, barba e a camisa do clube.
 - Foto e aparência de qualquer jogador podem ser trocadas na ficha dele: uma imagem sua, várias de uma vez pelo nome do arquivo, ou pele, cabelo, barba, faixa e formato do rosto no editor. As imagens ficam só no aparelho.
 - Nome, lugares e ano de fundação reais dos estádios e clubes, e 2.911 treinadores reais, que são demitidos e trocam de clube ao longo da carreira.
 - Torneios continentais com o formato e, na primeira temporada, os participantes reais: Liga dos Campeões, Liga Europa e Liga Conferência com fase de liga de 36 clubes, Libertadores e Sul-Americana com prévia, grupos e mata-mata em ida e volta, e as copas da Concacaf, da América Central, do Caribe, da África, da Ásia e da Oceania.
@@ -31,7 +31,7 @@ Depois abra `http://localhost:8000`. O servidor só precisa do [Node](https://no
 
 **Carreira**
 
-- Seis espaços para carreiras no aparelho, com cópia em arquivo.
+- Seis espaços para carreiras no aparelho, com cópia em arquivo. Quando os elencos do jogo mudam, as carreiras já começadas continuam com os clubes e os jogadores que tinham.
 - Verba extra ao escolher o clube, do valor que você quiser. O teto da folha sobe junto.
 - Contrato e salário do treinador, cursos, vagas em outros clubes e pedido de demissão.
 - Metas na liga e nas copas, desafios, conquistas, recordes, prêmios do ano e sala de troféus.
@@ -71,7 +71,7 @@ Depois abra `http://localhost:8000`. O servidor só precisa do [Node](https://no
 **Copas do Mundo**
 
 - As 23 edições de 1930 a 2026 e a de 2030, para dirigir qualquer seleção do primeiro jogo à final.
-- 9.727 jogadores e técnicos convocados na vida real, 5.992 deles com foto, e os grupos, as datas, os estádios e os uniformes de cada edição.
+- 9.727 jogadores e técnicos convocados na vida real, 5.989 deles com foto, e os grupos, as datas, os estádios e os uniformes de cada edição.
 - Regras da época ou as de hoje: pontos por vitória, jogos desempate, prorrogação, gol de ouro em 1998 e 2002, substituições, cartões e critérios de desempate mudam conforme o ano.
 - Copa de 2030 com eliminatórias, sorteio dos grupos, convocação de 26 jogadores e 104 jogos nas sedes anunciadas.
 - Copa dentro da carreira a cada quatro anos: as seleções convidam você conforme a sua reputação, ou você se oferece a uma delas. Dá para convocar os 26, dirigir a Copa na pausa das ligas e voltar ao clube, com lesões, cansaço e evolução dos convocados. Quem recusa acompanha os jogos.
@@ -208,7 +208,7 @@ Este repositório só tem código e dados livres. Ficam de fora os escudos dos c
 | `sons.json`, `som/` | Gravações cortadas em trechos e juntas em pacotes MP3 |
 | `creditos_sons.json` | Autor, licença e página original de cada gravação |
 | `copas.json` | Elencos, técnicos, jogos, estádios e cores das Copas do Mundo |
-| `creditos_copas.json` | Autor, licença e arquivo original das fotos das Copas, nas folhas `img/fcp*.webp` |
+| `creditos_copas.json` | Autor, licença e arquivo original das fotos das Copas, nas folhas `img/fc*.webp` |
 | `creditos_kits.json` | Autor, licença e arquivo original dos uniformes das seleções, nas folhas `img/un*.webp` |
 | `bandeiras.json` | Bandeiras |
 

@@ -17,7 +17,7 @@ const visReal=i=>K.deCodigo(D.v[i],D.n[i]);
 
 // ---------- fotos e retratos ----------
 const img=(vis,w)=>`<img class="foto rt" width="${w}" height="${w}" alt="" src="${K.retrato(vis)}">`;
-function foto(i,w){ const n=D.i[i]; return n<0?img(visReal(i),w):n>=1e4?u.spr('foto','fcp',n-1e4,20,w):u.spr('foto','tc',n,20,w); }
+function foto(i,w){ const n=D.i[i]; return n<0?img(visReal(i),w):n>=1e4?u.spr('foto','fc',n-1e4,10,w):u.spr('foto','ft',n,10,w); }
 // quem dirige o jogo salvo: a foto real ou o rosto criado
 const visEu=e=>e.vis||K.sorteado(e.n,MC.G?.ano||2027);
 function fotoEu(e,w){ const i=e.rl?acha(e.n):-1; return i>=0?foto(i,w):img(visEu(e),w); }
@@ -90,7 +90,7 @@ function existentes(){ return `<label>Buscar<input id="qbusca" data-q="busca" va
 function copasDe(ks){ const B=MC.MU.B, o=[]; if (B&&ks.length) for (const e of B.c) for (const t of e.t) if (t[2].some(k=>ks.includes(k))) o.push([e.a,t[0]]); return o; }
 const pips=n=>`<span class="pips" role="img" aria-label="Nível ${n} de 5">${[1,2,3,4,5].map(i=>`<i class="${i<=n?'on':''}"></i>`).join('')}</span>`;
 function verTec(i){ const c=clube(i), f=forcas(i), vis=visReal(i), cp=copasDe(nCopas(i)), ano=MC.G?.ano||2027, id=ano-D.b[i];
-  u.abrir(`<div class="dt">${foto(i,104)}<div><h2>${esc(D.n[i])}</h2><p class="fra">${u.band(D.p[i])}${esc(u.nomePais(D.p[i]))}, ${D.b[i]>0?id<78?id+' anos':'nascido em '+D.b[i]:''}</p><p>${esc(linha(i))}.</p></div>${u.X}</div><div class="tcd"><canvas id="figt" aria-hidden="true"></canvas><div><dl class="fic"><div><dt>Reputação</dt><dd>${D.r[i]}</dd></div>${D.f[i]>=0?`<div><dt>Esquema preferido</dt><dd>${FMS[D.f[i]]}</dd></div>`:''}${c?`<div><dt>Clube atual</dt><dd>${esc(c.n)}</dd></div>`:''}</dl><h3>Pontos fortes</h3><ul class="pfs">${MC.VD.DOM.filter(d=>f[d[0]]).map(d=>`<li>${d[1]} ${pips(f[d[0]])}</li>`).join('')}</ul></div></div>${cp.length?`<p><b>Copas:</b> ${cp.map(([a,s])=>`${a} (${esc(MC.MU.nac(s,a)[0])})`).join(', ')}.</p>`:''}<div class="lin"><button class="bt p" data-a="qser" data-v="${i}">Jogar com ${esc(D.n[i])}</button><button class="bt" data-a="qroupa" data-v="${i}">Mudar o visual antes</button></div><p class="fra pq">Reputação e pontos fortes são contas do próprio jogo.</p>${credito(i)}`);
+  u.abrir(`<div class="dt">${foto(i,120)}<div><h2>${esc(D.n[i])}</h2><p class="fra">${u.band(D.p[i])}${esc(u.nomePais(D.p[i]))}, ${D.b[i]>0?id<78?id+' anos':'nascido em '+D.b[i]:''}</p><p>${esc(linha(i))}.</p></div>${u.X}</div><div class="tcd"><canvas id="figt" aria-hidden="true"></canvas><div><dl class="fic"><div><dt>Reputação</dt><dd>${D.r[i]}</dd></div>${D.f[i]>=0?`<div><dt>Esquema preferido</dt><dd>${FMS[D.f[i]]}</dd></div>`:''}${c?`<div><dt>Clube atual</dt><dd>${esc(c.n)}</dd></div>`:''}</dl><h3>Pontos fortes</h3><ul class="pfs">${MC.VD.DOM.filter(d=>f[d[0]]).map(d=>`<li>${d[1]} ${pips(f[d[0]])}</li>`).join('')}</ul></div></div>${cp.length?`<p><b>Copas:</b> ${cp.map(([a,s])=>`${a} (${esc(MC.MU.nac(s,a)[0])})`).join(', ')}.</p>`:''}<div class="lin"><button class="bt p" data-a="qser" data-v="${i}">Jogar com ${esc(D.n[i])}</button><button class="bt" data-a="qroupa" data-v="${i}">Mudar o visual antes</button></div><p class="fra pq">Reputação e pontos fortes são contas do próprio jogo.</p>${credito(i)}`);
   const cv=$('#figt'); if (cv) K.pinta(cv,vis,'cruzado',1.35); }
 
 // ---------- a tela ----------

@@ -7,14 +7,14 @@
 | Jogadores (`jogadores_livres.json`) | Wikipédia em [inglês](https://en.wikipedia.org/), [português](https://pt.wikipedia.org/), [espanhol](https://es.wikipedia.org/), [francês](https://fr.wikipedia.org/), [alemão](https://de.wikipedia.org/) e [turco](https://tr.wikipedia.org/), páginas dos clubes e dos jogadores, e [Wikidata](https://www.wikidata.org/) | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) (Wikidata: [CC0](https://creativecommons.org/publicdomain/zero/1.0/)) |
 | Aparência e altura (`caras.json`, `fotos_livres.json`) | Leitura das fotos livres e lista própria. A altura vem da Wikipédia em [inglês](https://en.wikipedia.org/) e da [Wikidata](https://www.wikidata.org/) | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) (Wikidata: [CC0](https://creativecommons.org/publicdomain/zero/1.0/)) |
 | Estádios, lugares, treinadores e fundação (`clubes.json`) | Wikipédia em [inglês](https://en.wikipedia.org/), páginas dos clubes | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) |
-| Fotos dos jogadores (`img/fot*.webp`) | [Wikimedia Commons](https://commons.wikimedia.org/) | A de cada foto, listada em `creditos.json` |
+| Fotos dos jogadores (`img/fj*.webp`) | [Wikimedia Commons](https://commons.wikimedia.org/) | A de cada foto, listada em `creditos.json` |
 | Copas do Mundo (`copas.json`) | Wikipédia em [inglês](https://en.wikipedia.org/), páginas das Copas e dos elencos, e [Wikidata](https://www.wikidata.org/) | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) (Wikidata: [CC0](https://creativecommons.org/publicdomain/zero/1.0/)) |
-| Fotos das Copas (`img/fcp*.webp`) | [Wikimedia Commons](https://commons.wikimedia.org/), 5.992 fotos de 1.938 autores | A de cada foto, listada em `creditos_copas.json` |
+| Fotos das Copas (`img/fc*.webp`) | [Wikimedia Commons](https://commons.wikimedia.org/), 5.989 fotos de 1.938 autores | A de cada foto, listada em `creditos_copas.json` |
 | Uniformes das seleções (`img/un*.webp`) | [Wikimedia Commons](https://commons.wikimedia.org/wiki/Category:Football_kits), 811 desenhos de 174 autores | A de cada desenho, listada em `creditos_kits.json` |
 | Técnicos (`tecnicos.json`) | Listas próprias, Wikipédia em [inglês](https://en.wikipedia.org/) e [Wikidata](https://www.wikidata.org/) | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) (Wikidata: [CC0](https://creativecommons.org/publicdomain/zero/1.0/)) |
-| Retratos dos técnicos (`img/tc*.webp`) | [Wikimedia Commons](https://commons.wikimedia.org/), 511 fotos de 348 autores | A de cada foto, listada em `creditos_tecnicos.json` |
+| Retratos dos técnicos (`img/ft*.webp`) | [Wikimedia Commons](https://commons.wikimedia.org/), 511 fotos de 348 autores | A de cada foto, listada em `creditos_tecnicos.json` |
 | Ultraliga (`ultra.json`) | Wikipédia em [inglês](https://en.wikipedia.org/), páginas dos clubes, das temporadas e das finais, e [Wikidata](https://www.wikidata.org/) | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) (Wikidata: [CC0](https://creativecommons.org/publicdomain/zero/1.0/)) |
-| Fotos das lendas (`img/ul*.webp`) | [Wikimedia Commons](https://commons.wikimedia.org/), 293 fotos de 208 autores | A de cada foto, listada em `creditos_ultra.json` |
+| Fotos das lendas (`img/fl*.webp`) | [Wikimedia Commons](https://commons.wikimedia.org/), 293 fotos de 208 autores | A de cada foto, listada em `creditos_ultra.json` |
 | Sons (`som/*.mp3`) | [Freesound](https://freesound.org/) e [Wikimedia Commons](https://commons.wikimedia.org/), 100 gravações de 53 autores | A de cada gravação (CC0, CC BY e CC BY-SA), na [lista abaixo](#sons) |
 | Bandeiras (`bandeiras.json`) | [country-flag-icons](https://www.npmjs.com/package/country-flag-icons) | [MIT](licencas/country-flag-icons.txt) |
 | Fonte Archivo | [Google Fonts](https://fonts.google.com/specimen/Archivo) | [SIL Open Font License 1.1](https://openfontlicense.org/) |
@@ -27,7 +27,9 @@ Essas licenças tratam do direito do fotógrafo. A imagem de cada jogador contin
 
 Em `creditos.json`, a posição na lista é a posição da foto nas folhas, da esquerda para a direita e de cima para baixo, com 100 fotos por folha. `f` é o arquivo no Commons, `a` aponta para o autor em `au` e `l` aponta para a licença em `li`.
 
-As fotos das Copas e dos técnicos seguem o mesmo esquema em `creditos_copas.json` e `creditos_tecnicos.json`, com 400 por folha. As das lendas estão em `creditos_ultra.json`, com 324 por folha, e parte delas é a mesma foto das Copas.
+As fotos das Copas, dos técnicos e das lendas seguem o mesmo esquema em `creditos_copas.json`, `creditos_tecnicos.json` e `creditos_ultra.json`, também com 100 por folha. Parte das lendas usa a mesma foto das Copas.
+
+Algumas fotos usam a licença GFDL. O texto completo dela está em [licencas/GFDL-1.2.txt](licencas/GFDL-1.2.txt), e a única mudança nessas fotos é o recorte e o tamanho.
 
 ## Copas do Mundo
 
