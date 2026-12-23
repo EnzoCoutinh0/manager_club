@@ -137,6 +137,8 @@ Depois abra `http://localhost:8000`. O servidor só precisa do [Node](https://no
 - Passe, enfiada, cruzamento e saída do goleiro calculados pelo tempo da bola e pela corrida de cada jogador. O companheiro vai ao encontro da bola e o rival pode cortar.
 - Drible com corte, pedalada, caneta e lençol, tabela com o companheiro, e gol de cabeça, voleio, bicicleta, peixinho, cavadinha, olímpico ou entrando com a bola nos pés.
 - Falta para o gol e pênalti em 3D, com a câmera atrás de quem bate: estádio, torcida, barreira e goleiro de perto. Você move o alvo no gol, segura para dar força e puxa para o lado para o efeito. Na hora de defender, escolhe para onde o goleiro pula. Na pausa dá para voltar à câmera da TV.
+- Câmera de primeira pessoa: jogue a partida pelos olhos do jogador que você controla, ou logo atrás dele, no estádio em 3D. A troca é pela tecla V, pelo botão do olho ou pelo menu de pausa. Quando a bola vai para um companheiro, a câmera voa até ele. As marcas no campo mostram quem vai receber o passe, onde a bola cai e a mira do chute, e as setas na borda dizem para que lado estão a bola e o gol. Vale na carreira, na carreira de jogador, no treino de habilidades e contra um amigo pela internet.
+- Controle de videogame com vibração, mouse para olhar em volta na primeira pessoa e tela cheia nas partidas, pelo menu de pausa ou de configurações.
 - Na falta, a bola faz curva por cima da barreira ou passa por baixo dela. O goleiro sai no pé de quem chega na frente dele.
 - O goleiro é seu quando está com a bola na mão, e o time joga sozinho se você parar de mexer.
 - Batedores de falta, pênalti e escanteio, trocas programadas por minuto, notas, melhor em campo e replay dos gols.
@@ -163,7 +165,13 @@ Depois abra `http://localhost:8000`. O servidor só precisa do [Node](https://no
 | L | Cruzamento ou lançamento |
 | K | Chute, segure para dar força (sem a bola: carrinho) |
 | Espaço | Drible (sem a bola: trocar de jogador) |
+| V | Trocar a câmera: TV, primeira pessoa ou atrás do jogador |
+| Q E | Virar a cabeça nas câmeras de dentro do campo |
 | P | Pausar |
+
+Na primeira pessoa e atrás do jogador, W vai para onde a câmera olha, A e D viram e S dá meia-volta. Um clique no campo liga o mouse: mexer nele vira a cabeça, o botão esquerdo chuta (segure para dar força), o direito passa e Esc pausa. No celular, arraste a tela para olhar em volta.
+
+Também dá para jogar com controle de videogame, por fio ou Bluetooth. Aperte um botão dele durante a partida e ele já vale: A passa, B chuta, X cruza, Y enfia, LB dribla ou troca de jogador, RT corre, o direcional direito dribla ou vira a cabeça, View troca a câmera e Menu pausa. Nos controles de PlayStation, os botões das mesmas posições. No jogo de dois, cada um pode ter o seu.
 
 Na falta para o gol e no pênalti, W A S D ou o mouse movem o alvo. Segure K para dar força e, sem soltar, puxe A ou D para o efeito. Para o seu goleiro pular, A é a esquerda, D a direita e S o meio. Com a bola na mão do goleiro, aponte: J passa e K lança longe. No celular, os botões aparecem na tela.
 
@@ -225,6 +233,8 @@ Este repositório só tem código e dados livres. Ficam de fora os escudos dos c
 | `treino.js` | Lições do treino dos controles |
 | `skills.js`, `skills_telas.js` | Treino de habilidades: os dez desafios, pontos e medalhas, e as telas dele |
 | `cobranca.js` | Falta e pênalti com a câmera atrás de quem bate: alvo, força, efeito e canto do goleiro |
+| `olhos.js` | Câmeras de dentro do campo: pelos olhos do jogador ou atrás dele, com o direcional, as marcas e as setas dessas câmeras |
+| `controle.js`, `inteira.js` | Controle de videogame, com vibração, e tela cheia nas partidas, sem deixar a tela do aparelho apagar |
 | `palco.js`, `visao.js`, `corpo3.js` | Imagem em 3D: a tela por cima do campo, o estádio com a torcida e a luz, e o corpo dos jogadores |
 | `comemora.js` | Comemorações de gol e quem ficou conhecido por cada uma |
 | `corpo.js` | Desenho dos jogadores: corpo, movimentos, uniforme e cabelo |

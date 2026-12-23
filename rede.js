@@ -112,7 +112,7 @@ function anfitriao(n){ jogo=n; const t0=agora(), H2={ctl:-1,ent:{x:0,y:0,cor:0},
   const eu={visita:false,n,rtt:()=>rtt,nome,demora, manda(c,v,J){ minhas.push([agora(),c,v||0,J.ent.x,J.ent.y]); }, sumiu:()=>montou&&(agora()-rx>CAIU||fora()), sozinho:()=>longe(rx,montou?DESISTE:CARREGA),
     liga(J){ J.h2=H2; J.M.dois=1; J.prazo=10; pub(sala,{z:null,s:null,e:null,te:null,go:null,ev:null}); },
     // devolve false enquanto a partida deve esperar o outro lado
-    antes(J){ const p=outro()?.presence; if (p&&p!==visto){ visto=p; const i=p.i; if (Array.isArray(i)&&i[0]===n){ if (i[1]!==eco[0]){ rx=agora(); eco=[+i[1]||0,rx]; } montou=true; H2.ent.x=int(i[2],-100,100,0)/100; H2.ent.y=int(i[3],-100,100,0)/100; H2.ent.cor=i[4]?1:0; H2.ent.chute=!!i[5]; rtt=int(i[6],0,5000,0); parP=p.pr|0;
+    antes(J){ const p=outro()?.presence; if (p&&p!==visto){ visto=p; const i=p.i; if (Array.isArray(i)&&i[0]===n){ if (i[1]!==eco[0]){ rx=agora(); eco=[+i[1]||0,rx]; } montou=true; H2.ent.x=int(i[2],-100,100,0)/100; H2.ent.y=int(i[3],-100,100,0)/100; H2.ent.cor=i[4]?1:0; H2.ent.chute=!!i[5]; rtt=int(i[6],0,5000,0); H2.ent.cam=i[7]?1:0; parP=p.pr|0;
           if (Array.isArray(p.a)) for (const a of p.a) if (Array.isArray(a)&&a[0]>nA){ nA=a[0]; executa(J,a); } } }
       if (J.fase==='meio'){ if (!esp){ esp=agora(); meio++; } if (meuP===meio&&parP===meio||agora()-esp>PAUSA&&!eu.sumiu()){ esp=0; CAMPO.segundoTempo(J); } } else esp=0; const vivo=montou&&!largou&&!eu.sumiu(); meus(J,vivo); return vivo; },
     pronto(){ meuP=meio; },
@@ -145,7 +145,7 @@ function visitante(n){ jogo=n; const t0=agora(), J2={ctl:-1,ent:{x:0,y:0,cor:0},
     if (mira()){ if (m){ const g=J.fase==='parada'?1:Math.min(1,dt*10); if (!pr.fx&&!pr.fy){ pr.fx=p.fx; pr.fy=p.fy; } pr.fx+=(e.x/m-pr.fx)*g; pr.fy+=(e.y/m-pr.fy)*g; } if (pr.fx||pr.fy){ const h=hyp(pr.fx,pr.fy)||1; p.fx=pr.fx/h; p.fy=pr.fy/h; } } else pr.fx=pr.fy=0;
     const h=hyp(pr.vx,pr.vy); if (livre&&h>1){ p.fx=pr.vx/h; p.fy=pr.vy/h; p.vx=pr.vx; p.vy=pr.vy; } }
   const atraso=()=>cl(24+osc*1.6,30,260);
-  const envia=ja=>{ const e=J.ent, c=[Math.round(e.x*100),Math.round(e.y*100),e.cor?1:0,e.chute?1:0].join(), t=agora(); if (!ja&&t-ultE<(c===ult?170:36)) return; ult=c; ultE=t; pub(sala,{i:[n,Math.round(t-t0)+1,...c.split(',').map(Number),Math.round(rtt)],a:ac,pr:meuP}); };
+  const envia=ja=>{ const e=J.ent, c=[Math.round(e.x*100),Math.round(e.y*100),e.cor?1:0,e.chute?1:0].join(), t=agora(); if (!ja&&t-ultE<(c===ult?170:36)) return; ult=c; ultE=t; pub(sala,{i:[n,Math.round(t-t0)+1,...c.split(',').map(Number),Math.round(rtt),e.cam?1:0],a:ac,pr:meuP}); };
   const eu={visita:true,n,rtt:()=>rtt,nome, sumiu:()=>buf.length>0&&(agora()-rx>CAIU||fora()), sozinho:()=>longe(rx,buf.length?DESISTE:CARREGA),
     liga(j){ J=j; J.h2=J2; J.M.dois=1; bc0=J.M.t.map(t=>t.bc.slice()); for (const t of J.M.t) for (const i of t.xi) usou.add(i); },
     manda(c,v){ const e=J.ent; ac=ac.concat([[++nA,c,Array.isArray(v)?v:Math.round((+v||0)*1000)/1000,Math.round(e.x*100),Math.round(e.y*100)]]).slice(-8); if (campo) envia(true); },
