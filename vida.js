@@ -11,8 +11,8 @@ function rivais(){ if (parD===x.D&&par) return par; par=new Map(); parD=x.D; con
   D.clubes.forEach((c,i)=>{ const [n,p]=D.ultra?D.base[i]:[c[0],D.paises[D.ligas[c[1]][1]]], q=idx[p]=idx[p]||{}; (q[n]=q[n]||[]).push(i); }); const liga=(i,j,n)=>par.set(Math.min(i,j)*1e5+Math.max(i,j),n);
   for (const b of CLASSICOS.replace(/\n/g,'').split('|')){ const k=b.indexOf(':'), z=idx[b.slice(0,k)]; if (!z) continue; for (const l of b.slice(k+1).split(';')){ const [a,c,n]=l.split(','); for (const i of z[a]||[]) for (const j of z[c]||[]) liga(i,j,n||''); } }
   if (D.ultra) D.clubes.forEach((_,i)=>D.clubes.forEach((_,j)=>{ if (j<=i) return; const r=x.UL.reedicao(i,j); if (r) liga(i,j,`Reedição ${/^Taça/.test(r.j)?'da':'do'} ${r.j}`); else if (x.UL.irmaos(i,j)) liga(i,j,'Duelo de gerações'); })); return par; }
-const classico=(a,b)=>{ const n=rivais().get(Math.min(a,b)*1e5+Math.max(a,b)); return n==null?null:n||'Clássico'; };
-const rivaisDe=c=>[...rivais().keys()].filter(k=>Math.floor(k/1e5)===c||k%1e5===c).map(k=>Math.floor(k/1e5)===c?k%1e5:Math.floor(k/1e5));
+const classico=(a,b)=>{ const f=x.FU?.classico(a,b); if (f!==undefined) return f; const n=rivais().get(Math.min(a,b)*1e5+Math.max(a,b)); return n==null?null:n||'Clássico'; };
+const rivaisDe=c=>{ const f=G().fd; if (f?.i===c) return f.rv>=0?[f.rv]:[]; const l=[...rivais().keys()].filter(k=>Math.floor(k/1e5)===c||k%1e5===c).map(k=>Math.floor(k/1e5)===c?k%1e5:Math.floor(k/1e5)); return f?l.filter(i=>i!==f.i).concat(f.rv===c?[f.i]:[]):l; };
 
 // ---------- habilidades, salário e contrato do treinador ----------
 const DOM=[['motivar','Gestão de grupo','As conversas e entrevistas dão mais certo e a moral cai menos.'],['formar','Desenvolvimento','Os jogadores evoluem 4% mais rápido por nível.'],['tatica','Leitura de jogo','O time rende 0,4% a mais por nível em qualquer partida.'],['negociar','Negociação','Clubes e jogadores pedem 1,5% a menos por nível, e você vende melhor.'],['fisico','Preparação física','Menos lesões e mais energia recuperada entre os jogos.']];

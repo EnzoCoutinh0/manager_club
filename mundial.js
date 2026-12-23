@@ -14,7 +14,7 @@ const SEM=new Set('Angola|Cabo Verde|Camarões|Cuba|Curaçao|El Salvador|Gana|Ho
 const genero=n=>SEM.has(n)||/^(Hong Kong|Macau)/.test(n)?'':/^(Estados|Emirados|Territórios|Países)/.test(n)?'os':/^(Índias|Ilhas|Filipinas|Comores|Bermudas|Bahamas|Maldivas|Seicheles)/.test(n)?'as':/^(Alemanha|Macedônia|Papua|Costa|Nova|Coreia|RD |África|Arábia|União|Guiné|Bósnia|Irlanda|Sérvia|Rep)/.test(n)||/a$/.test(n)&&!/^(Quênia|Camboja|Sri)/.test(n)?'a':'o';
 const CONT={o:{o:'o ',a:'a ',os:'os ',as:'as ','':''},do:{o:'do ',a:'da ',os:'dos ',as:'das ','':'de '},no:{o:'no ',a:'na ',os:'nos ',as:'nas ','':'em '},ao:{o:'ao ',a:'à ',os:'aos ',as:'às ','':'a '},pelo:{o:'pelo ',a:'pela ',os:'pelos ',as:'pelas ','':'por '}};
 const FEM=new Set('Juventus|Inter|Roma|Lazio|Fiorentina|Atalanta|Sampdoria|Udinese|Salernitana|Cremonese|Reggiana|Casertana|Sambenedettese|Carrarese|Juve Stabia|Virtus Entella|Triestina|Juventus Next Gen|Inter U23|Portuguesa|Portuguesa (RJ)|Ponte Preta|Chapecoense|Ferroviária|Inter de Limeira|Juazeirense|Real Sociedad|Real Sociedad B|Universidad Católica|Universidad Católica (EQU)|Universidad de Chile|LDU Quito|Académica|Oliveirense|Academia Puerto Cabello|Cultural Leonesa|Pro Vercelli|Cavese|Torres|Vis Pesaro|Pianese|Pergolettese|Atalanta U23|União de Leiria|União de Santarém|U. de Concepción'.split('|'));
-const art=(c,k)=>CONT[k][c.sg?genero(c.nb||c.n):FEM.has(c.nb||c.n)?'a':'o']+c.n, plural=c=>!!c.sg&&genero(c.nb||c.n).length===2;
+const art=(c,k)=>CONT[k][c.sg?genero(c.nb||c.n):c.ge||(FEM.has(c.nb||c.n)?'a':'o')]+c.n, plural=c=>!!c.sg&&genero(c.nb||c.n).length===2;
 
 // ---------- regras de cada época ----------
 // pv pontos por vitória · sb trocas · sx troca a mais na prorrogação · am amarelos para suspender · limpa quando os amarelos zeram

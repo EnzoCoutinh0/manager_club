@@ -41,6 +41,15 @@ Depois abra `http://localhost:8000`. O servidor só precisa do [Node](https://no
 - Oito torcedores de cada clube comentam resultados, contratações, títulos, lesões e o preço do ingresso.
 - Conversa com o time antes do jogo e no intervalo: acalmar, motivar ou cobrar. O efeito vale só naquela partida e depende do placar, do adversário e do momento do grupo.
 
+**Crie o seu clube**
+
+- Um clube seu numa liga de qualquer país, no lugar de um que já existe: nome, sigla, cores, estádio, ano de fundação, rival e nome do clássico.
+- Escudo montado por peças: 12 formas, 19 desenhos, 89 símbolos, letras, estrelas e as cores de cada parte.
+- Três uniformes desenhados por você, com 13 estilos, os modelos de camisas reais e a cor de cada peça. Três jogadores do elenco vestem tudo na hora, no estádio cheio com as suas cores.
+- Elenco à escolha: ficar com o do clube que sai, montar com jogadores reais sem clube, só jovens, equilibrado ou de veteranos, com a força que você quiser.
+- O clube criado também joga a partida rápida e a partida contra um amigo.
+- Uniformes novos podem ser desenhados em qualquer temporada, para qualquer clube que você dirige.
+
 **Elenco**
 
 - Treino, evolução, queda de rendimento, aposentadoria e promessas da base.
@@ -207,6 +216,8 @@ Este repositório só tem código e dados livres. Ficam de fora os escudos dos c
 | `voz.js` | Narração: o que o narrador diz em cada lance e quando |
 | `telas.js`, `vida_telas.js` | Telas do jogo |
 | `uniformes.js` | Pintura e criação dos uniformes |
+| `fundar.js`, `fundar_telas.js` | Clube criado por você: vaga na liga, elenco, uniformes desenhados, e as telas de criação |
+| `brasao.js`, `simbolos.json` | Escudo montado por peças, e o traço de cada símbolo |
 | `elencos.js` | Jogadores fictícios para completar clubes |
 | `jogadores_livres.json` | Jogadores reais |
 | `fotos_livres.json`, `img/` | Fotos dos jogadores em folhas de 100 rostos |

@@ -19,7 +19,7 @@ function clipes(p){ const g=D.g[MC.D.paises[p.na]]||'', q=k=>D.n.get(k+'~'+g)||D
 const doId=id=>{ if (!(id>=0)||!MC.G.P[id]) return null; let r=E.nm.get(id); if (r===undefined){ r=clipes(MC.G.P[id]); E.nm.set(id,r); } return r; };
 const nome=(id,v=1,d=0)=>doId(id)?.map((r,i)=>({r,v,d:i?-.05:d}))||null;
 // "do Flamengo!"; nas lendas, dois times do mesmo clube levam o ano junto
-function clube(ci,v=1,d=0){ const c=MC.G.C[ci], s=c.sg?'@':'', b=s+(c.nb||c.n).toLowerCase(), r=D.c.get(s+c.n.toLowerCase())||D.c.get(b); if (!r) return null; const o=E?.M?.t.map(t=>MC.G.C[t.c]), y=c.era||c.ka, a=y&&o&&o[0].nb===o[1].nb?F('ano'+y,-.04):null; return [{r,v,d},...(a?[a]:[])]; }
+function clube(ci,v=1,d=0){ const c=MC.G.C[ci], s=c.sg?'@':'', b=s+(c.nb||c.n).toLowerCase(), r=D.c.get(s+c.n.toLowerCase())||D.c.get(b); if (!r) return null; const o=E?.M?.t.map(t=>MC.G.C[t.c]), y=c.era||c.ka, a=y&&o?.[0]&&o[1]&&o[0].nb===o[1].nb?F('ano'+y,-.04):null; return [{r,v,d},...(a?[a]:[])]; }
 const lado=(s,v,d)=>clube(E.M.t[s].c,v,d)||(E.M.jg.neutro?null:[F(s?'visita':'casa',d)]);
 const placar=(g,d=0)=>F('pl'+Math.max(...g)+'-'+Math.min(...g),d);
 

@@ -29,8 +29,11 @@ function abrir(s){ if (!s) return null; const n=(s.length-1)/5, f=i=>{ const x=s
 function carregar(d,x){ memo.clear(); base=d&&{c:d.c,h:d.h,x:{}}; ind=x||null; lista={}; (x?.m||'').split(',').forEach((m,n)=>{ if (m){ const g=parseInt(m[0],36); (lista[g]=lista[g]||[]).push([n,+m[1]]); } }); }
 // histórico do clube, do mais novo para o mais velho: [{ano,rot,k:[casa,fora,terceira]}]
 const veste=(l,p)=>(k,n)=>{ if (k&&l?.[n]) k.cel=p+parseInt(l[n],36); return k; };
-function historico(c){
-  const n=c.b??c.i; if (!base||n==null) return []; // c.b: o clube de hoje de um time que está em outro mundo
+// c.kz: os uniformes que a pessoa desenhou, por temporada. Eles entram no histórico, e os anos seguintes partem deles
+const historico=c=>c.kz?c.kz.map(e=>({ano:e.ano,rot:e.ano===ANO0?'2026/27':String(e.ano),k:e.k,meu:1})).concat(deVerdade(c)).sort((a,b)=>b.ano-a.ano):deVerdade(c);
+const assKz=new WeakMap(), assina=c=>{ if (!c.kz) return ''; let s=assKz.get(c.kz); if (!s) assKz.set(c.kz,s='k'+hash(JSON.stringify(c.kz)).toString(36)); return s; };
+function deVerdade(c){
+  const n=c.b??c.i; if (!base||n==null) return []; // c.b: o clube de hoje de um time que está em outro mundo, ou -1 no clube criado
   if (base.x[n]) return base.x[n];
   const o=[], h={}; for (const t of (ind?.h[n]||'').split(';')) if (t) h[t.slice(0,4)]=t.slice(5).split(',');
   if (base.c[n]) o.push({ano:ANO0,rot:'2026/27',k:base.c[n].split(',').map(abrir).map(veste(ind?.c[n]?.split(','),'c'))});
@@ -44,7 +47,7 @@ const FORTE=new Set([1,2,3,4,5,6,11]), LISO={0:60,9:13,7:8,10:8,8:4,5:4,6:3}, SO
 // uniforme pronto: acha a terceira cor e, quando não há desenho próprio, escolhe um modelo do estilo pedido
 function pronto(k,s,cores=[],antigo){
   k={est:false,...k}; k.c=k.c||[...cores,'ffffff','111111','c9a24b'].find(x=>dist(x,k.a)>80&&dist(x,k.b)>80)||k.b;
-  if (k.cel||!lista[0]) return k;
+  if (k.cel||k.meu&&k.mod!=null||!lista[0]) return k;
   // antes dos anos 90 a camisa é lisa, sem recortes nem marca
   const manga=dist(k.m,k.a)>70; if (antigo&&!k.des) return {...k,mod:manga?85:36,b:manga?k.m:k.b}; const l=lista[k.des]||lista[0], f=l.filter(x=>x[1]>0===manga), v=f.length>3?f:l, [n,q]=v[hash('m'+s)%v.length];
   k.mod=n; k.m=q===1?k.b:q===2?k.c:k.a; return k;
@@ -65,8 +68,9 @@ function kitEpoca(c,tipo){
 function kit(c,ano,tipo=0){
   if (c.ca) ano=c.ca; // time trazido de uma carreira: o uniforme da temporada dela
   if (c.uk) return kitSel(c,c.ka||ano,tipo); if (c.ks||c.ku) return kitEpoca(c,tipo);
-  const s=c.n+'|'+(c.b??c.i??'')+'|'+ano+'|'+tipo; let k=memo.get(s); if (k) return k; if (memo.size>6000) memo.clear();
-  const H=historico(c), at=H[0]?.ano===ANO0?H[0]:null;
+  const s=c.n+'|'+(c.b??c.i??'')+'|'+ano+'|'+tipo+assina(c); let k=memo.get(s); if (k) return k; if (memo.size>6000) memo.clear();
+  const z=c.kz?.find(e=>e.ano===ano)?.k[tipo]; if (z){ memo.set(s,k={est:false,meu:1,...z}); return k; }
+  const H=historico(c).filter(e=>!e.meu||e.ano<=ano), at=H.find(e=>e.ano===ANO0&&!e.meu);
   k=ano<=ANO0&&at?.k[tipo]?pronto(at.k[tipo],s):H.some(e=>e.k[0])?futuro(c,ano,tipo,H,s):estimado(c,ano,tipo); memo.set(s,k); return k;
 }
 // estilo que mais se repete no histórico do clube, com peso para os anos recentes
@@ -75,8 +79,8 @@ function estilo(H,t){ const q={}; let n=0; H.forEach((e,i)=>{ const k=e.k[t], p=
 function futuro(c,ano,tipo,H,s){
   const r=sorte(s), pega=l=>l[Math.min(l.length-1,Math.floor(Math.pow(r(),1.6)*l.length))], tomLeve=a=>mix(a,r()<.5?'000000':'ffffff',r()*.05), casa=tipo?kit(c,ano,0):null;
   // de vez em quando o clube relança um uniforme antigo dele
-  const velhos=tipo===1||ano<=ANO0?[]:H.filter(e=>ano-e.ano>=10&&e.k[tipo]?.cel&&(!tipo||dist(e.k[tipo].a,casa.a)>105));
-  if (velhos.length&&r()<(tipo?.16:.1)){ const e=velhos[Math.floor(r()*velhos.length)]; return pronto({...e.k[tipo],retro:e.rot},s); }
+  const velhos=tipo===1||ano<=ANO0?[]:H.filter(e=>ano-e.ano>=10&&(e.k[tipo]?.cel||e.meu&&e.k[tipo])&&(!tipo||dist(e.k[tipo].a,casa.a)>105));
+  if (velhos.length&&r()<(tipo?.16:.1)){ const e=velhos[Math.floor(r()*velhos.length)]; return pronto({...e.k[tipo],...(e.meu?{meu:1}:{}),retro:e.rot},s); }
   const e=estilo(H,tipo), cores=H.slice(0,6).flatMap(e=>e.k[0]?[e.k[0].b,e.k[0].cal,e.k[0].mei,e.k[0].a]:[]).concat(c.k||[]);
   if (!tipo){
     const des=e!=null&&r()<.87?e:e===1&&r()<.6?7:pesos(r,LISO), casas=H.map(e=>e.k[0]).filter(Boolean), iguais=casas.filter(k=>k.des===des), x=pega(iguais.length?iguais:casas), y=pega(casas);
@@ -129,7 +133,7 @@ const detalhes=(x,k)=>{ const l=[k.b,k.a,k.c,lum(x)>128?'111111':'ffffff'].filte
 // pinta um modelo: vermelho da folha é a parte da segunda cor, verde é a da terceira, azul é a sombra
 function tingir(im,k){
   const n=k.mod%POR, c=document.createElement('canvas'); c.width=LA; c.height=AL; const g=c.getContext('2d',{willReadFrequently:true}); g.drawImage(im,n%COL*LA,Math.floor(n/COL)*AL,LA,AL,0,0,LA,AL); const d=g.getImageData(0,0,LA,AL), p=d.data;
-  const peca=(y0,y1,x,[y,z])=>{ const A=rgb(x), B=rgb(y), C=rgb(z); for (let q=y0*LA*4;q<y1*LA*4;q+=4){ if (!p[q+3]) continue; const u=p[q]/255, v=p[q+1]/255, t=A.map((a,i)=>a+u*(B[i]-a)+v*(C[i]-a)); let s=p[q+2]-128; if (s){ const l=.299*t[0]+.587*t[1]+.114*t[2]; if (l<34&&s<0||l>238&&s>0) s=-s; } p[q]=t[0]+s; p[q+1]=t[1]+s; p[q+2]=t[2]+s; } };
+  const peca=(y0,y1,x,[y,z])=>{ const [r,e,a]=rgb(x), B=rgb(y), C=rgb(z), br=(B[0]-r)/255, be=(B[1]-e)/255, ba=(B[2]-a)/255, cr=(C[0]-r)/255, ce=(C[1]-e)/255, ca=(C[2]-a)/255, f=y1*LA*4; for (let q=y0*LA*4;q<f;q+=4){ if (!p[q+3]) continue; const u=p[q], v=p[q+1], R=r+u*br+v*cr, V=e+u*be+v*ce, A=a+u*ba+v*ca; let s=p[q+2]-128; if (s){ const l=.299*R+.587*V+.114*A; if (l<34&&s<0||l>238&&s>0) s=-s; } p[q]=R+s; p[q+1]=V+s; p[q+2]=A+s; } };
   peca(0,54,k.a,[k.b,k.c]); peca(54,92,k.cal,detalhes(k.cal,k)); peca(92,AL,k.mei,detalhes(k.mei,k)); g.putImageData(d,0,0); return c;
 }
 function celula(k,quem){
@@ -173,10 +177,14 @@ function pintar(cv){
   if (cv.dataset.t){ g.font='800 25px Archivo,sans-serif'; g.textAlign='center'; g.strokeStyle='#111'; g.lineWidth=5.5; g.strokeText(cv.dataset.t,40,40); g.fillStyle='#fff'; g.fillText(cv.dataset.t,40,40); }
 }
 if (typeof document!=='undefined'){
-  const ver=n=>{ if (n.nodeType!==1) return; if (n.matches('canvas.camisa')) pintar(n); else n.querySelectorAll('canvas.camisa').forEach(pintar); };
-  new MutationObserver(l=>{ for (const m of l) m.addedNodes.forEach(ver); }).observe(document.documentElement,{childList:true,subtree:true});
+  // uma tela pode chegar com dezenas de camisas: pinta por até 10 ms e deixa o resto para os quadros seguintes, na ordem da página
+  let fila=[], q=0; const gasta=()=>{ q=0; const t=performance.now(); let i=0; while (i<fila.length&&(i<1||performance.now()-t<10)){ const c=fila[i++]; if (c.isConnected) pintar(c); } fila=fila.slice(i); if (fila.length) q=requestAnimationFrame(gasta); };
+  const ver=n=>{ if (n.nodeType!==1) return; if (n.matches('canvas.camisa')) fila.push(n); else fila.push(...n.querySelectorAll('canvas.camisa')); };
+  new MutationObserver(l=>{ for (const m of l) m.addedNodes.forEach(ver); if (fila.length&&!q) gasta(); }).observe(document.documentElement,{childList:true,subtree:true});
   document.fonts?.ready.then(()=>document.querySelectorAll('canvas.camisa[data-t]').forEach(pintar));
 }
-return {kit,par,longe,goleiro,abertura,tela,textura,rgb,pintar,dist,lum,mix,tom,hash,tradicao,carregar,historico,pronto,ANO0};
+// os modelos de um estilo, na ordem do arquivo: [número, cor da manga (0 camisa, 1 segunda, 2 terceira)]
+const modelos=des=>lista[des]||[];
+return {kit,par,longe,goleiro,abertura,tela,textura,rgb,pintar,dist,lum,mix,tom,hash,tradicao,carregar,historico,pronto,modelos,ANO0};
 })();
 if (typeof module!=='undefined') module.exports=UNI;

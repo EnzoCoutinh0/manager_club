@@ -12,7 +12,7 @@ function tirar(f,i){ const g=G(), d=D(), c=g.C[i], r=forca(c), copa=f==='c', P=k
     ...(p.fc!=null?{fc:p.fc}:{}),...(p.tn!=null?{tn:p.tn}:{}),...(num?{nu:num[p.i]}:p.nu?{nu:p.nu}:{}),...(p.cb?{cb:p.cb}:{}),...(f==='h'?p.y?{y:p.y}:{fj:p.fj??p.i}:{pi:p.pi??-1,...(p.oa?{ui:p.i,...(p.nr?{nr:p.nr}:{})}:{})})}));
   const s=copa?x.MU.palco(g.a):null;
   return {f,i,a:copa?g.a:f==='u'?c.era:0,rep:r.f,pais:copa?c.nac:d.paises[x.paisC(c)],js,tec:copa?c.tec:{n:x.tecDe(i)},xt:copa?s:[x.estadio(c),x.lugares(c)],
-    c:{n:copa?c.n+' '+g.a:c.n,k:c.k.slice(),fm:c.fm,...(copa?{sg:c.sg,nac:c.nac,nb:c.n,uk:c.uk,ka:g.a,sgl:c.sg+String(g.a).slice(2)}:{b:c.b??c.i,...(f==='u'?{nb:c.nb,era:c.era,sgl:c.sgl,...(c.ks!=null?{ks:c.ks}:{}),...(c.ku?{ku:c.ku}:{})}:{})})}}; }
+    c:{n:copa?c.n+' '+g.a:c.n,k:c.k.slice(),fm:c.fm,...(copa?{sg:c.sg,nac:c.nac,nb:c.n,uk:c.uk,ka:g.a,sgl:c.sg+String(g.a).slice(2)}:{b:c.b??c.i,...(c.es?{es:c.es,sgl:c.sgl,ge:c.ge}:{}),...(c.kz?{kz:c.kz}:{}),...(f==='u'?{nb:c.nb,era:c.era,sgl:c.sgl,...(c.ks!=null?{ks:c.ks}:{}),...(c.ku?{ku:c.ku}:{})}:{})})}}; }
 
 // o seu clube numa carreira aberta: a escalação, o esquema e o uniforme são os da temporada dela. Os onze primeiros da ficha são os titulares, na ordem do esquema
 function daCarreira(ano){ const g=G(); if (!g.eu||g.livre||!g.C[g.eu.c]) return null; const c=g.C[g.eu.c], vale=()=>g.tat.xi.length===11&&g.tat.xi.every(k=>k>=0&&g.P[k]?.c===c.i); if (!vale()) x.ajeitar(); if (!vale()) g.tat.xi=x.escalar(c.e,g.tat.fm); c.fm=g.tat.fm; c.xi=g.tat.xi.slice(); c.r=x.setores(c.xi,c.fm);
@@ -36,7 +36,7 @@ const jogo=o=>({h:0,a:1,comp:'Partida rápida',fase:'',am:1,mata:o.emp?1:0,pro:o
 
 // ---------- o que liga os dois times ----------
 // mesma Copa: a fase em que eles se enfrentaram de verdade, com o placar
-const irmaos=(a,b)=>a.f!=='c'&&b.f!=='c'&&a.c.b===b.c.b||a.f==='c'&&b.f==='c'&&a.c.nac===b.c.nac;
+const irmaos=(a,b)=>a.f!=='c'&&b.f!=='c'&&a.c.b===b.c.b&&a.c.b>=0||a.f==='c'&&b.f==='c'&&a.c.nac===b.c.nac;
 // sorteio de um duelo parelho entre dois itens da lista {rep,...}
 function duelo(l){ for (let k=0;k<60;k++){ const a=pick(l), p=l.filter(b=>b!==a&&Math.abs(b.rep-a.rep)<3.5); if (p.length) return [a,pick(p)]; } return [l[0],l[1]]; }
 return {tirar,daCarreira,montar,dirigir,igualar,jogo,irmaos,duelo,CL};
