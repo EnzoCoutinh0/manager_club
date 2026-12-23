@@ -64,6 +64,10 @@ async function um(lista,para,o={}){ if (!A||!lista?.length) return null; const j
 // trovão feito na hora: ruído grave que estala e vai sumindo
 function trovao(){ if (!A||!jogo||mudo||parado||A.state!=='running') return; const n=A.sampleRate*3.2|0, b=A.createBuffer(1,n,A.sampleRate), x=b.getChannelData(0); let v=0; for (let i=0;i<n;i++){ const t=i/A.sampleRate; v=v*.985+(Math.random()*2-1)*.13; x[i]=v*(Math.exp(-t*1.3)*(.6+.4*Math.sin(t*9+Math.sin(t*4)*2))+Math.exp(-t*14)*.9); } const f=A.createBiquadFilter(); f.type='lowpass'; f.frequency.value=420; f.connect(bus.torcida); voz(b,f,{g:1.5,quando:A.currentTime+entre(.3,1.4),sai:.6}); }
 
+// sinais curtos do treino de habilidades, feitos na hora: acerto, acerto dos bons, erro, contagem e medalha
+const TONS={ok:[[880,0,.1],[1318,.07,.18]],top:[[880,0,.09],[1175,.07,.09],[1568,.14,.26]],no:[[185,0,.2]],conta:[[659,0,.09]],vai:[[988,0,.3]],med:[[784,0,.14],[988,.12,.14],[1175,.24,.14],[1568,.36,.5]]};
+function sinal(k){ const {A,bus}=canal(); if (mudo||A.state!=='running') return; for (const [f,q,d] of TONS[k]||[]){ const o=A.createOscillator(), g=A.createGain(), t=A.currentTime+q; o.type=k==='no'?'sine':'triangle'; o.frequency.value=f; g.gain.setValueAtTime(0,t); g.gain.linearRampToValueAtTime(k==='no'?.12:.15,t+.012); g.gain.exponentialRampToValueAtTime(.0008,t+d); o.connect(g).connect(bus.campo); o.start(t); o.stop(t+d+.03); } }
+
 // ---------- acontecimentos ----------
 const FORTE={apito1:.34,apito:.42,fim:.45,chute:.8,passe:.42,quique:.3,rede:.6,trave:.8};
 // k: o que houve; s: o lado que fez (0 mandante, 1 visitante); f: força de 0 a 1; pan: lado da tela
@@ -106,5 +110,5 @@ async function festejar(ci,jeito='festa'){ if (mudo||!(ci>=0)||jogo&&!jogo.saind
 function pararFesta(){ const f=festaV; if (!f) return; festaV=null; clearTimeout(f.r); if (A) f.v.forEach(v=>v.calar(.9)); setTimeout(descansa,1800); }
 // confere se o navegador consegue abrir um arquivo e devolve a duração em segundos
 async function testar(b){ mesa(); try{ return (await A.decodeAudioData(b.slice(0))).duration; }catch{ return 0; } }
-return {canal,fala,baixa,pedaco,pacote,descansa:()=>descansa(),get calado(){ return mudo; },festejar,pararFesta,get festa(){ return festaV; },trovao,abrir,preparar,ev,clima,pausar,fechar,encerrar,testar,previa,pararPrevia,acorda,mudo:emudecer,dados,doClube:async ci=>(await dados()).clube[MC.G?.C[ci]?.b??ci]||null,set meus(f){ meus=f; },get aberto(){ return !!jogo; },get mesa(){ return A&&{A,bus,jogo}; }};
+return {canal,sinal,fala,baixa,pedaco,pacote,descansa:()=>descansa(),get calado(){ return mudo; },festejar,pararFesta,get festa(){ return festaV; },trovao,abrir,preparar,ev,clima,pausar,fechar,encerrar,testar,previa,pararPrevia,acorda,mudo:emudecer,dados,doClube:async ci=>(await dados()).clube[MC.G?.C[ci]?.b??ci]||null,set meus(f){ meus=f; },get aberto(){ return !!jogo; },get mesa(){ return A&&{A,bus,jogo}; }};
 })();

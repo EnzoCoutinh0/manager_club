@@ -109,6 +109,13 @@ Depois abra `http://localhost:8000`. O servidor só precisa do [Node](https://no
 - Dois jogadores no mesmo teclado, cada um com um time, com trocas e postura de cada lado no intervalo.
 - Treino dos controles: catorze lições curtas, do passe ao desarme, e depois ataque contra a defesa.
 
+**Treino de habilidades**
+
+- Dez desafios em campo: chute nos alvos, falta, pênalti, passe, enfiada, cruzamento, drible, cara a cara, roubar a bola e goleiro.
+- Três níveis, Iniciante, Profissional e Craque, com pontos, medalhas e recorde de cada desafio.
+- Treine com um craque de qualquer época ou procure qualquer jogador do jogo pelo nome ou pelo time.
+- Dentro das duas carreiras, o treino em campo faz o jogador evoluir nos atributos do desafio, com um prêmio por semana conforme a medalha.
+
 **Contra um amigo**
 
 - Cada um no seu aparelho, com o seu time: quem cria a sala escolhe as regras e joga em casa, quem entra aparece na lista e confirma.
@@ -129,7 +136,8 @@ Depois abra `http://localhost:8000`. O servidor só precisa do [Node](https://no
 - Estádio com o tamanho do clube, torcida nas cores do time, árbitros, bancos, placas, dia e noite, e chuva, neve, vento e calor que mudam o ritmo do jogo.
 - Passe, enfiada, cruzamento e saída do goleiro calculados pelo tempo da bola e pela corrida de cada jogador. O companheiro vai ao encontro da bola e o rival pode cortar.
 - Drible com corte, pedalada, caneta e lençol, tabela com o companheiro, e gol de cabeça, voleio, bicicleta, peixinho, cavadinha, olímpico ou entrando com a bola nos pés.
-- Falta com barreira: a bola faz curva por cima dela ou passa por baixo, e a mira aparece no gol. O goleiro sai no pé de quem chega na frente dele.
+- Falta para o gol e pênalti em 3D, com a câmera atrás de quem bate: estádio, torcida, barreira e goleiro de perto. Você move o alvo no gol, segura para dar força e puxa para o lado para o efeito. Na hora de defender, escolhe para onde o goleiro pula. Na pausa dá para voltar à câmera da TV.
+- Na falta, a bola faz curva por cima da barreira ou passa por baixo dela. O goleiro sai no pé de quem chega na frente dele.
 - O goleiro é seu quando está com a bola na mão, e o time joga sozinho se você parar de mexer.
 - Batedores de falta, pênalti e escanteio, trocas programadas por minuto, notas, melhor em campo e replay dos gols.
 - Transmissão como na TV: escalações com foto, número e técnico antes do apito inicial, quadros de gol, cartão, troca e lesão com o jogador, e intervalo com quem marcou, os números do jogo e os mais cansados.
@@ -157,7 +165,7 @@ Depois abra `http://localhost:8000`. O servidor só precisa do [Node](https://no
 | Espaço | Drible (sem a bola: trocar de jogador) |
 | P | Pausar |
 
-No pênalti, W e S escolhem o canto, tanto para chutar quanto para o seu goleiro. Na falta perto do gol também: a bola passa por cima da barreira, e um toque rápido em K bate por baixo dela. Com a bola na mão do goleiro, aponte: J passa e K lança longe. No celular, os botões aparecem na tela.
+Na falta para o gol e no pênalti, W A S D ou o mouse movem o alvo. Segure K para dar força e, sem soltar, puxe A ou D para o efeito. Para o seu goleiro pular, A é a esquerda, D a direita e S o meio. Com a bola na mão do goleiro, aponte: J passa e K lança longe. No celular, os botões aparecem na tela.
 
 Contra um amigo, as teclas de 1 a 8 mandam uma reação. No celular, toque no nome da outra pessoa e escolha.
 
@@ -215,6 +223,9 @@ Este repositório só tem código e dados livres. Ficam de fora os escudos dos c
 | `servidor.js`, `sala.js` | Servidor que entrega o jogo e liga os aparelhos, e o lado do navegador dessa ligação |
 | `campo.js` | Partida jogável: física, passes, goleiros e inteligência dos times |
 | `treino.js` | Lições do treino dos controles |
+| `skills.js`, `skills_telas.js` | Treino de habilidades: os dez desafios, pontos e medalhas, e as telas dele |
+| `cobranca.js` | Falta e pênalti com a câmera atrás de quem bate: alvo, força, efeito e canto do goleiro |
+| `palco.js`, `visao.js`, `corpo3.js` | Imagem em 3D: a tela por cima do campo, o estádio com a torcida e a luz, e o corpo dos jogadores |
 | `comemora.js` | Comemorações de gol e quem ficou conhecido por cada uma |
 | `corpo.js` | Desenho dos jogadores: corpo, movimentos, uniforme e cabelo |
 | `rosto.js` | Desenho do rosto: pele, olhos, cabelo e barba |

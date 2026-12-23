@@ -19,6 +19,8 @@ const mundoDe=r=>r.f==='u'?lendas():r.f==='c'?copa(r.a):hoje();
 // f 'm': o time de uma das suas carreiras. Ele vem do jogo salvo, que demora para abrir, então traz() precisa terminar antes de ficha()
 async function traz(r){ if (r?.f!=='m') return; const m=W.m=W.m||{}; m[r.i]=m[r.i]||await u.timeDe(r.i); }
 function ficha(r){ if (r.f==='m') return W.m?.[r.i]||null; const g=mundoDe(r); if (!g.C[r.i]) return null; MC.G=g; const f=AM.tirar(r.f,r.i); u.normal(); return f; }
+// outro time do mesmo mundo, entre os mais fortes: da Ultraliga, da mesma Copa ou da mesma liga
+function rival(r){ const g=mundoDe(r); u.normal(); const c=g.C[r.i], l=g.C.filter(x=>x!==c&&(r.f!=='h'||x.l===c.l)).sort((a,b)=>b.rep-a.rep).slice(0,8), v=l[Math.random()*l.length|0]; return v?ficha({...r,i:v.i}):null; }
 async function carregar(){ await Promise.all([u.ultra(),u.TM.dados()]); lendas(); hoje(); }
 
 // ---------- duelos ----------
@@ -54,7 +56,7 @@ function tela(){ if (on) return on.tela(); u.tela='rapida'; montar(); guarda(); 
   <section class="rops">${seg('Você dirige','eu',c.map(x=>x.n),S.eu)}${seg('Se empatar','emp',OP.emp,S.emp)}${seg('Estádio','neu',OP.neu,S.neu)}${seg('Forças','ig',OP.ig,S.ig)}<label>Clima<select id="rcl" data-c="rcl">${CLI.map(([k,n])=>`<option value="${k}"${k===S.cl?' selected':''}>${n}</option>`).join('')}</select></label>${u.selJogo()}</section>
   <section><h2>Duelos prontos</h2><div class="rduo">${duelos().map(([n,a,b],i)=>`<button data-a="rduelo" data-v="${i}"><span>${mini(a)}${mini(b)}</span><b>${esc(n)}</b></button>`).join('')}</div></section>
   <section id="resc">${escalacoes()}</section></main>`; }
-const mini=r=>{ if (r.f==='u') return escudo(W.u.C[r.i],30); const [n,cod]=MU.nac(MU.edicao(r.a).t[r.i][0],r.a); return escudo({nac:cod,n},30); };
+const mini=r=>{ if (r.f!=='c') return escudo(W[r.f].C[r.i],30); const [n,cod]=MU.nac(MU.edicao(r.a).t[r.i][0],r.a); return escudo({nac:cod,n},30); };
 // os dois times em campo, com a força de cada setor lado a lado
 function escalacoes(){ const g=MC.G, r=[0,1].map(l=>on?MC.setores(l===S.eu?g.tat.xi:C(l).xi,l===S.eu?g.tat.fm:C(l).fm):l===S.eu?MC.minhaForca(g.tat.xi,g.tat.fm):MC.forca(C(l))), xi=l=>l===S.eu?g.tat.xi:C(l).xi, fm=l=>l===S.eu?g.tat.fm:C(l).fm, mx=Math.max(...r.flatMap(z=>[z.g,z.d,z.m,z.a])), mn=Math.min(...r.flatMap(z=>[z.g,z.d,z.m,z.a]))-14, w=v=>Math.max(4,(v-mn)/(mx-mn)*100);
   return `<h2>Escalações</h2><div class="cmp rcmp"><div class="cab"><b><span class="cor a"></span>${esc(C(0).n)}</b><b><span class="cor b"></span>${esc(C(1).n)}</b></div><table>${[['Goleiro','g'],['Defesa','d'],['Meio','m'],['Ataque','a']].map(([n,k])=>`<tr><td class="nu n${r[0][k]>r[1][k]?' me':''}">${Math.round(r[0][k])}</td><td class="bx e"><i style="width:${w(r[0][k])}%"></i></td><th scope="row">${n}</th><td class="bx d"><i style="width:${w(r[1][k])}%"></i></td><td class="nu${r[1][k]>r[0][k]?' me':''}">${Math.round(r[1][k])}</td></tr>`).join('')}</table></div>
@@ -90,8 +92,8 @@ function dois(){ montar(); u.abrir(`<div class="dt"><div><h2>Dois no mesmo tecla
 function jogar(v){ if (v==='dois') u.fechar(); montar(); const so=v==='pen'||v==='treino'?v:null; u.ui.j=AM.jogo(so==='treino'?{cl:'sol',so}:{emp:so?2:S.emp,neutro:S.neu,cl:S.cl,cla:S.cla,...(so?{so}:{})}); if (v==='dois') u.ui.j.dois=1; u.jogar(so||v==='dois'?'campo':v); }
 // pausa do treino: sem placar, tática nem substituição
 function pausa(){ const t=JOGAR.J.tr.t; JOGAR.pausar(true); u.abrir(`<div class="dt"><div><h2>Treino pausado</h2><p class="fra">${t.fim?'Treino livre':`Lição ${t.n+1} de ${t.total}: ${t.licao().n}`}</p></div>${u.X}</div><div class="lin"><button class="bt p" data-a="fechar">Continuar</button><button class="bt" data-a="tvolta">Recomeçar as lições</button><button class="bt" data-a="som">${u.rotSom()}</button><button class="bt" data-a="tsai">Sair do treino</button></div>${u.tabCtrl()}`); }
-function saiTreino(){ document.body.classList.remove('emcampo'); JOGAR.parar(); SOM.fechar(); u.fechar(); tela(); scrollTo(0,0); }
-function cenario(m){ const tr=m.jg.so==='treino', c=m.t.map(t=>C(t.c)), y=Math.max(...c.map(z=>ano(z)||2027)), N=s=>s.toUpperCase(), nt=m.jg.neutro, nome=z=>MC.art({n:z.nb||z.n,sg:z.sg},'o'), tons=t=>t?.tn!=null?[Math.floor(t.tn/10),t.tn%10]:null;
+function saiTreino(){ document.body.classList.remove('emcampo'); if (u.TH?.on) return u.TH.sai(); JOGAR.parar(); SOM.fechar(); u.fechar(); tela(); scrollTo(0,0); }
+function cenario(m,F2=F){ const F=F2, tr=['treino','habil'].includes(m.jg.so), c=m.t.map(t=>C(t.c)), y=Math.max(...c.map(z=>ano(z)||2027)), N=s=>s.toUpperCase(), nt=m.jg.neutro, nome=z=>MC.art({n:z.nb||z.n,sg:z.sg},'o'), tons=t=>t?.tn!=null?[Math.floor(t.tn/10),t.tn%10]:null;
   return {tecn:c.map((z,l)=>F[l]?.tec?.n),tam:nt?5:u.tamE(MC.lugares(c[0])),lot:tr?.012:nt?.97:.95,...(y<1994?{era:y}:{}),...(y<2023?{bola:u.TM.bolaDe(y)}:{}),tec:c.map((z,l)=>{ const t=F[l]?.tec, k=z.sg?null:UNI.kit(z,2027,0); return t?.vis?TECNICO.visual(TECNICO.doClube(t.vis,k)):u.TT.visualDe(t?.n||z.n,ano(z)||2027,k,tons(t)); }),faixas:tr?[]:[N(c[0].nb||c[0].n),'SEMPRE COM '+N(nome(c[0])),N(c[1].nb||c[1].n),'FORÇA, '+N(c[1].nb||c[1].n),N(c[0].nb||c[0].n)+' ATÉ O FIM'],placas:[c[0].n,tr?'Treino':m.jg.comp,...(nt?[]:[MC.estadio(c[0])]),c[1].n,'Modo Carreira'],escudo:z=>escudo(z,26)}; }
 
 // ---------- resultado ----------
@@ -111,5 +113,5 @@ const muda={ rcl:v=>{ S.cl=v; guarda(); }, rpais:v=>{ E.p=v; lista(); }, rfm:v=>
 let td=0; const digita=t=>{ E.q=t.value; clearTimeout(td); td=setTimeout(lista,160); };
 // ao sair, os mundos montados saem da memória
 const sair=()=>{ W={}; L=null; modo(null); };
-return {abrir,batidas,cenario,fim,ficha:fichaJ,pausa,acoes,muda,digita,sair, modo,carregar,traz,tirar:ficha,comoVem,acha,montar,figura,escalacoes,pintaEsc,seg,deOnde,sortear,escolher,OP,CLI,KIT};
+return {mundos:()=>W,mundoDe,indice,rival,mini,abrir,batidas,cenario,fim,ficha:fichaJ,pausa,acoes,muda,digita,sair, modo,carregar,traz,tirar:ficha,comoVem,acha,montar,figura,escalacoes,pintaEsc,seg,deOnde,sortear,escolher,OP,CLI,KIT};
 };

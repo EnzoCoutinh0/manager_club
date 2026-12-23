@@ -5,9 +5,10 @@ const AMISTOSO = x => {
 const {ri,pick,forca,FORM}=x, G=()=>x.G, D=()=>x.D, ANO=2027, FORA=26;
 
 // ---------- a ficha de um time ----------
+// com: alguém que precisa vir junto, mesmo que não esteja entre os melhores do elenco.
 // f: de onde vem (h hoje, u Ultraliga, c Copa do Mundo). O mundo dele precisa estar aberto; i é a posição lá dentro
-function tirar(f,i){ const g=G(), d=D(), c=g.C[i], r=forca(c), copa=f==='c', P=k=>g.P[k], num=f==='u'?x.UL.camisas(c):c.sel&&g.eu&&!g.modo&&!g.livre?x.camisas():null;
-  const xi=c.xi.filter(k=>k>=0), no=new Set(xi), res=c.e.filter(k=>!no.has(k)).map(P).sort((a,b)=>b.o-a.o), gol=res.filter(p=>!p.p[0]).slice(0,2), l=xi.map(P).concat(gol,res.filter(p=>p.p[0])).slice(0,FORA);
+function tirar(f,i,com){ const g=G(), d=D(), c=g.C[i], r=forca(c), copa=f==='c', P=k=>g.P[k], num=f==='u'?x.UL.camisas(c):c.sel&&g.eu&&!g.modo&&!g.livre?x.camisas():null;
+  const xi=c.xi.filter(k=>k>=0), no=new Set(xi), res=c.e.filter(k=>!no.has(k)).map(P).sort((a,b)=>b.o-a.o), gol=res.filter(p=>!p.p[0]).slice(0,2), l=xi.map(P).concat(gol,res.filter(p=>p.p[0])).slice(0,FORA); if (com!=null&&!l.some(p=>p.i===com)&&c.e.includes(com)) l[l.length-1]=P(com);
   const js=l.map(p=>({n:p.n,na:d.paises[p.na],p:p.p.slice(),o:p.o,pt:p.pt,ft:p.ft,id:g.ano-p.by,bo:p.bo??p.by,pe:x.GR.pers(p),
     ...(p.fc!=null?{fc:p.fc}:{}),...(p.tn!=null?{tn:p.tn}:{}),...(num?{nu:num[p.i]}:p.nu?{nu:p.nu}:{}),...(p.cb?{cb:p.cb}:{}),...(f==='h'?p.y?{y:p.y}:{fj:p.fj??p.i}:{pi:p.pi??-1,...(p.oa?{ui:p.i,...(p.nr?{nr:p.nr}:{})}:{})})}));
   const s=copa?x.MU.palco(g.a):null;
@@ -15,8 +16,8 @@ function tirar(f,i){ const g=G(), d=D(), c=g.C[i], r=forca(c), copa=f==='c', P=k
     c:{n:copa?c.n+' '+g.a:c.n,k:c.k.slice(),fm:c.fm,...(copa?{sg:c.sg,nac:c.nac,nb:c.n,uk:c.uk,ka:g.a,sgl:c.sg+String(g.a).slice(2)}:{b:c.b??c.i,...(c.es?{es:c.es,sgl:c.sgl,ge:c.ge}:{}),...(c.kz?{kz:c.kz}:{}),...(f==='u'?{nb:c.nb,era:c.era,sgl:c.sgl,...(c.ks!=null?{ks:c.ks}:{}),...(c.ku?{ku:c.ku}:{})}:{})})}}; }
 
 // o seu clube numa carreira aberta: a escalação, o esquema e o uniforme são os da temporada dela. Os onze primeiros da ficha são os titulares, na ordem do esquema
-function daCarreira(ano){ const g=G(); if (!g.eu||g.livre||!g.C[g.eu.c]) return null; const c=g.C[g.eu.c], vale=()=>g.tat.xi.length===11&&g.tat.xi.every(k=>k>=0&&g.P[k]?.c===c.i); if (!vale()) x.ajeitar(); if (!vale()) g.tat.xi=x.escalar(c.e,g.tat.fm); c.fm=g.tat.fm; c.xi=g.tat.xi.slice(); c.r=x.setores(c.xi,c.fm);
-  const f=tirar(D().ultra?'u':'h',c.i), {n,vis,rl}=g.eu; return {...f,ca:g.ano,tec:{n,...(vis?{vis}:{}),...(rl?{rl:1}:{})},c:{...f.c,ca:ano}}; }
+function daCarreira(ano,com){ const g=G(); if (!g.eu||g.livre||!g.C[g.eu.c]) return null; const c=g.C[g.eu.c], vale=()=>g.tat.xi.length===11&&g.tat.xi.every(k=>k>=0&&g.P[k]?.c===c.i); if (!vale()) x.ajeitar(); if (!vale()) g.tat.xi=x.escalar(c.e,g.tat.fm); c.fm=g.tat.fm; c.xi=g.tat.xi.slice(); c.r=x.setores(c.xi,c.fm);
+  const f=tirar(D().ultra?'u':'h',c.i,com), {n,vis,rl}=g.eu; return {...f,ca:g.ano,tec:{n,...(vis?{vis}:{}),...(rl?{rl:1}:{})},c:{...f.c,ca:ano}}; }
 
 // ---------- o mundo dos dois ----------
 const pais=cod=>{ const l=D().paises; let k=l.indexOf(cod); if (k<0) k=l.push(cod)-1; return k; };

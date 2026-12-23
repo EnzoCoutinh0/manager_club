@@ -4,7 +4,7 @@
 const TREINO=(()=>{
 const C=CAMPO, {L,GY}=C;
 // n: nome; k: texto para o teclado; d: texto para o toque (o que está entre colchetes vira tecla ou botão);
-// b: botão que brilha no celular; pre: arruma o campo; ok: diz se a lição foi cumprida
+// k3 e d3: o texto quando a cobrança tem a câmera atrás de quem bate; b: botão que brilha no celular; pre: arruma o campo; ok: diz se a lição foi cumprida
 const segura=(t,sim,dt,s)=>{ if (sim) t.v+=dt; return t.v>s; };
 const LICOES=[
  {n:'Correr',k:'Corra com [W] [A] [S] [D] ou com as setas.',d:'Use o direcional para correr.',b:'pad',pre:t=>t.com(L/2-14,GY),ok:(t,ev,dt)=>segura(t,t.J.ent.x||t.J.ent.y,dt,1.4)},
@@ -16,15 +16,15 @@ const LICOES=[
  {n:'Cruzamento',k:'Você está na ponta. Aperte [L] para jogar a bola na área.',d:'Você está na ponta. Toque em [Cruzar] para jogar a bola na área.',b:'cruzamento',pre:t=>t.com(L-17,7),ok:(t,ev)=>ev.includes('cruzamento')},
  {n:'Chute',k:'Segure [K] e solte. Quanto mais tempo, mais forte.',d:'Segure [Chute] e solte. Quanto mais tempo, mais forte.',b:'chute',pre:t=>t.com(L-21,GY+3),ok:(t,ev)=>ev.includes('chute')},
  {n:'Gol',k:'Agora faça um gol. [W] e [S] escolhem o canto do chute.',d:'Agora faça um gol. O direcional escolhe o canto do chute.',b:'chute',pre:t=>t.com(L-Math.max(11,24-t.nt*4),GY-4),ok:(t,ev)=>ev.includes('gol')},
- {n:'Pênalti',k:'Escolha o canto com [W] ou [S] e segure [K].',d:'Escolha o canto com o direcional e segure [Chute].',b:'chute',pre:t=>t.penalti(),ok:(t,ev)=>ev.includes('chute')},
- {n:'Falta',k:'Escolha o canto com [W] ou [S] e segure [K]. Um toque rápido passa por baixo da barreira.',d:'Escolha o canto com o direcional e segure [Chute]. Um toque rápido passa por baixo da barreira.',b:'chute',pre:t=>t.falta(),ok:(t,ev)=>ev.includes('chute')},
+ {n:'Pênalti',k3:'Mire com [W] [A] [S] [D] ou com o mouse e segure [K] para dar força.',d3:'Arraste para mirar e segure [Chute] para dar força.',k:'Escolha o canto com [W] ou [S] e segure [K].',d:'Escolha o canto com o direcional e segure [Chute].',b:'chute',pre:t=>t.penalti(),ok:(t,ev)=>ev.includes('chute')},
+ {n:'Falta',k3:'Mire por cima da barreira e segure [K]. Sem soltar, puxe [A] ou [D] para dar efeito.',d3:'Arraste para mirar por cima da barreira e segure [Chute]. Sem soltar, puxe o direcional para dar efeito.',k:'Escolha o canto com [W] ou [S] e segure [K]. Um toque rápido passa por baixo da barreira.',d:'Escolha o canto com o direcional e segure [Chute]. Um toque rápido passa por baixo da barreira.',b:'chute',pre:t=>t.falta(),ok:(t,ev)=>ev.includes('chute')},
  {n:'Goleiro',k:'Seu goleiro está com a bola. Aponte para um colega e aperte [J]. O [K] lança longe.',d:'Seu goleiro está com a bola. Aponte para um colega e toque em [Passe]. [Lançar] manda longe.',b:'passe',pre:t=>t.goleiro(),ok:(t,ev)=>{ if (ev.includes('passe')) t.v=1; return t.v&&ev.includes('recebeu'); }},
  {n:'Trocar de jogador',k:'O rival tem a bola. Aperte [Espaço] para controlar outro jogador.',d:'O rival tem a bola. Toque em [Trocar] para controlar outro jogador.',b:'passe',pre:t=>t.rival(true),ok:(t,ev)=>ev.includes('troca')},
  {n:'Tirar a bola',k:'Chegue perto do rival e dê o bote com [J]. O carrinho é no [K].',d:'Chegue perto do rival e toque em [Bote].',b:'chute',pre:t=>t.rival(false),ok:(t,ev)=>ev.includes('roubou')}];
 const LIVRE='Ataque contra a defesa. Marcou ou perdeu, a bola volta para você.';
 
 // J: o jogo do campo. aviso(t): chamado quando muda o que a tela mostra
-function criar(J,aviso){ const h=J.hum, r=1-h, eu=J.M.t[h], ele=J.M.t[r], xi=[eu.xi.slice(),ele.xi.slice()], setor=(t,k)=>MC.SETOR[MC.FORM[t.fm][k][0]];
+function criar(J,aviso,livre){ const h=J.hum, r=1-h, eu=J.M.t[h], ele=J.M.t[r], xi=[eu.xi.slice(),ele.xi.slice()], setor=(t,k)=>MC.SETOR[MC.FORM[t.fm][k][0]];
   // nt: quantas vezes a lição da vez já voltou ao ponto de partida (o gol começa mais perto a cada tentativa)
   const t={J,n:0,nt:0,v:0,ok:0,rz:0,par:0,fim:false,total:LICOES.length,licao:()=>LICOES[t.n],LIVRE};
   const monta=(meus,deles)=>{ eu.xi=xi[0].map((id,k)=>meus(k)?id:-1); ele.xi=xi[1].map((id,k)=>deles(k)?id:-1); for (const id of eu.xi) if (id>=0) eu.en[id]=100; C.sincronizar(J); };
@@ -47,7 +47,7 @@ function criar(J,aviso){ const h=J.hum, r=1-h, eu=J.M.t[h], ele=J.M.t[r], xi=[eu
     // bola perdida ou parada longe de todos: um instante para ver o lance e tudo volta ao ponto de partida
     if (ev.includes('volta')) return prepara(); if (ev.includes('perdeu')&&!t.rz) t.rz=1.2; if (t.rz&&(t.rz-=dt)<=0) return prepara();
     if (J.fase==='jogo'&&B.own<0&&Math.hypot(B.vx,B.vy)<.4){ if ((t.par+=dt)>4) prepara(); } else t.par=0; };
-  abre(); return t; }
+  if (livre) t.n=LICOES.length; abre(); return t; }
 return {criar,LICOES};
 })();
 if (typeof module!=='undefined') module.exports=TREINO;
