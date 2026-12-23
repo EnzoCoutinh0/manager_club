@@ -117,6 +117,7 @@ Depois abra `http://localhost:8000`. O servidor só precisa do [Node](https://no
 - Transmissão como na TV: escalações com foto, número e técnico antes do apito inicial, quadros de gol, cartão, troca e lesão com o jogador, e intervalo com quem marcou, os números do jogo e os mais cansados.
 - Dá para jogar, assistir no campo ou acompanhar só os lances.
 - Som de estádio gravado de verdade: apito, chute, rede, trave e torcida. 26 clubes têm cantos gravados com a própria torcida: Flamengo, Vasco da Gama, Atlético-MG, Southampton, Brentford, Benfica, Cambuur, RB Leipzig, Aris, Copenhague, Viking, River Plate, Fenerbahçe, Belgrano, Chelsea, Feyenoord, Portland, Boca Juniors, Union Berlin, New York Red Bulls, Strasbourg, 1. FC Saarbrücken, Lech, Pumas UNAM, Toluca e Real Madrid. Nos outros toca a torcida do país ou da região.
+- Narração em português, que vem desligada e tem dois níveis: só os lances ou completa. O narrador grita gol, diz o clube, quem marcou e quem deu o passe, conta defesas, faltas, cartões e trocas, chama o clássico pelo nome e fala o placar e o tempo de jogo. Na completa, uma comentarista fala depois dele sobre gols, defesas e o ritmo da partida. Ele sabe falar 7.305 nomes de jogadores e 1.733 clubes e seleções. As vozes são artificiais.
 - Áudio seu na torcida de qualquer clube, na tela do clube. O arquivo fica só no aparelho.
 
 **Uniformes**
@@ -203,6 +204,7 @@ Este repositório só tem código e dados livres. Ficam de fora os escudos dos c
 | `cena.js` | Desenho do estádio: gramado, torcida, bancos, placas e clima |
 | `jogar.js` | Câmera, replay, teclado e toque |
 | `som.js` | Som da partida: torcida, cantos e lances |
+| `voz.js` | Narração: o que o narrador diz em cada lance e quando |
 | `telas.js`, `vida_telas.js` | Telas do jogo |
 | `uniformes.js` | Pintura e criação dos uniformes |
 | `elencos.js` | Jogadores fictícios para completar clubes |
@@ -219,6 +221,7 @@ Este repositório só tem código e dados livres. Ficam de fora os escudos dos c
 | `ultra.json`, `creditos_ultra.json` | Times históricos, lendas e finais entre os clubes, e autor, licença e arquivo original de cada foto |
 | `sons.json`, `som/` | Gravações cortadas em trechos e juntas em pacotes MP3 |
 | `creditos_sons.json` | Autor, licença e página original de cada gravação |
+| `voz.json`, `som/voz/` | Frases, clubes e nomes da narração em pacotes MP3, e onde cada um está |
 | `copas.json` | Elencos, técnicos, jogos, estádios e cores das Copas do Mundo |
 | `creditos_copas.json` | Autor, licença e arquivo original das fotos das Copas, nas folhas `img/fc*.webp` |
 | `creditos_kits.json` | Autor, licença e arquivo original dos uniformes das seleções, nas folhas `img/un*.webp` |

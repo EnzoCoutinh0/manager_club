@@ -16,6 +16,7 @@
 | Ultraliga (`ultra.json`) | Wikipédia em [inglês](https://en.wikipedia.org/), páginas dos clubes, das temporadas e das finais, e [Wikidata](https://www.wikidata.org/) | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) (Wikidata: [CC0](https://creativecommons.org/publicdomain/zero/1.0/)) |
 | Fotos das lendas (`img/fl*.webp`) | [Wikimedia Commons](https://commons.wikimedia.org/), 293 fotos de 209 autores | A de cada foto, listada em `creditos_ultra.json` |
 | Sons (`som/*.mp3`) | [Freesound](https://freesound.org/) e [Wikimedia Commons](https://commons.wikimedia.org/), 100 gravações de 53 autores | A de cada gravação (CC0, CC BY e CC BY-SA), na [lista abaixo](#sons) |
+| Narração (`som/voz/*.mp3`) | Voz artificial [Kokoro-82M](https://huggingface.co/hexgrad/Kokoro-82M), de hexgrad, com frases escritas para o jogo | [Apache 2.0](https://www.apache.org/licenses/LICENSE-2.0) |
 | Bandeiras (`bandeiras.json`) | [country-flag-icons](https://www.npmjs.com/package/country-flag-icons) | [MIT](licencas/country-flag-icons.txt) |
 | Fonte Archivo | [Google Fonts](https://fonts.google.com/specimen/Archivo) | [SIL Open Font License 1.1](https://openfontlicense.org/) |
 
@@ -50,6 +51,10 @@ Os uniformes das próximas temporadas são adaptações: o jogo pinta um desenho
 Em `creditos_uniformes.json`, cada item de `ar` é `nome|peças|autor|licença`, com os números na base 36. As peças são a soma de 1 (manga esquerda), 2 (corpo), 4 (manga direita), 8 (calção) e 16 (meias), e o arquivo original se chama `Kit_body_nome.png` e assim por diante. As listas `c` (folhas `uc`), `h` (`uh`) e `m` (`um`) dizem, para cada posição (da esquerda para a direita e de cima para baixo, 400 por folha), quais itens foram usados.
 
 Os desenhos mostram uniformes de clubes e marcas reais, que continuam sendo dos donos. Aparecem só para identificar cada time.
+
+## Narração
+
+As vozes não são de pessoas. As frases, os clubes e os nomes foram gravados com o modelo de voz aberto Kokoro-82M. O narrador é uma mistura de duas vozes que vêm com ele, e a comentarista é outra voz do mesmo modelo. Depois o jogo ajustou altura, entonação e volume. A pronúncia foi escrita com o eSpeak NG e com regras próprias para os nomes estrangeiros soarem como no Brasil. O modelo não vem com o jogo.
 
 ## Sons
 
