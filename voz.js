@@ -1,5 +1,6 @@
 // Narração: um narrador conta a partida em português por cima da torcida. Vem desligada, a pessoa liga nas opções.
 // Tudo é gravado: voz.json diz em que pacote (som/voz/*.mp3) e em que ponto dele está cada frase, clube e nome de jogador.
+// Cada liga e cada Copa tem os seus pacotes, e um nome comum aparece em vários: antes do jogo baixam só os que cobrem os dois times.
 'use strict';
 const VOZ=(()=>{
 // modo: 0 desligada, 1 só os lances principais, 2 completa (também quem está com a bola, passes, dribles e comentários)
@@ -7,19 +8,30 @@ let D=null, pede=null, modo=0, E=null, agora=null, fila=[], relo=0, fimFala=0;
 const buf=new Map(), ult={}, cl=(v,a,b)=>v<a?a:v>b?b:v, S=()=>performance.now()/1000, sorte=l=>l[Math.random()*l.length|0], sai=p=>Math.random()<p;
 
 // ---------- gravações ----------
-// cada linha de um pacote é "nome;outro jeito de escrever*tamanho", na ordem em que os trechos estão no arquivo
-function indice(l,q){ const m=new Map(); l.forEach((s,k)=>{ let i=0; for (const x of s.split('|')){ const j=x.lastIndexOf('*'), t=parseInt(x.slice(j+1),36); for (const a of x.slice(0,j).split(';')) m.set(a,['voz/'+q+k,i,t]); i+=t; } }); return m; }
-const dados=()=>pede||(pede=fetch('voz.json').then(r=>{ if (!r.ok) throw new Error('voz.json '+r.status); return r.json(); }).then(d=>{ const g={}; for (const k in d.g) for (const p of d.g[k].split(' ')) g[p]=k; return D={b:d.b,c:indice(d.c,'c'),n:indice(d.n,'n'),g}; }).catch(e=>{ pede=null; throw e; }));
+// c e n: "nome;outro jeito de escrever*tamanho", uma gravação atrás da outra, numeradas a partir de 1. p: as gravações de cada pacote, na ordem do arquivo, cada número contado a partir do anterior
+function indice(d){ const T=[0], g={}, pt={}, le=s=>{ const m=new Map(); for (const x of s.split('|')){ const j=x.lastIndexOf('*'); if (j<0) continue; for (const a of x.slice(0,j).split(';')) m.set(a,T.length); T.push(parseInt(x.slice(j+1),36)); } return m; }, c=le(d.c), n=le(d.n), on=T.map(()=>[]);
+  for (const k in d.p){ let i=0, ini=0; for (const x of d.p[k].split(' ')){ i+=parseInt(x,36); on[i].push([k,ini]); ini+=T[i]; } pt[k]=ini; } for (const k in d.g) for (const p of d.g[k].split(' ')) g[p]=k; return {b:d.b,c,n,g,T,on,pt}; }
+const dados=()=>pede||(pede=fetch('voz.json').then(r=>{ if (!r.ok) throw new Error('voz.json '+r.status); return r.json(); }).then(d=>D=indice(d)).catch(e=>{ pede=null; throw e; }));
+// pacotes de nomes já baixados, do usado há mais tempo ao mais novo; acima de TETO os antigos saem da memória
+const tem=new Map(), vem=new Map(), TETO=28e6, ha=k=>tem.has(k)||vem.has(k);
+function busca(k){ if (tem.delete(k)) return void tem.set(k,D.pt[k]); if (!vem.has(k)) vem.set(k,SOM.pacote('voz/'+k).then(()=>{ tem.set(k,D.pt[k]); },e=>console.warn('voz',e)).finally(()=>vem.delete(k))); return vem.get(k); }
+const lugar=i=>{ for (const [k,ini] of D.on[i]) if (tem.has(k)) return ['voz/'+k,ini,D.T[i]]; return null; };
+// quais pacotes baixar: os que trazem mais nomes por byte, até lim bytes novos. need: gravação e quanto ela importa
+function escolhe(need,lim){ const q=[]; let falta=[...need].filter(([i])=>!D.on[i].some(o=>ha(o[0]))), g=0; while (falta.length){ const c=new Map(); for (const [i,v] of falta) for (const [k] of D.on[i]) c.set(k,(c.get(k)||0)+v); let m=null, mv=0; for (const [k,v] of c){ const x=v/D.pt[k]**.7; if (x>mv&&g+D.pt[k]<=lim){ mv=x; m=k; } } if (!m) break; q.push(m); g+=D.pt[m]; falta=falta.filter(([i])=>!D.on[i].some(o=>o[0]===m)); } return q; }
+async function baixa(need,lim){ const usa=new Set(escolhe(need,lim)); for (const [i] of need){ const o=D.on[i].find(o=>ha(o[0])); if (o) usa.add(o[0]); }
+  await Promise.all([...usa].map(busca)); let s=0; for (const t of tem.values()) s+=t; for (const [k,t] of tem){ if (s<=TETO) break; if (!usa.has(k)){ tem.delete(k); SOM.larga('voz/'+k); s-=t; } } }
 function pega(r){ const k=r[0]+':'+r[1]; let b=buf.get(k); if (b) buf.delete(k); else b=SOM.pedaco(r).catch(e=>{ buf.delete(k); throw e; }); buf.set(k,b); if (buf.size>120) buf.delete(buf.keys().next().value); return b; }
 // uma frase do assunto k, sem repetir as duas últimas
 function F(k,d=0){ const l=D.b[k]; if (!l) return null; const u=ult[k]=ult[k]||[], q=l.map((_,i)=>i).filter(i=>!u.includes(i)), i=sorte(q.length?q:l.map((_,i)=>i)); u.push(i); if (u.length>Math.min(2,l.length-1)) u.shift(); const [p,a,t]=l[i]; return {r:['voz/b'+p,a,t],v:1,d}; }
 // o nome falado: inteiro, só o da camisa ou, para brasileiros, nome e sobrenome gravados em separado
 const FIN=/^(jr|júnior|junior|filho|neto|sobrinho|ii|iii)$/, PRE=/^(de|da|do|dos|das|di|del|della|dello|dalla|van|von|der|den|ter|ten|el|al|la|le|lo|mac|mc|san|santa|st|bin|ben|abu|ould|ait|aït|e|y|d'|o')$/;
-function clipes(p){ const g=D.g[MC.D.paises[p.na]]||'', q=k=>D.n.get(k+'~'+g)||D.n.get(k), n=p.n.trim().toLowerCase(), l=n.replace(/[.,]/g,'').split(/\s+/), k=l.length-1; let r=q(n)||q(l.join(' ')); if (r) return [r]; if (k<1) return null; let i=k; if (FIN.test(l[k])) i--; else while (i>0&&PRE.test(l[i-1])) i--; if (i&&(r=q(l.slice(i).join(' ')))) return [r]; const u=q(l[k]); if (g==='pt'&&u){ const a=q(l[0]); if (a) return [a,u]; } return u?[u]:null; }
-const doId=id=>{ if (!(id>=0)||!MC.G.P[id]) return null; let r=E.nm.get(id); if (r===undefined){ r=clipes(MC.G.P[id]); E.nm.set(id,r); } return r; };
+function clipes(p){ const g=D.g[MC.D.paises[p.na]]||'', q=k=>D.n.get(k+'~'+g)??D.n.get(k), n=p.n.trim().toLowerCase(), l=n.replace(/[.,]/g,'').split(/\s+/), k=l.length-1; let r=q(n)||q(l.join(' ')); if (r) return [r]; if (k<1) return null; let i=k; if (FIN.test(l[k])) i--; else while (i>0&&PRE.test(l[i-1])) i--; if (i&&(r=q(l.slice(i).join(' ')))) return [r]; const u=q(l[k]); if (g==='pt'&&u){ const a=q(l[0]); if (a) return [a,u]; } return u?[u]:null; }
+// só vale o que já baixou: de nome e sobrenome em separado, sem o primeiro fica o último
+const doId=id=>{ if (!(id>=0)||!MC.G.P[id]) return null; let r=E.nm.get(id); if (r===undefined){ r=clipes(MC.G.P[id]); E.nm.set(id,r); } if (!r) return null; const l=r.map(lugar); return !l.at(-1)?null:l[0]?l:[l.at(-1)]; };
 const nome=(id,v=1,d=0)=>doId(id)?.map((r,i)=>({r,v,d:i?-.05:d}))||null;
 // "do Flamengo!"; nas lendas, dois times do mesmo clube levam o ano junto
-function clube(ci,v=1,d=0){ const c=MC.G.C[ci], s=c.sg?'@':'', b=s+(c.nb||c.n).toLowerCase(), r=D.c.get(s+c.n.toLowerCase())||D.c.get(b); if (!r) return null; const o=E?.M?.t.map(t=>MC.G.C[t.c]), y=c.era||c.ka, a=y&&o?.[0]&&o[1]&&o[0].nb===o[1].nb?F('ano'+y,-.04):null; return [{r,v,d},...(a?[a]:[])]; }
+const doClube=ci=>{ const c=MC.G.C[ci], s=c.sg?'@':''; return D.c.get(s+c.n.toLowerCase())??D.c.get(s+(c.nb||c.n).toLowerCase()); };
+function clube(ci,v=1,d=0){ const c=MC.G.C[ci], i=doClube(ci), r=i?lugar(i):null; if (!r) return null; const o=E?.M?.t.map(t=>MC.G.C[t.c]), y=c.era||c.ka, a=y&&o?.[0]&&o[1]&&o[0].nb===o[1].nb?F('ano'+y,-.04):null; return [{r,v,d},...(a?[a]:[])]; }
 const lado=(s,v,d)=>clube(E.M.t[s].c,v,d)||(E.M.jg.neutro?null:[F(s?'visita':'casa',d)]);
 const placar=(g,d=0)=>F('pl'+Math.max(...g)+'-'+Math.min(...g),d);
 
@@ -38,12 +50,13 @@ function acabou(){ clearTimeout(relo); agora=null; const t=S(); fimFala=t; fila=
 function limpa(){ cala(); fila=[]; SOM.baixa(0); }
 
 // ---------- começo e fim da partida ----------
-// baixa as frases e os nomes dos dois times antes da bola rolar
-async function preparar(ids,cs){ if (!modo) return; try{ await dados(); const s=new Set(D.b.gol.concat(D.b.def,D.b.ini).map(r=>'voz/b'+r[0])); for (const c of cs){ const r=clube(c); if (r) s.add(r[0].r[0]); } for (const i of ids){ const p=MC.G.P[i]; for (const r of p&&clipes(p)||[]) s.add(r[0]); } await Promise.all([...s].map(SOM.pacote)); }catch(e){ console.warn('voz',e); } }
-const todos=M=>M.t.flatMap(t=>[...t.xi,...(t.bc||[])]).filter(i=>i>=0);
+// baixa as frases e os nomes antes da bola rolar. ids: quem mais importa (titulares), bc: o resto do elenco, cs: os dois clubes
+async function preparar(ids,bc,cs,mais){ if (!modo) return; try{ await dados(); const need=new Map(), poe=(i,v)=>need.set(i,(need.get(i)||0)+v); for (const c of cs){ const i=doClube(c); if (i) poe(i,6); } for (const [l,v] of [[ids,3],[bc,1]]) for (const i of l) for (const r of MC.G.P[i]&&clipes(MC.G.P[i])||[]) poe(r,v);
+  const pouco=navigator.connection?.saveData, lim=pouco?2e6:4e6; await Promise.all([...new Set(D.b.gol.concat(D.b.def,D.b.ini).map(r=>'voz/b'+r[0]))].map(SOM.pacote).concat(baixa(need,lim))); if (mais&&!pouco) await baixa(need,3e6); }catch(e){ console.warn('voz',e); } }
+const todos=(M,k)=>M.t.flatMap(t=>t[k]||[]).filter(i=>i>=0);
 function abrir(M,o={}){ fechar(); if (o.vazio) return; E={M,nm:new Map(),min:M.min,tempos:new Set(),dono:-1,time:-1,passes:0,ditos:[],cor:0,vez:{},...o}; carrega(); }
 // quem liga a narração no meio do jogo também recebe os nomes dos dois times
-function carrega(){ if (!modo||SOM.calado||!E?.M||E.leu) return; const e=E, M=E.M; E.leu=1; (async()=>{ await preparar(todos(M),M.t.map(t=>t.c)); if (E!==e||!D) return; for (const k of ['chu','def','deff','fora','trave','gol','grl','grm']) for (const [p,a,t] of D.b[k]||[]) pega(['voz/b'+p,a,t]).catch(()=>{}); for (const t of M.t) for (const id of t.xi) doId(id)?.forEach(r=>pega(r).catch(()=>{})); if (e.campo&&!E.tempos.size&&M.min<1) vespera(M); })(); }
+function carrega(){ if (!modo||SOM.calado||!E?.M||E.leu) return; const e=E, M=E.M; E.leu=1; (async()=>{ const cs=M.t.map(t=>t.c); await preparar(todos(M,'xi'),todos(M,'bc'),cs); if (E!==e||!D) return; for (const k of ['chu','def','deff','fora','trave','gol','grl','grm']) for (const [p,a,t] of D.b[k]||[]) pega(['voz/b'+p,a,t]).catch(()=>{}); for (const t of M.t) for (const id of t.xi) doId(id)?.forEach(r=>pega(r).catch(()=>{})); if (e.campo&&!E.tempos.size&&M.min<1) vespera(M); preparar(todos(M,'xi'),todos(M,'bc'),cs,1); })(); }
 // antes do apito: o tamanho do jogo
 function vespera(M){ const f=M.jg.fase||'', lenda=M.jg.am&&M.t.every(t=>{ const c=MC.G.C[t.c]; return c.era||c.ka<2023; }), k=lenda&&sai(.6)?'ultra':MC.naCopa()&&sai(.6)?'copa':/^final$/i.test(f)||M.dec===2?'final':M.cla?MC.G.C[M.t[0].c].sg?'class':'clas':MC.D.ultra?'ultra':MC.naCopa()?'copa':M.jg.mata&&!M.jg.am?'mata':''; const nc=k==='clas'&&F('k:'+M.cla,.02); if (nc&&sai(.8)) diz(2.6,[F('dia'),nc],{val:3}); else if (k) diz(2.6,[F(k)],{val:3}); const [a,b]=M.t.map((t,i)=>lado(i,1,-.04)); if (E.campo&&modo>1&&a&&b&&a!==b) { const s=i=>MC.G.C[M.t[i].c].sg?'s':''; diz(2.5,[F('emc'+s(0),.1),a,F('eo'+s(1),.02),b],{val:3}); } }
 function fechar(){ limpa(); E=null; }
@@ -103,7 +116,7 @@ function relogio(M,J){ const w=S(), m=M.min, [a,b]=M.g, tot=a+b, dif=Math.abs(a-
 function lance(l,M,vel){ if (!modo||!E||!D) return; E.vel=vel; if (M.min===1) apito(M); if (M.min===46&&!M.pro||M.min===91&&M.pro) apito(M); for (const f of l) texto(f,M,null); if (vel<4&&!l.length&&!agora&&MIN[M.min]&&!M.pro) diz(2,[F(MIN[M.min]),M.min!==90&&M.g[0]+M.g[1]?placar(M.g,.2):null]); }
 
 // uma amostra para quem está escolhendo: o gol de um clube e, se houver, de um jogador dele
-async function ouvir(ci,id){ try{ await dados(); }catch{ return false; } const e=E; limpa(); if (!E) E={nm:new Map(),M:null}; const a=await SOM.canal().A; void a; const ok=diz(5,[F('grm'),clube(ci,1.03,-.05),nome(id,1.07,.1)],{k:'amostra',ja:1,val:6}); if (!e) setTimeout(()=>{ if (E&&!E.M) E=null; SOM.descansa(); },9000); return ok; }
+async function ouvir(ci,id){ try{ await dados(); const p=MC.G.P[id], i=doClube(ci); await baixa(new Map([...(i?[[i,1]]:[]),...(p&&clipes(p)||[]).map(r=>[r,1])]),6e6); }catch{ return false; } const e=E; limpa(); if (!E) E={nm:new Map(),M:null}; const a=await SOM.canal().A; void a; const ok=diz(5,[F('grm'),clube(ci,1.03,-.05),nome(id,1.07,.1)],{k:'amostra',ja:1,val:6}); if (!e) setTimeout(()=>{ if (E&&!E.M) E=null; SOM.descansa(); },9000); return ok; }
 return {abrir,fechar,preparar,campo,lance,gol:(M,g)=>{ if (modo&&E&&D) gol(M,g,{so:1,curto:1}); },pausar,ouvir,get modo(){ return modo; },set modo(v){ modo=cl(v|0,0,2); if (modo) carrega(); else limpa(); },calar:()=>limpa(),get falando(){ return !!agora||fila.length>0; },dados,_:{clipes:p=>clipes(p),diz,get E(){ return E; }}};
 })();
 if (typeof module!=='undefined') module.exports=VOZ;

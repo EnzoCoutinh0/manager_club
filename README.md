@@ -128,7 +128,8 @@ Depois abra `http://localhost:8000`. O servidor só precisa do [Node](https://no
 
 **Partida**
 
-- Partida jogável em pixel art, no teclado ou no celular, com jogadores de corpo inteiro em 48 movimentos, o uniforme real e número.
+- Partida jogável em 3D ou em pixel art, no teclado ou no celular, com jogadores de corpo inteiro em 48 movimentos, o uniforme real e número.
+- Câmera de TV em 3D, como numa transmissão: a grua desce do alto do estádio na apresentação dos times, a cabine acompanha o jogo, a festa do gol e o cartão são vistos de perto e o replay mostra outros ângulos. As opções trocam o 3D pelo pixel art, e aparelho lento volta para o pixel art sozinho.
 - Cada boneco se parece com o jogador: rosto, pele, altura, barba e 22 tipos de cabelo, lidos da foto dele. Quem mudou de visual aparece como era naquela Copa ou naquele time. A foto de quem você controla fica no canto da tela.
 - Câmera com três distâncias: perto, normal ou longe. O replay do gol e a comemoração são vistos de perto.
 - 36 comemorações de gol, do soco no ar de Pelé à dança de Vinícius Júnior, cada uma com quem ficou conhecido por ela. Dá para trocar a de qualquer jogador na ficha dele.
@@ -235,6 +236,7 @@ Este repositório só tem código e dados livres. Ficam de fora os escudos dos c
 | `cobranca.js` | Falta e pênalti com a câmera atrás de quem bate: alvo, força, efeito e canto do goleiro |
 | `olhos.js` | Câmeras de dentro do campo: pelos olhos do jogador ou atrás dele, com o direcional, as marcas e as setas dessas câmeras |
 | `controle.js`, `inteira.js` | Controle de videogame, com vibração, e tela cheia nas partidas, sem deixar a tela do aparelho apagar |
+| `tv3.js` | Câmera da TV em 3D: a grua da apresentação, a cabine, a festa do gol, o replay, o cartão e a partida da tela inicial |
 | `palco.js`, `visao.js`, `corpo3.js` | Imagem em 3D: a tela por cima do campo, o estádio com a torcida e a luz, e o corpo dos jogadores |
 | `comemora.js` | Comemorações de gol e quem ficou conhecido por cada uma |
 | `corpo.js` | Desenho dos jogadores: corpo, movimentos, uniforme e cabelo |

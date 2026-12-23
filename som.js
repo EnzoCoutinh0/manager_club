@@ -11,6 +11,7 @@ const dados=()=>D||(D=fetch('sons.json').then(r=>{ if (!r.ok) throw new Error('s
 // há serviço de hospedagem que põe uma etiqueta ID3 na frente do mp3; as posições de sons.json contam a partir do primeiro som
 const semEtiqueta=b=>{ const u=new Uint8Array(b,0,Math.min(10,b.byteLength)); return u[0]===73&&u[1]===68&&u[2]===51?b.slice(10+(u[6]<<21|u[7]<<14|u[8]<<7|u[9])+(u[5]&16?10:0)):b; };
 function pacote(n){ if (!pac.has(n)) pac.set(n,fetch(`som/${n}.mp3`).then(r=>{ if (!r.ok) throw new Error(n+' '+r.status); return r.arrayBuffer(); }).then(semEtiqueta).catch(e=>{ pac.delete(n); throw e; })); return pac.get(n); }
+const larga=n=>pac.delete(n);
 // cada trecho é um mp3 inteiro dentro do pacote: [pacote, início, bytes, início e fim do laço]
 function trecho(id){ if (!buf.has(id)) buf.set(id,(async()=>{ if (typeof id==='object') return A.decodeAudioData(id.b.slice(0)); const d=await dados(), [n,ini,tam]=d.t[id], b=await pacote(d.p[n]); return A.decodeAudioData(b.slice(ini,ini+tam)); })().catch(e=>{ buf.delete(id); throw e; })); return buf.get(id); }
 
@@ -110,5 +111,5 @@ async function festejar(ci,jeito='festa'){ if (mudo||!(ci>=0)||jogo&&!jogo.saind
 function pararFesta(){ const f=festaV; if (!f) return; festaV=null; clearTimeout(f.r); if (A) f.v.forEach(v=>v.calar(.9)); setTimeout(descansa,1800); }
 // confere se o navegador consegue abrir um arquivo e devolve a duração em segundos
 async function testar(b){ mesa(); try{ return (await A.decodeAudioData(b.slice(0))).duration; }catch{ return 0; } }
-return {canal,sinal,fala,baixa,pedaco,pacote,descansa:()=>descansa(),get calado(){ return mudo; },festejar,pararFesta,get festa(){ return festaV; },trovao,abrir,preparar,ev,clima,pausar,fechar,encerrar,testar,previa,pararPrevia,acorda,mudo:emudecer,dados,doClube:async ci=>(await dados()).clube[MC.G?.C[ci]?.b??ci]||null,set meus(f){ meus=f; },get aberto(){ return !!jogo; },get mesa(){ return A&&{A,bus,jogo}; }};
+return {canal,sinal,fala,baixa,pedaco,pacote,larga,descansa:()=>descansa(),get calado(){ return mudo; },festejar,pararFesta,get festa(){ return festaV; },trovao,abrir,preparar,ev,clima,pausar,fechar,encerrar,testar,previa,pararPrevia,acorda,mudo:emudecer,dados,doClube:async ci=>(await dados()).clube[MC.G?.C[ci]?.b??ci]||null,set meus(f){ meus=f; },get aberto(){ return !!jogo; },get mesa(){ return A&&{A,bus,jogo}; }};
 })();
