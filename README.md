@@ -131,6 +131,7 @@ Depois abra `http://localhost:8000`. O servidor só precisa do [Node](https://no
 - Partida jogável em 3D ou em pixel art, no teclado ou no celular, com jogadores de corpo inteiro em 48 movimentos, o uniforme real e número.
 - Câmera de TV em 3D, como numa transmissão: a grua desce do alto do estádio na apresentação dos times, a cabine acompanha o jogo, a festa do gol e o cartão são vistos de perto e o replay mostra outros ângulos. As opções trocam o 3D pelo pixel art, e aparelho lento volta para o pixel art sozinho.
 - Entrega da taça em 3D: num pódio no meio do campo o capitão ergue a taça, que depois passa de mão em mão com o nome de cada um na tela, com medalhas, papel picado, fitas, fogos, fotógrafos e o técnico jogado para o alto. São oito desenhos próprios de taça, e um toque troca a câmera. Também vale para o acesso. Aparelho lento ou sem placa de vídeo fica com a cena em pixel art.
+- Capitães de verdade em mais de 1.100 clubes de hoje, em 523 seleções das Copas e nos 50 times da Ultraliga. A faixa com a letra C aparece no braço dos dois times e passa para outro jogador quando o capitão sai.
 - Cada boneco se parece com o jogador: rosto, pele, altura, barba e 22 tipos de cabelo, lidos da foto dele. Quem mudou de visual aparece como era naquela Copa ou naquele time. A foto de quem você controla fica no canto da tela.
 - Câmera com três distâncias: perto, normal ou longe. O replay do gol e a comemoração são vistos de perto.
 - 36 comemorações de gol, do soco no ar de Pelé à dança de Vinícius Júnior, cada uma com quem ficou conhecido por ela. Dá para trocar a de qualquer jogador na ficha dele.
@@ -195,6 +196,8 @@ Dois no mesmo teclado:
 ## De onde vêm os jogadores
 
 Os elencos foram montados com as páginas dos clubes e dos jogadores na Wikipédia em seis línguas e com a Wikidata. Nome, país, posição, nascimento, clube e empréstimo são reais sempre que a fonte informa.
+
+O capitão de cada clube vem da página da liga dele na Wikipédia em inglês, e o de cada seleção, das páginas de convocados das Copas. Clube sem capitão na fonte entrega a faixa ao jogador com mais liderança.
 
 Estes dados são do jogo, não da vida real:
 

@@ -14,7 +14,7 @@ function mundo(u,M){
   let k=0; u.t.forEach((t,c)=>{ for (let i=0;i<t[12];i++) J.push(linha(u.j[k++],c)); }); u.l.forEach(j=>J.push(linha(j,-1)));
   const m={paises,conf,ligas:[[NOME,UL,1]],clubes:u.t.map(t=>[t[0]+' '+t[1],0,M.clubes[t[2]][2],M.clubes[t[2]][3]]),reais:null,ultra:1,T:u.t,F:u.j.concat(u.l),O:u.o,H:u.h||[],
     pc:u.t.map(t=>cp[t[3]]),base:u.t.map(t=>[M.clubes[t[2]][0],paises[M.ligas[M.clubes[t[2]][1]][1]]])};
-  return [m,J,u.t.map(t=>[t[5],t[6],t[7],t[8]])];
+  let o=0; return [m,J,u.t.map(t=>{ const cp=t[14]!=null?u.j[o+t[14]][0]:0; o+=t[12]; return [t[5],t[6],t[7],t[8],cp]; })];
 }
 // o que cada clube e jogador tem a mais neste mundo: país, clube de hoje (escudo e sons), uniforme do ano, foto, camisa e origem
 const SIGLA={'Real Madrid':'RMA','Manchester City':'MCI','Manchester United':'MUN','São Paulo':'SAO','Borussia Dortmund':'BVB','Atlético Nacional':'ANA','Atlético-MG':'CAM','Grêmio':'GRE','Peñarol':'PEN','Inter':'IMI'};

@@ -12,7 +12,7 @@ function tirar(f,i,com){ const g=G(), d=D(), c=g.C[i], r=forca(c), copa=f==='c',
   const js=l.map(p=>({n:p.n,na:d.paises[p.na],p:p.p.slice(),o:p.o,pt:p.pt,ft:p.ft,id:g.ano-p.by,bo:p.bo??p.by,pe:x.GR.pers(p),
     ...(p.fc!=null?{fc:p.fc}:{}),...(p.tn!=null?{tn:p.tn}:{}),...(num?{nu:num[p.i]}:p.nu?{nu:p.nu}:{}),...(p.cb?{cb:p.cb}:{}),...(f==='h'?p.y?{y:p.y}:{fj:p.fj??p.i}:{pi:p.pi??-1,...(p.oa?{ui:p.i,...(p.nr?{nr:p.nr}:{})}:{})})}));
   const s=copa?x.MU.palco(g.a):null;
-  return {f,i,a:copa?g.a:f==='u'?c.era:0,rep:r.f,pais:copa?c.nac:d.paises[x.paisC(c)],js,tec:copa?c.tec:{n:x.tecDe(i)},xt:copa?s:[x.estadio(c),x.lugares(c)],
+  const cd=x.capDono(c); return {f,i,a:copa?g.a:f==='u'?c.era:0,rep:r.f,cp:cd==null?-1:l.findIndex(p=>p.i===cd),pais:copa?c.nac:d.paises[x.paisC(c)],js,tec:copa?c.tec:{n:x.tecDe(i)},xt:copa?s:[x.estadio(c),x.lugares(c)],
     c:{n:copa?c.n+' '+g.a:c.n,k:c.k.slice(),fm:c.fm,...(copa?{sg:c.sg,nac:c.nac,nb:c.n,uk:c.uk,ka:g.a,sgl:c.sg+String(g.a).slice(2)}:{b:c.b??c.i,...(c.es?{es:c.es,sgl:c.sgl,ge:c.ge}:{}),...(c.kz?{kz:c.kz}:{}),...(f==='u'?{nb:c.nb,era:c.era,sgl:c.sgl,...(c.ks!=null?{ks:c.ks}:{}),...(c.ku?{ku:c.ku}:{})}:{})})}}; }
 
 // o seu clube numa carreira aberta: a escalação, o esquema e o uniforme são os da temporada dela. Os onze primeiros da ficha são os titulares, na ordem do esquema
@@ -23,7 +23,7 @@ function daCarreira(ano,com){ const g=G(); if (!g.eu||g.livre||!g.C[g.eu.c]) ret
 const pais=cod=>{ const l=D().paises; let k=l.indexOf(cod); if (k<0) k=l.push(cod)-1; return k; };
 // fs: as fichas de quem joga em casa e de fora. eu: o lado que você dirige
 function montar(fs,o={}){ const g={modo:'amistoso',v:1,ano:ANO,sem:ri(46),fase:0,dia:0,P:[],C:[],L:[],cups:[],msgs:[],nid:1,not:[],hist:[],rec:[],trans:[],inj:new Set(),vis:{},tb:{},tr:{int:1,pl:0,esp:[],foco:{},pos:{}},tcs:{},livre:0}; x.G=g;
-  fs.forEach((f,ci)=>{ const c={...f.c,i:ci,l:0,e:[],p:pais(f.pais),t:[0,0,0,0,0,0],xt:f.xt,fd:f.f,kt:o.kt?.[ci]||0}; g.C.push(c); for (const j of f.js){ const {id,...p}=j; Object.assign(p,{i:g.P.length,p:j.p.slice(),na:pais(j.na),by:ANO-id,c:ci,ce:ANO+3,par:-1,g:0,as:0,j:0,en:100,mo:72,am:0,le:0,su:0}); g.P.push(p); c.e.push(p.i); } g.tcs[ci]=f.tec?.n||''; });
+  fs.forEach((f,ci)=>{ const c={...f.c,i:ci,l:0,e:[],p:pais(f.pais),t:[0,0,0,0,0,0],xt:f.xt,fd:f.f,kt:o.kt?.[ci]||0}; g.C.push(c); for (const j of f.js){ const {id,...p}=j; Object.assign(p,{i:g.P.length,p:j.p.slice(),na:pais(j.na),by:ANO-id,c:ci,ce:ANO+3,par:-1,g:0,as:0,j:0,en:100,mo:72,am:0,le:0,su:0}); g.P.push(p); c.e.push(p.i); } c.cp=c.e[f.cp]??null; g.tcs[ci]=f.tec?.n||''; });
   g.L.push({i:0,n:'Partida rápida',p:g.C[0].p,d:1,c:[0,1],fx:[],sm:{},res:[]}); g.C.forEach(c=>{ c.rep=forca(c).f; }); return dirigir(o.eu||0,o.fm); }
 // forças iguais: os dois elencos sobem ou descem até a média dos dois
 const igualar=l=>{ const m=(l[0].rep+l[1].rep)/2; return l.map(f=>({...f,js:f.js.map(p=>({...p,o:Math.max(30,Math.min(99,p.o+m-f.rep))}))})); };

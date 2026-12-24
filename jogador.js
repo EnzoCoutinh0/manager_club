@@ -48,7 +48,7 @@ function xi(c){ const e=escalacao(c); if (e.st!=='tit') return e.base; const l=e
 // M.jog: p craque, st como começa, ent minuto em que o técnico pensa em chamar (99: não pensa), ini e fim em campo, min minutos jogados
 function prepara(M){ const g=G(), j=g.jg, p=eu(), c=clube(), e=escalacao(c); M.eu=M.t[0].c===c.i?0:1; const t=M.t[M.eu], d=e.d; t.en[p.i]=p.en??100; if (e.st==='banco'&&!t.bc.includes(p.i)) t.bc=t.bc.slice(0,-1).concat(p.i); if (e.st==='fora') t.bc=t.bc.filter(i=>i!==p.i);
   const ch=d>-3?.97:d>-6?.88:d>-9?.7:.45; M.jog={p:p.i,st:e.st,gru:j.gru,ob:pedidos(e.st),ent:e.st!=='banco'?0:R()<ch?pick(d>-3?[46,53,57,61,65]:d>-6?[58,62,67,71,76]:[66,71,76,80,84]):99,ini:e.st==='tit'?0:null,fim:null,min:0};
-  if (j.cap) t.cap=p.i; const a=x.atributos(p), melhor=k=>Math.max(...t.xi.filter(i=>i>=0&&i!==p.i).map(i=>x.BATE[k](x.atributos(P(i))))); if (j.conf>=58) for (const k of ['pen','fal','esc']) if (x.BATE[k](a)>=melhor(k)-(j.cap?6:3)) t.bat[k]=p.i; }
+  const a=x.atributos(p), melhor=k=>Math.max(...t.xi.filter(i=>i>=0&&i!==p.i).map(i=>x.BATE[k](x.atributos(P(i))))); if (j.conf>=58) for (const k of ['pen','fal','esc']) if (x.BATE[k](a)>=melhor(k)-(j.cap?6:3)) t.bat[k]=p.i; }
 // o que o técnico pede na partida: a nota, a participação e, para quem joga em campo, um número de lances. Sai do dia, para a
 // tela de antes do jogo e a partida mostrarem o mesmo
 function pedidos(st,dia=diaAbs()){ const p=eu(), q=p.p[0], s=SETOR[q], h=hash(p.n+'p'+dia), b=st==='banco', l=[['nt',b?6.5:[6.6,6.7,6.8,7,7.2][G().jg.papel]]]; l.push([s===3||q===8?'ga':s===1?'sg':h%2?'ga':'nd',1]); l.push(s===1?['d',b?1+h%2:2+(h>>2)%3]:s===2?['p',b?4+h%3:8+(h>>2)%7]:['s',b?1:1+(h>>2)%3]); return l; }
