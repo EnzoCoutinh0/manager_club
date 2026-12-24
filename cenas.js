@@ -75,7 +75,7 @@ function cabe(t,w,...zs){ for (const z of zs){ const m=letra(t,z); if (m.w<=w) r
 const desenhoSvg=(s,w,h)=>'data:image/svg+xml,'+encodeURIComponent(s.replace('<svg',`<svg xmlns="http://www.w3.org/2000/svg"`).replace(/ width="[^"]*"/,` width="${w}"`).replace(/ height="[^"]*"/,` height="${h}"`));
 // ---------- festa do título ----------
 // d: {c (clube), nome (torneio), ano, taca (svg), xi, fora, cap, tec (aparência), acesso}
-const FESTA={ som:'festa', parado:3.4, toque(S){ const f=S.t%7.6; if (S.d.acesso){ S.fg=0; return; } if (f>1.6||S.t>7.6){ S.t+=f<1.3?1.3-f:7.6-f+1.3; S.ult=-1; } },
+const FESTA={ som:'festa', tres:1, parado:3.4, toque(S){ const f=S.t%7.6; if (S.d.acesso){ S.fg=0; return; } if (f>1.6||S.t>7.6){ S.t+=f<1.3?1.3-f:7.6-f+1.3; S.ult=-1; } },
   tamanho:(w,vh)=>{ const pz=w<620?2:cl(round(w/430),2,6), W=ceil(w/pz); return {pz,W,H:round(w<620?min(vh*.56,430)/pz:cl(min(vh*.68,w*.46)/pz,140,214))}; },
   prep(S){ const {W,H,d}=S, r=sorte(77), k=S.kit=UNI.kit(d.c,u.anoK(),0), kg=UNI.goleiro(d.c,u.anoK(),k.a), A=rgb(k.a), Bc=rgb(k.b), larga=S.larga=W>=300; S.cores=[A,Bc,[250,206,60],[250,250,246]]; if (claro(A)<44) S.cores[0]=vz([70,70,78],1);
     const K=S.K=round(min(H*.265,W*.245)), ys=S.ys=round(H*(larga?.815:.81)), y0=S.y0=round(H*(larga?.27:.34)), y1=S.y1=ys-round(K*.2); S.luz=[-.2,-.7,.68]; S.maxCaido=W*1.2|0; S.caido=[];
@@ -220,9 +220,9 @@ const TIPOS={festa:FESTA,apres:APRES,chegada:CHEGADA,coletiva:COLETIVA,vest:VEST
 
 // ---------- ligar e desligar ----------
 function monta(cv){ const id=cv.dataset.cn, x=guardadas.get(id); if (!x) return; const C=TIPOS[x.tipo], w=max(200,cv.parentElement.clientWidth), z=C.tamanho(w,innerHeight); if (x.S?.W===z.W&&x.S.H===z.H&&x.S.cv===cv) return; cv.width=z.W; cv.height=z.H; cv.style.aspectRatio=z.W+'/'+z.H; const g=cv.getContext('2d'), im=g.createImageData(z.W,z.H);
-  const S={br:new Map(),cv,g,im,W:z.W,H:z.H,U:z.pz>3?1:1,pz:z.pz,d:x.d,C,b:null,tx:new Map(),sp:new Map(),part:[],caido:[],maxCaido:0,flash:[],t:x.S?.t||x.ini||0,tom:[1,1,1],luz:[-.42,-.62,.66]}; x.S=S; C.prep(S); S.tela=S.b=new Uint32Array(im.data.buffer); vivas.add(id); S.suja=1; if (C.som&&!x.tocou){ x.tocou=1; u.som?.(C.som,x.d); } }
+  const S={br:new Map(),cv,g,im,W:z.W,H:z.H,U:z.pz>3?1:1,pz:z.pz,d:x.d,C,b:null,tx:new Map(),sp:new Map(),part:[],caido:[],maxCaido:0,flash:[],t:x.S?.t||x.ini||0,tom:[1,1,1],luz:[-.42,-.62,.66]}; x.S=S; C.prep(S); S.tela=S.b=new Uint32Array(im.data.buffer); vivas.add(id); S.suja=1; const canta=()=>u.som?.(C.som,x.d), dela=C.tres&&!x.tres&&typeof TACA3!=='undefined'&&TACA3.abre(cv.parentElement,x.d,canta); x.tres=1; if (C.som&&!x.tocou){ x.tocou=1; if (!dela) canta(); } }
 function pinta(S,dt){ S.b=S.tela; S.C.quadro(S,dt); S.g.putImageData(S.im,0,0); S.suja=0; }
-function passo(agora){ laco=0; if (congelada) return; const par=quieto(); for (const id of [...vivas]){ const x=guardadas.get(id), S=x?.S; if (!S||!S.cv.isConnected){ vivas.delete(id); if (x){ x.S=null; if (x.tocou){ x.tocou=0; if (![...vivas].some(k=>guardadas.get(k)?.tocou)) u.cala?.(); } } continue; } if (par){ if (S.suja){ S.t=S.C.parado; for (let i=0;i<40&&!S.assentou;i++){ S.t=S.C.parado-2+i*.05; S.b=S.tela; S.C.quadro(S,.05); } S.assentou=1; pinta(S,0); } continue; } const dt=min(.1,(agora-(S.ult_??agora))/1000); if (dt<.03&&S.ult_!=null) continue; S.ult_=agora; const r=S.cv.getBoundingClientRect(); if (r.bottom<0||r.top>innerHeight) continue; S.t+=dt; pinta(S,dt); } if (vivas.size) laco=requestAnimationFrame(passo); }
+function passo(agora){ laco=0; if (congelada) return; const par=quieto(); for (const id of [...vivas]){ const x=guardadas.get(id), S=x?.S; if (!S||!S.cv.isConnected){ vivas.delete(id); if (x){ x.S=null; if (x.tocou){ x.tocou=0; if (![...vivas].some(k=>guardadas.get(k)?.tocou)) u.cala?.(); } } continue; } if (par){ if (S.suja){ S.t=S.C.parado; for (let i=0;i<40&&!S.assentou;i++){ S.t=S.C.parado-2+i*.05; S.b=S.tela; S.C.quadro(S,.05); } S.assentou=1; pinta(S,0); } continue; } const dt=min(.1,(agora-(S.ult_??agora))/1000); if (dt<.03&&S.ult_!=null) continue; S.ult_=agora; const r=S.cv.getBoundingClientRect(); if (r.bottom<0||r.top>innerHeight) continue; S.t+=dt; if (S.C.tres&&typeof TACA3!=='undefined'&&TACA3.dentro(S.cv.parentElement)){ if (TACA3.on) continue; S.t=min(S.t,1.2); } pinta(S,dt); } if (vivas.size) laco=requestAnimationFrame(passo); }
 function ligar(){ document.querySelectorAll('canvas[data-cn]').forEach(monta); if (vivas.size&&!laco) laco=requestAnimationFrame(passo); }
 // devolve o quadro pronto para entrar na página; começa sozinho quando ela é montada, agora ou depois
 function tela(tipo,d,rotulo=''){ const id='c'+ ++seq, ant=[...vivas].map(k=>guardadas.get(k)).find(x=>x?.tipo===tipo&&x.d.c===d.c&&x.d.p===d.p&&x.S), ini=ant&&tipo!=='festa'?ant.S.t:0; for (const k of guardadas.keys()) if (guardadas.size>9&&!vivas.has(k)) guardadas.delete(k); guardadas.set(id,{tipo,d,ini}); return `<div class="cn cn-${tipo}"><canvas data-cn="${id}" role="img" aria-label="${rotulo}"></canvas>${TIPOS[tipo].som?u.botSom?.()||'':''}</div>`; }
@@ -233,6 +233,8 @@ function muda(tipo,d){ for (const id of vivas){ const x=guardadas.get(id); if (x
 // a pessoa ligou o som com a cena na tela
 function toca(){ for (const id of vivas){ const x=guardadas.get(id); if (x?.S?.C.som) u.som?.(x.S.C.som,x.d,1); } }
 return {usar:o=>{ u=o; },toca,muda,tela,ligar,guardadas,TIPOS,POSES,
+  // para a festa em três dimensões, de taca3.js
+  gente:{jogador,tecnico,tecido,desenho:desenhoSvg,look:p=>u.look(p),anoK:()=>u.anoK(),escudo:c=>u.escudo(c)},
   // para os testes: para o relógio e pinta a cena num instante exato
   congela:v=>{ congelada=!!v; if (!v) ligar(); },
   em:(id,t,passos=0)=>{ const S=guardadas.get(id)?.S; if (!S) return false; if (passos){ S.b=S.tela; for (let i=passos;i>0;i--){ S.t=t-i*.04; S.C.quadro(S,.04); } } S.t=t; pinta(S,.001); return true; }};
