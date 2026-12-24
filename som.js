@@ -99,7 +99,7 @@ async function mistura({d,p,s,casa,neutro,id,bt,sons,toques,seg,gol,festa,fala=[
 function trovao(){ if (!A||!jogo||mudo||parado||A.state!=='running') return; const n=A.sampleRate*3.2|0, b=A.createBuffer(1,n,A.sampleRate), x=b.getChannelData(0); let v=0; for (let i=0;i<n;i++){ const t=i/A.sampleRate; v=v*.985+(Math.random()*2-1)*.13; x[i]=v*(Math.exp(-t*1.3)*(.6+.4*Math.sin(t*9+Math.sin(t*4)*2))+Math.exp(-t*14)*.9); } const f=A.createBiquadFilter(); f.type='lowpass'; f.frequency.value=420; f.connect(bus.torcida); voz(b,f,{g:1.5,quando:A.currentTime+entre(.3,1.4),sai:.6}); }
 
 // sinais curtos do treino de habilidades, feitos na hora: acerto, acerto dos bons, erro, contagem e medalha
-const TONS={ok:[[880,0,.1],[1318,.07,.18]],top:[[880,0,.09],[1175,.07,.09],[1568,.14,.26]],no:[[185,0,.2]],conta:[[659,0,.09]],vai:[[988,0,.3]],med:[[784,0,.14],[988,.12,.14],[1175,.24,.14],[1568,.36,.5]]};
+const TONS={bola:[[1180,0,.045],[790,.05,.06]],abre:[[392,0,.06],[587,.045,.1]],nosso:[[523,0,.13],[659,.1,.13],[784,.2,.3]],ok:[[880,0,.1],[1318,.07,.18]],top:[[880,0,.09],[1175,.07,.09],[1568,.14,.26]],no:[[185,0,.2]],conta:[[659,0,.09]],vai:[[988,0,.3]],med:[[784,0,.14],[988,.12,.14],[1175,.24,.14],[1568,.36,.5]]};
 function sinal(k){ const {A,bus}=canal(); if (mudo||A.state!=='running') return; for (const [f,q,d] of TONS[k]||[]){ const o=A.createOscillator(), g=A.createGain(), t=A.currentTime+q; o.type=k==='no'?'sine':'triangle'; o.frequency.value=f; g.gain.setValueAtTime(0,t); g.gain.linearRampToValueAtTime(k==='no'?.12:.15,t+.012); g.gain.exponentialRampToValueAtTime(.0008,t+d); o.connect(g).connect(bus.campo); o.start(t); o.stop(t+d+.03); } }
 
 // ---------- acontecimentos ----------
@@ -111,6 +111,7 @@ function ev(k,s=-1,f=1,pan=0){ const j=jogo; if (!j?.d||mudo||parado||A.state!==
   if (k==='gol'){ if (t-j.gol<3) return; j.gol=t; calar(null,.35); j.calado=t+4; j.alvo=1; if (casa){ j.clima=1; volume(.15); um(j.t[s<0?0:s].gol,bus.reac,{g:1.4,sai:2.5}); j.prox=j.neutro&&s===1?[t+30,t+5]:[t+5,t+30]; }
     else { j.clima=.1; volume(.5); um(j.t[0].uh,bus.reac,{g:.35}); um(j.t[1].gol,bus.fora,{g:1.05,sai:2.5}); j.prox=[t+entre(16,24),t+5]; } }
   else if (k==='uh'||k==='trave'){ if (t-j.uh<1.2) return; j.uh=t; if (casa) um(j.t[0].uh,bus.reac,{g:k==='trave'?.85:.5+.4*f}); else { um(j.t[1].uh,bus.fora,{g:1.1}); if (k==='uh'&&Math.random()<.5) um(j.t[0].palmas,bus.reac,{g:.5,quando:t+.5}); } }
+  else if (k==='troca'){ if (casa) um(j.t[0].palmas,bus.reac,{g:.5,sai:1.6}); }
   else if (k==='ole'){ if (f<.8||t-(j.ole||0)<7||t-j.uh<2) return; j.ole=t; if (casa) um(j.t[0].palmas,bus.reac,{g:.42,sai:1.2}); else um(j.t[1].uh,bus.fora,{g:.55}); }
   else if (k==='falta'||k==='cartao'){ if (t-j.vaia<9||Math.random()>(s===1?.55:.4)*(k==='cartao'?1.6:1)) return; j.vaia=t; um(j.t[0].vaia,bus.reac,{g:k==='cartao'?.9:.6,sai:1.5}); }
   // a decisão do VAR: s é quem perdeu o gol ou, em festa, quem ganhou o lance

@@ -29,6 +29,7 @@ Depois abra `http://localhost:8000`. O servidor só precisa do [Node](https://no
 - Torneios continentais com o formato e, na primeira temporada, os participantes reais: Liga dos Campeões, Liga Europa e Liga Conferência com fase de liga de 36 clubes, Libertadores e Sul-Americana com prévia, grupos e mata-mata em ida e volta, e as copas da Concacaf, da América Central, do Caribe, da África, da Ásia e da Oceania.
 - A tabela da liga mostra durante o ano quem está indo para cada torneio continental e quem começa na fase prévia. As vagas de cada país saem da força dele no começo da temporada, e os campeões das copas entram na conta.
 - Cada clube joga no esquema que combina com o elenco dele, entre oito formações.
+- Sorteio das copas em uma cerimônia: o globo de vidro, as bolinhas de cada pote e o papel com o nome que vai para o grupo. Mostra os grupos, os oito adversários da fase de liga, o mata-mata, a Copa de 2030 e o campeonato entre amigos, e depois diz se o seu grupo é dos mais fortes.
 - Recopa, Supercopa da UEFA, supercopas nacionais, Copa Intercontinental todo ano e Mundial de Clubes com 32 times em 2029 e 2033.
 - Prorrogação e pênaltis, chave do mata-mata, artilheiros e galeria de campeões de cada copa.
 
@@ -154,6 +155,7 @@ Depois abra `http://localhost:8000`. O servidor só precisa do [Node](https://no
 - Jogadores em 3D com ombro, cotovelo, cintura e joelho que dobram sem emenda, queixo, nariz e nuca, 22 cortes de cabelo com volume, o escudo do clube no peito e o nome e o número nas costas. O técnico e a imprensa vestem terno, colete, jaqueta, moletom, agasalho, polo ou sobretudo, com gravata, cachecol, crachá e boné.
 - Câmera de TV em 3D, como numa transmissão: a grua desce do alto do estádio na apresentação dos times, a cabine acompanha o jogo, a festa do gol e o cartão são vistos de perto e o replay mostra outros ângulos. As opções trocam o 3D pelo pixel art, e aparelho lento volta para o pixel art sozinho.
 - Times perfilados em 3D antes de clássico, final, jogo de seleção e da estreia do treinador: os dois times em fila ao lado da arbitragem, a câmera passando de rosto em rosto com o nome dos craques, a mão no peito ou o abraço na hora do hino e os capitães no cara ou coroa. Um toque pula e as opções desligam.
+- Substituição como na TV: a placa do quarto árbitro com os dois números, o cumprimento na linha e o nome de quem sai e de quem entra. Quem você escolhe no menu entra quando a bola para.
 - Entrega da taça em 3D: num pódio no meio do campo o capitão ergue a taça, que depois passa de mão em mão com o nome de cada um na tela, com medalhas, papel picado, fitas, fogos, fotógrafos e o técnico jogado para o alto. São oito desenhos próprios de taça, e um toque troca a câmera. Também vale para o acesso. Aparelho lento ou sem placa de vídeo fica com a cena em pixel art.
 - Chegada ao clube em 3D: o reforço entra em campo entre os fotógrafos com o nome e o número nas costas, faz embaixadinhas, chuta a bola para a torcida, ergue o cachecol do clube e mostra a camisa ao lado do técnico. Trocar o número muda a camisa na hora. O treinador novo também é recebido, pela torcida e pelo elenco. Um toque passa para a próxima câmera.
 - Capitães de verdade em mais de 1.100 clubes de hoje, em 523 seleções das Copas e nos 50 times da Ultraliga. A faixa com a letra C aparece no braço dos dois times e passa para outro jogador quando o capitão sai.
@@ -172,6 +174,7 @@ Depois abra `http://localhost:8000`. O servidor só precisa do [Node](https://no
 - Falta para o gol e pênalti em 3D, com a câmera atrás de quem bate: estádio, torcida, barreira e goleiro de perto. Você move o alvo no gol, segura para dar força e puxa para o lado para o efeito. Na hora de defender, escolhe para onde o goleiro pula. Na pausa dá para voltar à câmera da TV.
 - Câmera de primeira pessoa: jogue a partida pelos olhos do jogador que você controla, ou logo atrás dele, no estádio em 3D. A troca é pela tecla V, pelo botão do olho ou pelo menu de pausa. Quando a bola vai para um companheiro, a câmera voa até ele. As marcas no campo mostram quem vai receber o passe, onde a bola cai e a mira do chute, e as setas na borda dizem para que lado estão a bola e o gol. Vale na carreira, na carreira de jogador, no treino de habilidades e contra um amigo pela internet.
 - Controle de videogame com vibração, mouse para olhar em volta na primeira pessoa e tela cheia nas partidas, pelo menu de pausa ou de configurações.
+- Todos os menus funcionam sem mouse: com o direcional do controle, com lista e teclado na tela, ou com as setas do teclado.
 - Na falta, a bola faz curva por cima da barreira ou passa por baixo dela. O goleiro sai no pé de quem chega na frente dele.
 - O goleiro é seu quando está com a bola na mão, e o time joga sozinho se você parar de mexer.
 - Batedores de falta, pênalti e escanteio, trocas programadas por minuto, notas, melhor em campo e replay dos gols.
@@ -206,6 +209,8 @@ Depois abra `http://localhost:8000`. O servidor só precisa do [Node](https://no
 Na primeira pessoa e atrás do jogador, W vai para onde a câmera olha, A e D viram e S dá meia-volta. Um clique no campo liga o mouse: mexer nele vira a cabeça, o botão esquerdo chuta (segure para dar força), o direito passa e Esc pausa. No celular, arraste a tela para olhar em volta.
 
 Também dá para jogar com controle de videogame, por fio ou Bluetooth. Aperte um botão dele durante a partida e ele já vale: A passa, B chuta, X cruza, Y enfia, LB dribla ou troca de jogador, RT corre, o direcional direito dribla ou vira a cabeça, View troca a câmera e Menu pausa. Nos controles de PlayStation, os botões das mesmas posições. No jogo de dois, cada um pode ter o seu.
+
+Nos menus, o direcional anda de botão em botão, A escolhe, B volta, LB e RB trocam de aba, o direcional direito rola a página e Menu avança os dias. No teclado, as setas andam, Enter escolhe, Esc volta, e Q e E trocam de aba.
 
 Na falta para o gol e no pênalti, W A S D ou o mouse movem o alvo. Segure K para dar força e, sem soltar, puxe A ou D para o efeito. Para o seu goleiro pular, A é a esquerda, D a direita e S o meio. Com a bola na mão do goleiro, aponte: J passa e K lança longe. No celular, os botões aparecem na tela.
 
@@ -283,6 +288,9 @@ Este repositório só tem código e dados livres. Ficam de fora os escudos dos c
 | `mesa3.js` | Sala de negociação em 3D: a mesa, as pessoas, os gestos, a assinatura e as câmeras |
 | `chega3.js` | Chegada do reforço e do treinador em 3D: a entrada, as embaixadinhas, o cachecol, a camisa e as câmeras |
 | `fila3.js` | Times perfilados antes do jogo em 3D: a fila, os gestos, o cara ou coroa, a câmera e os nomes |
+| `troca3.js` | Cena da substituição em 3D: a placa do quarto árbitro e o cumprimento na linha |
+| `sorteio.js` | Cerimônia do sorteio: o globo de vidro, as bolinhas e o quadro dos grupos ou confrontos |
+| `navega.js` | Menus sem mouse, com o controle de videogame ou as setas do teclado |
 | `palco.js`, `visao.js`, `corpo3.js` | Imagem em 3D: a tela por cima do campo, o estádio com a torcida e a luz, e o corpo dos jogadores |
 | `cinema.js` | Câmera de cinema das cenas de perto: foco e desfoque, sombra do corpo nele mesmo, fios de grama e brilho das luzes |
 | `comemora.js` | Comemorações de gol e quem ficou conhecido por cada uma |
