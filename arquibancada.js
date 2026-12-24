@@ -76,6 +76,29 @@ p+|c|Precisava ir para os pênaltis? Alguém pense no meu coração.
 p+|h|Não tenho mais unha para o próximo jogo.
 p+|f|Na última cobrança só eu fiquei de olho aberto lá em casa.
 p+||Passamos do jeito mais sofrido, como sempre.
+w-|o|Não valeu, mas foi bonito. {j} vai fazer outro no próximo.
+w-|c|Anulado pelo VAR! Queria ver essa linha traçada do outro lado.
+w-|n|Gol anulado não entra na conta, mas a chance foi criada.
+w-|s|No meu tempo o gol de {j} valia e ninguém discutia.
+w-|h|Comemorei, abracei um desconhecido e tive que devolver o abraço.
+w-|f|Meu filho perguntou por que o gol sumiu do placar.
+w-||Gritei gol duas vezes hoje. Só uma foi de verdade.
+w+|o|A linha não mente! Obrigado, VAR.
+w+|c|Fomos salvos pelo VAR. Essa defesa dormiu de novo.
+w+|n|Um gol a menos contra a gente. A tabela agradece.
+w+|s|Antes quem salvava era o bandeirinha. Hoje é a linha.
+w+|h|Nunca torci tanto por um desenho na televisão.
+w+|f|Aqui em casa todo mundo prendeu a respiração junto com o juiz.
+w+||O VAR chamou e eu voltei a respirar.
+wq|o|Pênalti pelo VAR! O árbitro fez certo em rever.
+wq|c|Sem o monitor ninguém marcava esse pênalti. Nem o juiz.
+wq|h|O juiz foi até o monitor e eu fui junto, em pensamento.
+wq||Dois minutos de espera que pareceram meia hora.
+wr|o|O VAR marcou, faz parte. Bola para a frente.
+wr|c|O juiz foi ao monitor e eu já sabia: vinha coisa contra a gente.
+wr|s|Antes a gente reclamava de um juiz. Agora é de uma sala inteira.
+wr|h|Quero conhecer quem escolhe essas câmeras.
+wr||Revisão demorada quase nunca é notícia boa.
 m+|o|Passamos de fase! Agora pode sonhar com a taça.
 m+|c|Passou. Na próxima fase não vai ter moleza.
 m+|n|Mais uma fase riscada no caderno.
@@ -275,7 +298,7 @@ function jogo(M,v){ const g=G(), eu=M.eu, gp=M.g[eu], gc=M.g[1-eu], op=C(M.t[1-e
   const ar=Object.entries(q).sort((a,b)=>b[1]-a[1])[0], cr=P(M.craque), meuC=cr&&cr.c===c.i?cr:null, jov=Object.keys(q).map(i=>P(i)).find(p=>p&&idade(p)<=19), ult=g.ult||[], gk=P(M.t[eu].xi[0]); const poe=(s,j,x={})=>ss.push([s,j,x]);
   const ex=l=>typeof CARR==='undefined'?null:P((M.gols||[]).filter(z=>z[0]===l&&z[2]>=0&&CARR.sente(P(z[2]),M.t[1-l].c)).pop()?.[2]), exN=ex(eu), exD=ex(1-eu);
   if (M.jg.k==='pre'){ poe(v>0?'a+':'a-',meuC); return diz([ss[0][0]],{...V,j:meuC?.n},2); }
-  if (v>0&&M.pen) poe('p+'); if (M.cla&&v) poe(v>0?'c+':'c-',meuC); if (M.elim) poe('x'); else if (M.passa&&M.dec!==2&&!M.pen) poe('m+'); if (v>0&&m<0) poe('v2',meuC); if (gp-gc>=3) poe('V',meuC); if (gc-gp>=3) poe('D'); if (exN) poe('l+',exN); if (exD) poe('l-',exD);
+  if (v>0&&M.pen) poe('p+'); if (M.cla&&v) poe(v>0?'c+':'c-',meuC); if (M.elim) poe('x'); else if (M.passa&&M.dec!==2&&!M.pen) poe('m+'); if (v>0&&m<0) poe('v2',meuC); if (gp-gc>=3) poe('V',meuC); if (gc-gp>=3) poe('D'); if (exN) poe('l+',exN); if (exD) poe('l-',exD); for (const [q,l,,id] of (M.vl||[]).slice(-2)){ const n=l===eu; if (q==='gol') poe(n?'w-':'w+',n?P(id):null); else if (q==='penv') poe(n?'wq':'wr'); else if (n&&(q==='pen'||q==='ver')) poe('wr'); }
   if (ar&&ar[1]>=3) poe('3',P(ar[0])); else if (ar&&ar[1]===2&&v>=0) poe('2',P(ar[0])); if (jov&&v>=0) poe('y',jov,{a:idade(jov)}); if (!gc&&v>=0&&gk&&(M.nt?.[gk.i]||0)>=7.6) poe('k',gk);
   let sv=0, sj=0; for (let i=ult.length-1;i>=0&&ult[i]>0;i--) sv++; for (let i=ult.length-1;i>=0&&ult[i]<=0;i--) sj++; if (sv>=4&&R()<.6) poe('s+',null,{n:Math.max(sv,g.an?.vit||0)}); if (sj>=4&&R()<.7) poe('s-',null,{n:sj}); if (v>0&&gp===1&&!gc) poe('1',meuC); if (!v&&!gp) poe('0'); if (!v&&!M.jg.neutro) poe(eu?'ef':'ec'); if (gp-gc===-1&&!M.elim) poe('d1',meuC); poe(v>0?'v':v?'d':'e',meuC||P(M.t[eu].xi[10]));
   const jg=t[1]+t[2]+t[3]+(M.jg.k?0:1), pt=t[0]+(M.jg.k?0:v>0?3:v?0:1); let n=0; const max=ss.length>2||M.dec===2?3:2; for (const [s,j,x] of ss) if (n<max) n+=diz([s],{...V,...x,j:j?.n,pt,jg},1); if (n<2) diz([v>0?'v':v?'d':'e'],{...V,j:meuC?.n,pt,jg},2-n); }

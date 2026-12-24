@@ -59,6 +59,11 @@ const POSE={
  festa:q=>B({alt:.9+.02*sin(q*4*PI),b:[[2.7+.25*sin(q*4*PI),.25,.5,0],[2.7-.25*sin(q*4*PI),.25,.5,0]],p:[[.05,.16,.1],[-.03,.16,.06]]}),
  apito:()=>B({b:[[1.15,.1,2.2,.55],[.08,.14,.3,.1]]}),
  cartao:()=>B({b:[[2.95,.06,.05,0],[.1,.2,.3,.1]]}),
+ // árbitro na revisão do VAR: mão no ouvido e a outra pedindo calma, a tela desenhada no ar com as duas mãos, de olho no monitor e os braços que cortam o ar para anular
+ ouvido:q=>B({alt:.9,inc:.04,p:[[.05,.13,.06],[-.03,.13,.05]],b:[[1.36,.98,2.62,.6],[1.3+.05*sin(q*2*PI),.24,.34,0]],c:[.06,.14*sin(q*2*PI)]}),
+ telaVar:q=>chaves([[0,B({b:[[2.02,-.1,.3,.05],[2.02,-.1,.3,.05]],c:[-.08,0]})],[.3,B({b:[[2.0,.4,.16,0],[2.0,.4,.16,0]],c:[-.06,0]})],[.58,B({b:[[1.2,.4,.16,0],[1.2,.4,.16,0]],c:[0,0]})],[.86,B({b:[[1.2,-.1,.3,.05],[1.2,-.1,.3,.05]],c:[.05,0]})],[1,B({b:[[1.2,-.1,.3,.05],[1.2,-.1,.3,.05]],c:[.05,0]})]],q),
+ monitor:q=>B({alt:.87,inc:.34,p:[[.32,.15,.3],[.06,.15,.3]],b:[[-.2,.62,1.3,1.05],[1.0,.3,.75,.1]],c:[.1+.05*sin(q*2*PI),.08*sin(q*4*PI)]}),
+ corta:q=>{ const k=.5-.5*cos(q*4*PI); return B({alt:.89,inc:.06,b:[[.95,-.42+1.25*k,.3,0],[1.05,-.42+1.25*k,.3,0]]}); },
  bandAlta:()=>B({b:[[3.0,.05,.02,0],[.08,.14,.3,.1]]}), bandFrente:()=>B({b:[[1.5,.05,.02,0],[.08,.14,.3,.1]]}),
  bandCorre:q=>{ const o=correr(q,.45); o.b[0]=[-.15,.2,.1,0]; return o; },
  // comemorações. O primeiro braço é o direito; quem olha de frente vê o direito à esquerda
