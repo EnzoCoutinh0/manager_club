@@ -2,7 +2,7 @@
 // O treinador novo é recebido pela torcida e pelo elenco. Usa o palco de taca3.js e fica por cima da cena desenhada de cenas.js, que vale quando não há placa de vídeo.
 'use strict';
 const CHEGA3=(()=>{
-const {cl}=CAMPO, {B,POSE}=CORPO, {sin,cos,atan,atan2,max,min,abs,sqrt,PI,hypot,floor,ceil}=Math, P3=TACA3.sala, {sorte,mis,suave,cf,entre,onda,X0,Y0,UM}=P3, FRENTE=PI/2, COSTAS=-PI/2;
+const {cl}=CAMPO, {B,POSE}=CORPO, {sin,cos,atan,atan2,max,min,abs,sqrt,PI,hypot,floor,ceil}=Math, P3=TACA3.sala, {sorte,mis,suave,cf,entre,onda,X0,Y0,UM,VISAO,PALCO}=P3, FRENTE=PI/2, COSTAS=-PI/2;
 
 // ---------- movimentos ----------
 const bra=(o,d,e)=>({...o,b:[d||o.b[0],e||o.b[1]]});
@@ -122,6 +122,6 @@ const recursosJa=a=>a.gl?recursos(a):null;
 for (const n in ROTEIRO) TACA3.roteiro(n,{sh:{pano3:PANO},som:.2,arruma:(x,mu)=>arruma(Object.assign(x,{tipo3:n}),mu),monta,desenha,plano,get prova(){ tipo=n; return comeca(n==='apres'?'camisa':'cachecol')+1; },
   // número novo: a camisa muda e a cena vai para a hora em que ele a mostra
   muda(){ const {J,M}=P3; if (!J||tipo!=='apres') return; J.P[0].g=CENAS.gente.jogador(M.S,d.p,M.kit,{luva:0,num:d.num}); M.ano=`CAMISA ${d.num}`; if (G) G.troca=1; P3.t=comeca('camisa')+.35; }});
-return {ROTEIRO,POSES,TOQUES,plano,comeca,bolaEm};
+return {ROTEIRO,POSES,TOQUES,plano,comeca,bolaEm,texCamisa};
 })();
 if (typeof module!=='undefined') module.exports=CHEGA3;

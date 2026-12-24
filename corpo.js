@@ -98,6 +98,8 @@ const POSE={
  deita:q=>B({alt:.15,r:[1.42,0],inc:-.42,p:[[0,.12,.7+.35*sin(q*2*PI)],[.04,.12,.7-.35*sin(q*2*PI)]],b:[[1.25,.35,1.2,.3],[1.25,.35,1.2,.3]],c:[-.72,0]}),
  // colega ao lado de quem marcou: um braço por trás dos ombros e o outro para o alto
  abraco:q=>B({alt:.9+.015*abs(sin(q*2*PI)),lad:-.1,inc:.03,p:[[.05,.12,.08],[-.02,.16,.08]],b:[[2.7+.2*sin(q*2*PI),.28,.3,0],[1.5,1.15,.35,.35]],c:[-.1,.42]}),
+ // gol contra o ex-clube: as mãos abertas pedindo desculpa
+ desculpa:q=>B({alt:.9,inc:.03,b:[[1.32+.09*sin(q*2*PI),.36,1.3,0],[1.32+.09*sin(q*2*PI),.36,1.3,0]],c:[.14,.16*sin(q*2*PI)]}),
  respeito:q=>B({alt:.9,inc:.05,b:[[.95,.3,1.55,.05],[.95,.3,1.55,.05]],c:[.24,.12*sin(q*2*PI)]}),
  agacha:()=>B({alt:.48,inc:.35,p:[[1.35,.2,1.9],[.3,.1,1.75]],b:[[1.1,.1,1.5,.5],[1.1,.1,1.5,.5]]})
 };

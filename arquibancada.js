@@ -242,7 +242,25 @@ tc|f|{t}, as crianças já decoraram o seu nome.
 i+|c|Com esse preço, vou a um jogo sim e outro não.
 i+|f|Ingresso caro para uma família de cinco. Vamos ver pela janela do vizinho.
 i-|f|Com esse preço vai a família toda. Obrigad{oa}, {t}!
-i-|o|Ingresso barato é estádio cheio. É assim que se faz.`.split('\n').map((l,i)=>{ const [s,q,...t]=l.split('|'); return {i,s:s.replace('*',''),l:s.includes('*'),q,t:t.join('|')}; });
+i-|o|Ingresso barato é estádio cheio. É assim que se faz.
+l+|h|Lei do ex não cabe recurso. {j} neles.
+l+|n|Anotei no caderno: {j}, gol contra o ex-clube. É lei.
+l+|c|{j} marcou e nem comemorou. Gritei por ele e por mim.
+l+|f|As crianças perguntaram por que o {j} não comemorou. Expliquei: é respeito.
+l+|s|A lei do ex já valia no meu tempo. O {j} sabe disso.
+l+||{j} contra o ex-clube. Estava escrito.
+l-|h|Lei do ex: o {j} jogou aqui e marcou hoje. Nem o juiz anula.
+l-|c|Quem deixou o {j} ir embora? Está aí a resposta.
+l-|o|O {j} nem comemorou. Ainda gosta da gente.
+l-|n|Gol do {j} contra nós. Uma hora a conta do ex chega.
+l-|s|Vi o {j} jogar aqui. Doeu ver do outro lado.
+l-||Tinha que ser o {j}.
+vt|o|O {j} voltou para casa! Já posso sonhar.
+vt|s|Vi o {j} jogar aqui antes. Que bom ver de novo.
+vt|c|{j} de volta? Tomara que lembre o caminho do gol.
+vt|f|A camisa antiga do {j} ainda está no armário. Vai sair hoje.
+vt|n|{j}, segunda passagem. Abri uma página nova no caderno.
+vt||Bem-vindo de volta, {j}.`.split('\n').map((l,i)=>{ const [s,q,...t]=l.split('|'); return {i,s:s.replace('*',''),l:s.includes('*'),q,t:t.join('|')}; });
 
 // ---------- turma ----------
 function criar(){ const g=G(), c=meu(); if (!c) return; const p=x.D.paises[x.paisC(c)], z=LINGUA[p], l=(NOMES[z]||Array.from({length:14},(_,k)=>[x.nomeDe(x.paisC(c),9000+c.i*17+k,1950+k*4).split(' ')[0],0])).slice(), sd=hash(c.n+g.eu.cl.length), u=new Set(), t=[]; for (let k=0;k<8;k++){ let j=(sd+k*7)%l.length; while (u.has(l[j][0])) j=(j+1)%l.length; u.add(l[j][0]); const y=TIPOS[k%6]; t.push({y,n:l[j][0],m:l[j][1],r:ROT[y][(sd+k)%2],s:sd%997+k*31,v:/^(Seu|Dona|Vó|Vô|Avô|Opa|Papi|Old|Nonna|Abuela)/.test(l[j][0])||y==='s'?1:0}); } g.arq={t,l:[],u:[]}; }
@@ -255,12 +273,13 @@ function diz(ss,v={},n=2){ const g=G(); if (g.livre||x.naCopa()) return 0; garan
 // depois de cada partida: escolhe do que a torcida fala primeiro
 function jogo(M,v){ const g=G(), eu=M.eu, gp=M.g[eu], gc=M.g[1-eu], op=C(M.t[1-eu].c), c=meu(), t=c.t, q={}, ss=[]; const V={or:art(op,'o'),dr:art(op,'do'),t:g.eu.n,g:gp,s:gc,copa:!!M.jg.k}; let s=0,m=0; for (const z of (M.gols||[]).slice().sort((a,b)=>a[1]-b[1])){ s+=z[0]===eu?1:-1; m=Math.min(m,s); if (z[0]===eu) q[z[2]]=(q[z[2]]||0)+1; }
   const ar=Object.entries(q).sort((a,b)=>b[1]-a[1])[0], cr=P(M.craque), meuC=cr&&cr.c===c.i?cr:null, jov=Object.keys(q).map(i=>P(i)).find(p=>p&&idade(p)<=19), ult=g.ult||[], gk=P(M.t[eu].xi[0]); const poe=(s,j,x={})=>ss.push([s,j,x]);
+  const ex=l=>typeof CARR==='undefined'?null:P((M.gols||[]).filter(z=>z[0]===l&&z[2]>=0&&CARR.sente(P(z[2]),M.t[1-l].c)).pop()?.[2]), exN=ex(eu), exD=ex(1-eu);
   if (M.jg.k==='pre'){ poe(v>0?'a+':'a-',meuC); return diz([ss[0][0]],{...V,j:meuC?.n},2); }
-  if (v>0&&M.pen) poe('p+'); if (M.cla&&v) poe(v>0?'c+':'c-',meuC); if (M.elim) poe('x'); else if (M.passa&&M.dec!==2&&!M.pen) poe('m+'); if (v>0&&m<0) poe('v2',meuC); if (gp-gc>=3) poe('V',meuC); if (gc-gp>=3) poe('D');
+  if (v>0&&M.pen) poe('p+'); if (M.cla&&v) poe(v>0?'c+':'c-',meuC); if (M.elim) poe('x'); else if (M.passa&&M.dec!==2&&!M.pen) poe('m+'); if (v>0&&m<0) poe('v2',meuC); if (gp-gc>=3) poe('V',meuC); if (gc-gp>=3) poe('D'); if (exN) poe('l+',exN); if (exD) poe('l-',exD);
   if (ar&&ar[1]>=3) poe('3',P(ar[0])); else if (ar&&ar[1]===2&&v>=0) poe('2',P(ar[0])); if (jov&&v>=0) poe('y',jov,{a:idade(jov)}); if (!gc&&v>=0&&gk&&(M.nt?.[gk.i]||0)>=7.6) poe('k',gk);
   let sv=0, sj=0; for (let i=ult.length-1;i>=0&&ult[i]>0;i--) sv++; for (let i=ult.length-1;i>=0&&ult[i]<=0;i--) sj++; if (sv>=4&&R()<.6) poe('s+',null,{n:Math.max(sv,g.an?.vit||0)}); if (sj>=4&&R()<.7) poe('s-',null,{n:sj}); if (v>0&&gp===1&&!gc) poe('1',meuC); if (!v&&!gp) poe('0'); if (!v&&!M.jg.neutro) poe(eu?'ef':'ec'); if (gp-gc===-1&&!M.elim) poe('d1',meuC); poe(v>0?'v':v?'d':'e',meuC||P(M.t[eu].xi[10]));
   const jg=t[1]+t[2]+t[3]+(M.jg.k?0:1), pt=t[0]+(M.jg.k?0:v>0?3:v?0:1); let n=0; const max=ss.length>2||M.dec===2?3:2; for (const [s,j,x] of ss) if (n<max) n+=diz([s],{...V,...x,j:j?.n,pt,jg},1); if (n<2) diz([v>0?'v':v?'d':'e'],{...V,j:meuC?.n,pt,jg},2-n); }
-const compra=(p,v)=>diz([!v?'cg':v>=G().alvo*.16||p.o>=meu().rep+4?'cx':'cp','cp'],{j:p.n,v:v?dm(v):'',t:G().eu.n},2);
+const compra=(p,v)=>diz(typeof CARR!=='undefined'&&CARR.peso(CARR.foi(p,meu().i,1))>=25?['vt','vt']:[!v?'cg':v>=G().alvo*.16||p.o>=meu().rep+4?'cx':'cp','cp'],{j:p.n,v:v?dm(v):'',t:G().eu.n},2);
 const venda=(p,v,k)=>diz([k<3?'vx':'ve','ve'],{j:p.n,v:dm(v),t:G().eu.n},2);
 // as últimas n falas dos últimos dias, da mais nova para a mais antiga. d: há quantos dias
 const ultimas=(n=3,dias=12)=>{ const g=G(), A=g.arq, hj=semAbs()*7+(g.dia||0); return A&&!g.livre?A.l.filter(q=>hj-q.h<=dias).slice(-n).reverse().map(q=>({...A.t[q.p],x:q.x,d:hj-q.h})):[]; };

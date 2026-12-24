@@ -16,7 +16,8 @@ const GESTO={
   siu:{n:'Pulo com giro',c:'umBraco',p:1.25,g:[['siuPulo',.72,.8],['siu']],giro:1}, zen:{n:'Meditação',c:'corrida',p:1.3,g:[['zen']],v:3}, ouvidos:{n:'Mãos nas orelhas',c:'trote',p:1.15,g:[['ouvidos']],v:1.9}, embala:{n:'Embala o bebê',c:'bracos',p:1.3,g:[['embala']],v:1.05},
   arco:{n:'Arco e flecha',c:'corrida',p:1.3,g:[['arco']],v:1.4}, tempora:{n:'Dedo na têmpora',c:'trote',p:1.15,g:[['tempora']],v:1.5}, frio:{n:'Com frio',c:'trote',p:1.15,g:[['frio']],v:.4}, mascara:{n:'Máscara',c:'corrida',p:1.25,g:[['mascara']],v:2}, mascara2:{n:'Mãos no rosto',c:'corrida',p:1.25,g:[['mascara2']],v:2},
   dedao:{n:'Dedo na boca',c:'dedao'}, pombo:{n:'Dança do pombo',c:'trote',p:1.15,g:[['pombo']],v:.62,lado:.8}, dab:{n:'Dab',c:'corrida',p:1.25,g:[['dab']],v:1.7}, robo:{n:'Robô',c:'trote',p:1.2,g:[['robo']],v:1.9}, boxe:{n:'Boxe',c:'corrida',p:1.2,g:[['boxe']],v:.6,lado:.9},
-  mortal:{n:'Mortal',c:'corrida',p:1.15,g:[['mortal',.85,1.05],['mortal',.85,1.05],['abertos']],lado:.35,escorrega:4.5}, mergulho:{n:'Mergulho no gramado',c:'corrida',p:1.35,g:[['peixe',.8,.32],['deita']],escorrega:5.5}, sujud:{n:'Testa no gramado',c:'trote',p:1.15,g:[['sujud',1.9],['apontaCeu']],lado:.55}
+  mortal:{n:'Mortal',c:'corrida',p:1.15,g:[['mortal',.85,1.05],['mortal',.85,1.05],['abertos']],lado:.35,escorrega:4.5}, mergulho:{n:'Mergulho no gramado',c:'corrida',p:1.35,g:[['peixe',.8,.32],['deita']],escorrega:5.5}, sujud:{n:'Testa no gramado',c:'trote',p:1.15,g:[['sujud',1.9],['apontaCeu']],lado:.55},
+  respeito:{n:'Sem comemorar',c:'trote',p:.95,g:[['desculpa',1.7],['respeito']],v:2.6}
 };
 // quem ficou conhecido por cada um. O ano de nascimento separa dois jogadores de mesmo nome
 const DONO={ siu:'Cristiano Ronaldo', muque:'Gabigol,Gabriel Barbosa,Hulk,Mario Balotelli', cruza:'Kylian Mbappé,Robert Lewandowski', zen:'Erling Haaland', apontaCeu:'Lionel Messi,Kaká,Adriano,Frank Lampard', umBraco:'Alan Shearer,Johan Cruyff,Denis Law,George Best', punho:'Sócrates',
@@ -34,9 +35,9 @@ const dura=J=>J.tr?TREINO:DURA;
 // quem fez: no jogo, o autor do gol; na disputa de pênaltis, quem bateu
 const autor=J=>J.fase==='penfim'?J.penC:J.golP;
 // decide uma vez por gol: o gesto, para onde quem marcou corre e quem chega perto. Perdendo por dois ou mais ninguém faz festa: é voltar logo
-function festa(J){ const g=J.P[J.golP], F=J.fest; if (F&&F.g===J.golP&&F.n===J.M.g[0]+J.M.g[1]) return F; const c=typeof MC==='undefined'?null:MC.G.C[J.M.t[g.s].c], ano=c?.ka||c?.era||(typeof MC!=='undefined'&&MC.naCopa?.()?MC.G.ano:9999), falta=J.M.g[1-g.s]-J.M.g[g.s], frio=falta>1&&!J.tr, k=frio?'':de(g,ano), d=J.dir[g.s], X=d>0?L:0;
+function festa(J){ const g=J.P[J.golP], F=J.fest; if (F&&F.g===J.golP&&F.n===J.M.g[0]+J.M.g[1]) return F; const c=typeof MC==='undefined'?null:MC.G.C[J.M.t[g.s].c], ano=c?.ka||c?.era||(typeof MC!=='undefined'&&MC.naCopa?.()?MC.G.ano:9999), falta=J.M.g[1-g.s]-J.M.g[g.s], frio=falta>1&&!J.tr, ex=!frio&&!J.tr&&!J.semEx&&typeof CARR!=='undefined'&&typeof MC!=='undefined'?CARR.sente(MC.G.P[g.id],J.M.t[1-g.s].c):null, k=frio?'':ex?'respeito':de(g,ano), d=J.dir[g.s], X=d>0?L:0;
   const y=min(H-5,g.y+11+g.y%4), x=g.x+max(-6,min(6,X-d*9-g.x)), l=J.P.map((p,i)=>[p.fora||p.gk||p.s!==g.s||i===J.golP?1e9:hypot(p.x-g.x,p.y-g.y),i]).filter(q=>q[0]<1e9).sort((a,b)=>a[0]-b[0]).map(q=>q[1]);
-  return J.fest={g:J.golP,n:J.M.g[0]+J.M.g[1],k,G:GESTO[k]||null,x,y,l,t:0,frio}; }
+  return J.fest={g:J.golP,n:J.M.g[0]+J.M.g[1],k,ex,G:GESTO[k]||null,x,y,l,t:0,frio}; }
 // onde os colegas param em volta de quem marcou: atrás, para não esconder o rosto, e depois ao lado
 const RODA=[[-1.5,-.95],[1.55,-.9],[-.45,-1.9],[1,-2.1],[-2.4,-1.9],[2.5,-2],[0,-3.2],[-1.9,-3.3],[2,-3.5]], JUNTO=[[-1.02,-.42],[1.04,-.4]];
 // destino de cada um de quem marcou, em [x, y, pressa], ou nada para quem fica parado

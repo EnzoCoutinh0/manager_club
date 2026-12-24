@@ -23,6 +23,7 @@ Depois abra `http://localhost:8000`. O servidor só precisa do [Node](https://no
 - 4.090 clubes em 306 ligas de 224 países e territórios, cada um com copa nacional.
 - 75.027 jogadores reais em 3.147 clubes, com os elencos de 2026/27, e cerca de mil jogadores sem clube no mercado.
 - 14.249 fotos reais, com autor e licença na ficha de cada jogador. Quem não tem foto livre ganha um retrato desenhado, com tom de pele, corte de cabelo, barba e a camisa do clube.
+- A ficha conta a carreira real de mais de 34 mil jogadores: clubes, anos, partidas, gols e seleção. O que acontece no jogo entra na mesma lista.
 - Foto e aparência de qualquer jogador podem ser trocadas na ficha dele: uma imagem sua, várias de uma vez pelo nome do arquivo, ou pele, cabelo, barba, faixa e formato do rosto no editor. As imagens ficam só no aparelho.
 - Nome, lugares e ano de fundação reais dos estádios e clubes, e 3.066 treinadores reais, que são demitidos e trocam de clube ao longo da carreira.
 - Torneios continentais com o formato e, na primeira temporada, os participantes reais: Liga dos Campeões, Liga Europa e Liga Conferência com fase de liga de 36 clubes, Libertadores e Sul-Americana com prévia, grupos e mata-mata em ida e volta, e as copas da Concacaf, da América Central, do Caribe, da África, da Ásia e da Oceania.
@@ -37,6 +38,7 @@ Depois abra `http://localhost:8000`. O servidor só precisa do [Node](https://no
 - Metas na liga e nas copas, desafios, conquistas, recordes, prêmios do ano e sala de troféus.
 - Entrevistas que mexem com o grupo, a diretoria e a torcida, e clássicos reais com peso maior.
 - Cenas desenhadas com o seu elenco: a festa do título com o capitão levantando a taça e o técnico jogado para o alto, a apresentação do reforço, a chegada ao clube, a coletiva e o vestiário. A torcida do clube canta na festa, e um botão desliga o som.
+- Com o 3D ligado, a coletiva e o vestiário também são em 3D: o treinador fala na mesa dos microfones, os jornalistas perguntam, e o elenco ouve sentado nos bancos e reage à conversa.
 - Pré-temporada: treinar em casa, jogar um torneio no país ou viajar para um no exterior, com cota, prêmio e o cansaço da viagem.
 - Oito torcedores de cada clube comentam resultados, contratações, títulos, lesões e o preço do ingresso.
 - Conversa com o time antes do jogo e no intervalo: acalmar, motivar ou cobrar. O efeito vale só naquela partida e depende do placar, do adversário e do momento do grupo.
@@ -137,6 +139,7 @@ Depois abra `http://localhost:8000`. O servidor só precisa do [Node](https://no
 - Cada boneco se parece com o jogador: rosto, pele, altura, barba e 22 tipos de cabelo, lidos da foto dele. Quem mudou de visual aparece como era naquela Copa ou naquele time. A foto de quem você controla fica no canto da tela.
 - Câmera com três distâncias: perto, normal ou longe. O replay do gol e a comemoração são vistos de perto.
 - 36 comemorações de gol, do soco no ar de Pelé à dança de Vinícius Júnior, cada uma com quem ficou conhecido por ela. Dá para trocar a de qualquer jogador na ficha dele.
+- Lei do ex: o pré-jogo mostra quem reencontra o antigo clube, e quem marca contra ele não comemora e levanta as mãos em respeito. O narrador, a imprensa e a torcida comentam. Ex-jogador aceita voltar com mais facilidade, e o mercado filtra quem já jogou no seu clube.
 - Imagem em alta definição, que baixa sozinha em aparelho lento. Na pausa dá para escolher.
 - Estádio com o tamanho do clube, torcida nas cores do time, árbitros, bancos, placas, dia e noite, e chuva, neve, vento e calor que mudam o ritmo do jogo.
 - Passe, enfiada, cruzamento e saída do goleiro calculados pelo tempo da bola e pela corrida de cada jogador. O companheiro vai ao encontro da bola e o rival pode cortar.
@@ -216,6 +219,7 @@ Este repositório só tem código e dados livres. Ficam de fora os escudos dos c
 
 | Arquivo | O que faz |
 |---|---|
+| `carreira.js` | Carreira de cada jogador: por onde passou, partidas e gols, e quem reencontra o antigo clube |
 | `motor.js` | Regras: calendário, mercado, treino, finanças e simulação dos jogos |
 | `grupo.js` | Vestiário: personalidade, moral, conversas e quem força a saída |
 | `vida.js` | Vida do treinador: contrato, vagas, metas, desafios, entrevistas, notas, prêmios e troca de técnicos |
@@ -245,6 +249,7 @@ Este repositório só tem código e dados livres. Ficam de fora os escudos dos c
 | `controle.js`, `inteira.js` | Controle de videogame, com vibração, e tela cheia nas partidas, sem deixar a tela do aparelho apagar |
 | `tv3.js` | Câmera da TV em 3D: a grua da apresentação, a cabine, a festa do gol, o replay, o cartão e a partida da tela inicial |
 | `taca3.js` | Entrega da taça em 3D: o pódio, as taças, as medalhas, o papel picado, os fogos, os movimentos e as câmeras |
+| `sala3.js` | Coletiva e vestiário em 3D: a sala, o elenco, os jornalistas, as reações e as câmeras |
 | `chega3.js` | Chegada do reforço e do treinador em 3D: a entrada, as embaixadinhas, o cachecol, a camisa e as câmeras |
 | `fila3.js` | Times perfilados antes do jogo em 3D: a fila, os gestos, o cara ou coroa, a câmera e os nomes |
 | `palco.js`, `visao.js`, `corpo3.js` | Imagem em 3D: a tela por cima do campo, o estádio com a torcida e a luz, e o corpo dos jogadores |
@@ -278,6 +283,7 @@ Este repositório só tem código e dados livres. Ficam de fora os escudos dos c
 | `voz.json`, `som/voz/` | Narração: frases em pacotes MP3, clubes e nomes em pacotes Opus (`o*.opus`, cada gravação é uma fila de pacotes de 60 ms), e onde cada um está |
 | `voz2.json`, `som/voz/r*.mp3` | Reserva em MP3 com os nomes das ligas mais famosas, usada quando o navegador não abre Opus |
 | `copas.json` | Elencos, técnicos, jogos, estádios e cores das Copas do Mundo |
+| `carreiras.json` | Clubes, anos, partidas de liga e gols de mais de 34 mil jogadores, em ordem dos jogadores de `jogadores_livres.json` |
 | `creditos_copas.json` | Autor, licença e arquivo original das fotos das Copas, nas folhas `img/fc*.webp` |
 | `creditos_kits.json` | Autor, licença e arquivo original dos uniformes das seleções, nas folhas `img/un*.webp` |
 | `bandeiras.json` | Bandeiras |

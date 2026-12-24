@@ -2,6 +2,8 @@
 // Fica por cima da cena desenhada de cenas.js. Sem placa de vídeo, com a imagem em pixel art ou com menos movimento, vale a cena desenhada.
 'use strict';
 const TACA3=(()=>{
+// um palco só das cenas: no intervalo, o da partida continua montado por baixo
+const VISAO=novaVISAO(), PALCO=novoPALCO(VISAO);
 const {L,GY,cl}=CAMPO, {B,rgb,POSE}=CORPO, {sin,cos,tan,atan,atan2,max,min,abs,sqrt,PI,hypot,floor,round,ceil,exp}=Math;
 const sorte=s=>{ let t=s>>>0; return ()=>{ t=t+0x6D2B79F5|0; let r=Math.imul(t^t>>>15,1|t); r=r+Math.imul(r^r>>>7,61|r)^r; return ((r^r>>>14)>>>0)/4294967296; }; };
 const mis=(a,b,t)=>Array.isArray(a)?a.map((v,i)=>mis(v,b[i]??v,t)):a+(b-a)*t, suave=x=>{ x=cl(x,0,1); return x*x*(3-2*x); }, cf=c=>[c[0]/255,c[1]/255,c[2]/255], claro=c=>.299*c[0]+.587*c[1]+.114*c[2];
@@ -225,7 +227,7 @@ function camera(){ const as=PALCO.w/max(1,PALCO.h), [n,w,D]=plano(), v=cl(w/D,0,
   const q=P[n], p=mis(q[0],q[1],e), o=mis(q[2],q[3],e), dx=o[0]-p[0], dy=o[1]-p[1], dz=o[2]-p[2], dist=hypot(dx,dy,dz), la=mis(q[4],q[5],e), al=mis(q[6],q[7],e), balanco=[sin(t*.9)*.004,sin(t*1.27+1)*.003]; legenda=n; const c={x:X0+p[0],y:Y0+p[1],z:p[2],th:atan2(dy,dx)+balanco[0],fi:atan2(dz,hypot(dx,dy))+balanco[1],fov:min(pe?1.3:1.15,2*atan(max(al/2,la/2/as)/dist))}; return c; }
 
 // ---------- na tela ----------
-const calmo=()=>matchMedia('(prefers-reduced-motion:reduce)').matches, serve=()=>!falhou&&!calmo()&&typeof VISAO!=='undefined'&&TV3.opcao==='3d'&&VISAO.da();
+const calmo=()=>matchMedia('(prefers-reduced-motion:reduce)').matches, serve=()=>!falhou&&!calmo()&&TV3.opcao==='3d'&&VISAO.da();
 const imagem=f=>new Promise(ok=>{ const i=new Image(), z=()=>ok(i.naturalWidth||f.svg?{im:i,f}:null); i.onload=z; i.onerror=()=>ok(null); setTimeout(()=>ok(null),2500); i.src=f.src||CENAS.gente.desenho(f.svg,f.larga?200:240,f.larga?136:274); });
 let canto=null; const canta=()=>{ const f=canto; canto=null; f?.(); };
 function abre(caixa,dados,som,rot){ fecha(); if (!serve()||!CENAS.gente||rot&&!ROT[rot]) return false; R=ROT[rot]||null; canto=som; const n=++pede, c=dados.c, G0=CENAS.gente; u={look:G0.look,anoK:G0.anoK}; el=document.createElement('div'); el.className='tc3'; el.innerHTML='<i class="tela"></i><p class="tcl" aria-hidden="true"><b></b><span></span></p><button class="tcb" type="button" aria-label="Trocar a câmera" title="Trocar a câmera"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8.5h9.500a1.500 1.500 0 0 1 1.500 1.500v6a1.500 1.500 0 0 1-1.500 1.500H4.500A1.500 1.500 0 0 1 3 16zM14 12l6-3v8l-6-3M6 5.500h5"/></svg></button>'; caixa.append(el); el.addEventListener('click',proxima);
@@ -237,7 +239,7 @@ const desiste=()=>{ falhou=true; canta(); fecha(); };
 function fecha(){ pede++; canto=null; cancelAnimationFrame(raf); raf=0; if (cvs&&PALCO.cv===cvs) PALCO.fecha(); for (const n in {...SHT,...R?.sh}) delete VISAO.AJ.SH[n]; devolve(G); el?.remove(); el=cvs=S=J=G=M=d=R=null; on=false; }
 // outras cenas no mesmo palco (chega3.js): cada roteiro arruma o estádio, monta, desenha e diz os planos dela
 const ROT={}; let R=null;
-const sala={get S(){ return S; },set S(v){ S=v; },get J(){ return J; },set J(v){ J=v; },get M(){ return M; },set M(v){ M=v; },get G(){ return G; },set G(v){ G=v; },get t(){ return t; },set t(v){ t=v; },get u(){ return u; },
+const sala={VISAO,PALCO,get S(){ return S; },set S(v){ S=v; },get J(){ return J; },set J(v){ J=v; },get M(){ return M; },set M(v){ M=v; },get G(){ return G; },set G(v){ G=v; },get t(){ return t; },set t(v){ t=v; },get u(){ return u; },
   sorte,mis,suave,cf,claro,entre,onda,POSES,MATERIAL,X0,Y0,UM,porcao,PAPEL,FITA,peca,maquinas,malhaMaquina,oficina,folha,escudo,diz:q=>diz(q)};
 const OP={bola:false,pose:i=>gesto(J.P[i]),solidos,luzes};
 function desenha(dt){ if (R) return R.desenha(dt); const c=camera(); S.Emin=t<SOBE-.1?[.42,.42]:[1,1]; S.canto=.5; poeTaca(); OP.sombras=[{f:null,k:UM}]; const a=VISAO.AJ; if (a.gl){ const g=recursos(a); OP.sombras=[{f:g.vulto,k:UM}]; if (g.taca) OP.sombras.push({f:g.taca,k:taca.k}); } OP.marcas=clareia(); PALCO.desenha(dt,c,OP); rotulo(); }
@@ -248,7 +250,7 @@ function quadro(agora){ raf=requestAnimationFrame(quadro); if (!el?.isConnected|
   if (!on){ PALCO.morno(11); if (!PALCO.da||PALCO.fraco&&PALCO.custa>95) return desiste(); if (PALCO.quente){ on=true; t=0; PALCO.mostra(true); el.classList.add('on'); } return; } t+=dt; if (t>(R?R.som:SOBE-.3)) canta(); desenha(dt); if (!PALCO.da) desiste(); }
 // pula para o próximo plano
 function proxima(){ if (!on) return; const [n,w,D]=(R?R.plano:plano)(); t+=D-w+.02; }
-return {abre,fecha,proxima,serve,SHT,PERFIS,malhaTaca,vez,get on(){ return on; },get vem(){ return !!el&&!on; },dentro:x=>!!el&&x.contains(el),get t(){ return t; },
+return {abre,fecha,proxima,serve,SHT,PERFIS,malhaTaca,vez,get on(){ return on; },get vem(){ return !!el&&!on; },dentro:x=>!!el&&x.contains(el),get caixa(){ return el?.parentElement; },get t(){ return t; },
   // para os testes: a festa num instante exato
   em(x){ if (!on) return false; t=x; cancelAnimationFrame(raf); desenha(1/60); return (R?R.plano:plano)()[0]; },
   // chega3.js põe os roteiros dele aqui, e muda o que já está na tela

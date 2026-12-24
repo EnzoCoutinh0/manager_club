@@ -1,7 +1,7 @@
 // Palco das câmeras em três dimensões: a tela que fica por cima do campo, o preparo feito aos poucos e a passagem de uma câmera para a outra.
 // Quem desenha é visao.js; quem escolhe a câmera é tv3.js (da cabine), olhos.js (de dentro do campo) ou cobranca.js (falta e pênalti).
 'use strict';
-const PALCO=(()=>{
+const novoPALCO=VISAO=>{
 let cv=null, veu=null, ar=null, x=null, on=false, base=false, pede=false, quente=false, ruim=false, fraco=false, custa=0, w=0, h=0, ro=null, ult=0, conta=0, pesado=0, lerdo=0;
 const FORCA='modoc:3d', forcado=()=>{ try{ return localStorage.getItem(FORCA)==='1'; }catch{ return false; } };
 const mede=()=>{ if (!ar) return; const r=ar.getBoundingClientRect(); w=r.width; h=r.height; };
@@ -19,5 +19,6 @@ function desenha(dt,cam,op){ const t=performance.now(), g=t-ult; if (dt>0&&ult){
 function mostra(v){ pede=v; v=v||base; if (on===v) return; on=v; ult=0; ar?.classList.toggle('em3d',v); }
 const escuro=v=>ar?.classList.toggle('noescuro',v);
 return {abre,fecha,morno,desenha,mostra,escuro,camisa,get da(){ return !!cv&&!ruim&&VISAO.da(); },get fraco(){ return fraco; },get custa(){ return custa; },get quente(){ return quente; },get on(){ return on; },set base(v){ base=v; if (cv) mostra(pede); },get cv(){ return cv; },get w(){ return w; },get h(){ return h; }};
-})();
+};
+const PALCO=novoPALCO(VISAO);
 if (typeof module!=='undefined') module.exports=PALCO;

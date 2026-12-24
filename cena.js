@@ -120,7 +120,7 @@ const caixaT=(x,y,w,h,c)=>{ if (x<cw&&y<ch&&x+w>0&&y+h>0) caixa(fb,cw,ch,x,y,w,h
 const SX=(S,x)=>round((x+LADO)*S.Z)-ox, SY=(S,y,z=0)=>round(S.TOP+y*S.Z*KY-z*S.Z*ALT)-oy;
 // um quadro do boneco: guarda os já desenhados e limita quantos novos faz por vez, para não engasgar
 let gasto=0; const NQ={corrida:8,trote:8,chute:6,chute2:6,queda:7,salto:6,cabeca:5,muro:2,salta:7,peito:5,voleio:7,bici:10,peixe:9,corte:6,pedala:8,lencol:6,vendido:6,parado:2,goleiro:2,aviao:8,soco:8,bracos:8,festa:6,palmas:4,sentado:2,cruzado:4,aponta:4,grita:4,bandCorre:8,
-  siuPulo:8,muque:6,cruza:3,zen:3,apontaCeu:4,umBraco:8,punho:4,embala:8,coracao:4,ouvidos:6,ouvido:8,beijo:8,arco:8,danca:8,peitoral:8,robo:4,boxe:8,sujud:8,frio:8,mascara:4,mascara2:4,tempora:4,abertos:4,estatua:8,reverencia:8,grito:8,mortal:12,dedao:8,pombo:6,dab:8,deita:6,abraco:6,respeito:4}, IDP={}; Object.keys(CORPO.POSE).forEach((k,i)=>IDP[k]=i+1);
+  siuPulo:8,muque:6,cruza:3,zen:3,apontaCeu:4,umBraco:8,punho:4,embala:8,coracao:4,ouvidos:6,ouvido:8,beijo:8,arco:8,danca:8,peitoral:8,robo:4,boxe:8,sujud:8,frio:8,mascara:4,mascara2:4,tempora:4,abertos:4,estatua:8,reverencia:8,grito:8,mortal:12,dedao:8,pombo:6,dab:8,deita:6,abraco:6,respeito:4,desculpa:4}, IDP={}; Object.keys(CORPO.POSE).forEach((k,i)=>IDP[k]=i+1);
 // movimentos que acontecem uma vez; os outros dão a volta
 const VEZ=new Set(['chute','chute2','queda','salto','cabeca','salta','peito','voleio','bici','peixe','corte','pedala','lencol','vendido','siuPulo','mortal','sujud']);
 const chaveB=(pose,q,ang,esp)=>{ const n=NQ[pose]||1, qi=n>1?((q*n|0)%n+n)%n:0, d=((round(ang/(PI/8))%16)+16)%16; return [IDP[pose]*4096+(esp?2048:0)+qi*16+d,n>1?(VEZ.has(pose)?(qi+.5)/n:qi/n):0,d*PI/8]; };
