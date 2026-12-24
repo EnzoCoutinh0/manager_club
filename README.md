@@ -44,6 +44,7 @@ Depois abra `http://localhost:8000`. O servidor só precisa do [Node](https://no
 - Com o 3D ligado, a coletiva e o vestiário também são em 3D: o treinador fala na mesa dos microfones, os jornalistas perguntam, e o elenco ouve sentado nos bancos e reage à conversa.
 - Negociação frente a frente, em 3D: na compra, no contrato, na renovação, no pré-contrato e na venda você senta à mesa com o diretor do outro clube ou com o empresário e o jogador. Cada empresário tem um jeito e uma paciência. Ele pensa, sorri, fecha a cara, aperta a mão e assina, ou levanta e vai embora. O contrato tem papel no time, luvas, bônus por gol e multa rescisória, e o papel combinado é conferido a cada 10 jogos. O seu contrato com o presidente e as propostas do modo jogador usam a mesma sala. Em Opções dá para negociar só pelos números. Os empresários, diretores e presidentes são personagens inventados.
 - Os rostos em 3D piscam, falam e mostram o que sentem: quem faz o gol sorri e grita, quem leva abaixa a cara, e o elenco reage à conversa no vestiário.
+- Capa de jornal: estreia, goleada, virada, clássico, classificação, título e derrota dura viram a primeira página de um jornal inventado, com manchete, placar, chamadas e a foto do lance em 3D, nas cores do clube. A imagem pode ser salva como página ou em tela de celular, e todas ficam numa coleção. Vale para treinador, para jogador e nas Copas, com cara de jornal antigo até 1966.
 - Pré-temporada: treinar em casa, jogar um torneio no país ou viajar para um no exterior, com cota, prêmio e o cansaço da viagem.
 - Oito torcedores de cada clube comentam resultados, contratações, títulos, lesões e o preço do ingresso.
 - Conversa com o time antes do jogo e no intervalo: acalmar, motivar ou cobrar. O efeito vale só naquela partida e depende do placar, do adversário e do momento do grupo.
@@ -90,6 +91,7 @@ Depois abra `http://localhost:8000`. O servidor só precisa do [Node](https://no
 - Empréstimo com opção de compra, empréstimo dos seus jogadores, favoritos e teto salarial.
 - Pré-contrato nos últimos seis meses: quem está em fim de contrato acerta de graça com outro clube, e os seus também podem sair assim.
 - Transfer ban, empréstimos em bancos e investimentos.
+- Último dia da janela hora a hora, das 10h à meia-noite: propostas com prazo, clubes que baixam o preço, exames, negócios que caem na última hora e a chance de atravessar o acerto de outro clube. O plantão conta o que acontece no mundo, a luz da sala muda até a noite, e à meia-noite sai o balanço com a nota da torcida.
 
 **Técnico**
 
@@ -297,6 +299,9 @@ Este repositório só tem código e dados livres. Ficam de fora os escudos dos c
 | `taca3.js` | Entrega da taça em 3D: o pódio, as taças, as medalhas, o papel picado, os fogos, os movimentos e as câmeras |
 | `sala3.js` | Coletiva e vestiário em 3D: a sala, o elenco, os jornalistas, as reações e as câmeras |
 | `mesa3.js` | Sala de negociação em 3D: a mesa, as pessoas, os gestos, a assinatura e as câmeras |
+| `ultimodia.js`, `ultimo_telas.js` | Último dia da janela: os negócios de cada hora, as oportunidades, a mesa, o plantão e o balanço |
+| `jornal.js`, `jornal_telas.js` | Capa de jornal: o que vira notícia, a manchete, o desenho da página e a coleção |
+| `foto3.js` | Foto da capa em 3D: a pose de cada momento, o enquadramento e o recorte do jogador |
 | `chega3.js` | Chegada do reforço e do treinador em 3D: a entrada, as embaixadinhas, o cachecol, a camisa e as câmeras |
 | `fila3.js` | Times perfilados antes do jogo em 3D: a fila, os gestos, o cara ou coroa, a câmera e os nomes |
 | `troca3.js` | Cena da substituição em 3D: a placa do quarto árbitro e o cumprimento na linha |

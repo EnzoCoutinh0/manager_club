@@ -242,7 +242,7 @@ const ROT={}; let R=null;
 const sala={VISAO,PALCO,get S(){ return S; },set S(v){ S=v; },get J(){ return J; },set J(v){ J=v; },get M(){ return M; },set M(v){ M=v; },get G(){ return G; },set G(v){ G=v; },get t(){ return t; },set t(v){ t=v; },get u(){ return u; },
   sorte,mis,suave,cf,claro,entre,onda,POSES,MATERIAL,X0,Y0,UM,porcao,PAPEL,FITA,peca,maquinas,malhaMaquina,oficina,folha,escudo,diz:q=>diz(q)};
 const OP={cine:1,bola:false,pose:i=>gesto(J.P[i]),solidos,luzes};
-function desenha(dt){ if (R) return R.desenha(dt); const c=camera(); S.Emin=t<SOBE-.1?[.42,.42]:[1,1]; S.canto=.5; poeTaca(); OP.sombras=[{f:null,k:UM}]; const a=VISAO.AJ; if (a.gl){ const g=recursos(a); OP.sombras=[{f:g.vulto,k:UM}]; if (g.taca) OP.sombras.push({f:g.taca,k:taca.k}); } OP.marcas=clareia(); PALCO.desenha(dt,c,OP); rotulo(); }
+function desenha(dt,c=null,tam=null){ if (R) return R.desenha(dt); c=c||camera(); S.Emin=t<SOBE-.1?[.42,.42]:[1,1]; S.canto=.5; poeTaca(); OP.sombras=[{f:null,k:UM}]; const a=VISAO.AJ; if (a.gl){ const g=recursos(a); OP.sombras=[{f:g.vulto,k:UM}]; if (g.taca) OP.sombras.push({f:g.taca,k:taca.k}); } OP.marcas=clareia(); PALCO.desenha(dt,c,tam?{...OP,...tam}:OP); if (!tam) rotulo(); }
 // o nome de quem está com a taça, como na televisão
 let dito=''; function diz(q){ const p=el.querySelector('.tcl'), x=q?q.join('|'):''; if (x===dito&&p.dataset.x===x) return; dito=p.dataset.x=x; p.classList.toggle('on',!!q); if (q){ p.firstChild.textContent=q[0]; p.lastChild.textContent=q[1]; } }
 function rotulo(){ const [n,w]=plano(), D=M.taca?quem(vez(t)[0]):null, q=(n==='perto'||n==='chega')&&w>.35&&D?[D.nome,D===J.P[0]?'Capitão':d.eu===D.id?'Você':D.g.v.num!=null?`Camisa ${D.g.v.num}`:'']:n==='tecnico'&&w>.35&&M.tec&&d.tecn?[d.tecn,'Técnico']:null; diz(q); }
@@ -253,6 +253,8 @@ function proxima(){ if (!on) return; const [n,w,D]=(R?R.plano:plano)(); t+=D-w+.
 return {abre,fecha,proxima,serve,SHT,PERFIS,malhaTaca,vez,get on(){ return on; },get vem(){ return !!el&&!on; },dentro:x=>!!el&&x.contains(el),get caixa(){ return el?.parentElement; },get t(){ return t; },
   // para os testes: a festa num instante exato
   em(x){ if (!on) return false; t=x; cancelAnimationFrame(raf); desenha(1/60); return (R?R.plano:plano)()[0]; },
+  // a foto do jornal (foto3.js): a taça no alto, vista por quem fotografa na frente do pódio. Sem tam, só vai para o instante x; com ele, desenha dt segundos depois
+  posa(x,q={},tam){ if (!on||R) return false; if (!tam){ cancelAnimationFrame(raf); t=x; return true; } t+=x; const z=DEGRAUS[0][2], y0=q.taca??.045, h=1.95/((q.y1??.585)-y0), D=max(5.6,h*2.2), a=PI/2+.13, pz=z+.72, zc=z+(M.taca?2.54:2.4)-(.5-y0)*h; desenha(x,{x:X0+(M.taca?quem(0).x-X0:0)+cos(a)*D,y:Y0+.74+sin(a)*D,z:pz,th:atan2(-sin(a),-cos(a)),fi:atan2(zc-pz,D),fov:2*atan(h/2/D)},tam); return true; },
   // chega3.js põe os roteiros dele aqui, e muda o que já está na tela
   sala,roteiro(n,r){ ROT[n]=r; },muda(d){ if (el&&R?.muda) R.muda(d); }};
 })();

@@ -81,6 +81,6 @@ function cartao(g,W,H,I,u){ const [a,b]=I.cores, tx=lum(a)>150?'#13211a':'#fff',
   else { const x=W*.41, w=W-x-70; poeBrasao(g,br,W*.225,H*.5,330); linha(g,I.nome,x,H*.4,96,w,tx,900); linhaPlacar(g,I,x,H*.54,46,w,claro,0); linha(g,I.quando,x,H*.632,30,w,tx,600); linha(g,'Modo Carreira',x,H*.8,30,w,tx,850); if (I.cred) linha(g,I.cred,W/2,H*.95,16,W-90,tx,500,.5); } g.restore(); }
 // entrega o arquivo: a janela do visualizador, quando existe, ou o download comum. false se a pessoa desistiu
 async function salva(b,nome){ try{ if (await self.NUVEM?.baixar?.(nome,b)) return true; }catch(e){ if (/cancel|abort|declin/i.test(e?.name+e?.message+e?.code)) return false; console.warn('vídeo',e); } const u=URL.createObjectURL(b), a=document.createElement('a'); a.href=u; a.download=nome; document.body.append(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(u),60000); return true; }
-return {FPS,VIRA,pode,vivo:()=>!!tipoVivo(),abre,salva,dim,brasao,placar,legenda,faixa,cartao,_:{mp4,qual,codificaSom,tipoVivo}};
+return {FPS,VIRA,pode,vivo:()=>!!tipoVivo(),abre,salva,dim,brasao,poeBrasao,placar,legenda,faixa,cartao,_:{mp4,qual,codificaSom,tipoVivo}};
 })();
 if (typeof module!=='undefined') module.exports=FILME;

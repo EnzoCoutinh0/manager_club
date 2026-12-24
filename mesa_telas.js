@@ -95,6 +95,6 @@ function acao(v){ if (v==='meu') return meu(); if (!N) return; if (v==='pula'){ 
 // a tela de trás só é refeita quando a janela fecha, para não mexer com a cena
 function saiu(){ const s=N?.sujo; N=null; if (s) u.re(); }
 const pensa=f=>{ muda({ato:'pensa',diz:'',fala:0}); depois(N.cena&&!calmo()?1500:0,f); };
-return {jogador,clube,venda,sala,assina,pinta,diz,dir,pensa,enviar,acao,saiu,naSala,get N(){ return N; }};
+return {gente,jogador,clube,venda,sala,assina,pinta,diz,dir,pensa,enviar,acao,saiu,naSala,get N(){ return N; }};
 };
 if (typeof module!=='undefined') module.exports=TMESA;
