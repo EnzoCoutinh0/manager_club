@@ -972,3 +972,15 @@ dialog:has(.jco){width:min(860px,calc(100vw - 20px))}
 @media(min-width:620px) and (max-width:900px){.duas.rcps{grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}}
 .mhj span,.mhv h2,.mhv .bt{overflow-wrap:anywhere;min-width:0}
 @media(max-width:350px){.mhv h2{font-size:21px}.mhs{grid-template-columns:88px minmax(0,1fr);gap:12px}.mhj button{font-size:14px;gap:6px}.mhj span{gap:6px}}
+
+/* a vista aérea do estádio antes das escalações */
+.jvoo{position:absolute;inset:0;z-index:6;cursor:pointer;color:#fff;display:flex;align-items:flex-end;justify-content:space-between;gap:20px;padding:0 max(28px,env(safe-area-inset-right)) max(26px,env(safe-area-inset-bottom)) max(28px,env(safe-area-inset-left));background:#0b1512}
+.jvoo.vai{background:linear-gradient(#0b151200 52%,#07110ed9);transition:background .4s}
+.jvoo>div{border-left:6px solid var(--ca,#1f9d5b);padding-left:18px;animation:vooe .5s cubic-bezier(.2,.8,.3,1) both}
+.jvoo h2{margin:0;font-size:clamp(32px,5vw,62px);line-height:1;font-stretch:76%;font-weight:800;text-wrap:balance;text-shadow:0 2px 18px #0008}
+.jvoo p{margin:8px 0 0;font-size:clamp(17px,1.7vw,22px);font-weight:600;text-shadow:0 1px 10px #000a}
+.jvoo .vfat{font-size:clamp(14px,1.25vw,17px);font-weight:500;color:#e3ece7;margin-top:4px}
+.jvoo .bt{flex:none;background:#0f1a15d9;color:#fff;border-color:#ffffff40}
+.voando>:not(.jvoo):not(canvas):not(.tela):not(.corta){visibility:hidden}
+@keyframes vooe{from{opacity:0;translate:-18px 0}}
+@media (prefers-reduced-motion:reduce){.jvoo>div{animation:none}}

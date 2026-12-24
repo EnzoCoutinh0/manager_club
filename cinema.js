@@ -19,7 +19,7 @@ const RELVA=`uniform vec3 g0,g1,fora,terra,cal; uniform float corte,gasto;
 const novoCINEMA=AJ=>{
 const {usa,val,SH,cam}=AJ, {min,max,abs,tan,hypot,round,sqrt}=Math, cl=(x,a,b)=>x<a?a:x>b?b:x;
 let F=null, quebrou=false, nivel=2, foco=0, antes=null, tufos=null, SV=new Float32Array(16), lento=0;
-const N=.12, LONGE=420, SM=1024, TF=13000, LADO=14;
+const N=.12, LONGE=2600, SM=1024, TF=13000, LADO=14;
 const quad=`in vec2 q; out vec2 z; void main(){ z=q*.5+.5; gl_Position=vec4(q,0.,1.); }`;
 // o círculo de confusão, de 0 a 1 do maior raio. lente: [distância do foco, abertura, folga em metros]
 const LENTE=`uniform vec3 lente; float dist(sampler2D t,vec2 u){ float d=texture(t,u).r*2.-1.; return ${(2*N*LONGE).toFixed(3)}/(${(LONGE+N).toFixed(3)}-d*${(LONGE-N).toFixed(3)}); }

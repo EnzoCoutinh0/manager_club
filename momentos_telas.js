@@ -89,7 +89,7 @@ function qualquer(r,k=0){ const q=MH.inicios(r)[k], t=[r.h,r.v].map(i=>MU.nac(MU
 function jogar(l,como){ const j=refaz(l); if (como==='dois') j.dois=1; u.ui.j=j; u.ui.como=como; u.fechar(); u.jogar(como==='dois'?'campo':como||'campo'); }
 const poe=M=>MH.aplicar(M,cena.st,cena.i);
 function campo(dur){ const de=MH.comeco(cena.st,cena.i); return {de,durP:dur,dur:MH.relogio(cena.i.m,dur,de.t==='pen'),gala:null,abre:abertura}; }
-const cenario=m=>TA.cenario(m,cena.fs);
+const cenario=m=>({...TA.cenario(m,cena.fs),arena:ARENAS.daCopa(cena.r.est,cena.r.a,null,70000),tifo:null});
 const partes=M=>(M.jg.dois?[M.eu,1-M.eu]:[M.eu]).map(l=>`<div>${M.jg.dois?`<h3>${esc(C(l).nb||C(l).n)}</h3>`:''}${lista(MH.objetivos(M,l),1)}</div>`).join('');
 const abertura=M=>`${DEFS}<p class="esct"><b>${esc(cena.z.n)}</b><span>${esc(lugar())}</span></p><div class="mhe">${quadro(cena.z,1)}<div class="mhz">${partes(M)}</div></div>`;
 // o que entra no menu de pausa

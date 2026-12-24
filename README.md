@@ -184,6 +184,10 @@ Depois abra `http://localhost:8000`. O servidor só precisa do [Node](https://no
 - 36 comemorações de gol, do soco no ar de Pelé à dança de Vinícius Júnior, cada uma com quem ficou conhecido por ela. Dá para trocar a de qualquer jogador na ficha dele.
 - Lei do ex: o pré-jogo mostra quem reencontra o antigo clube, e quem marca contra ele não comemora e levanta as mãos em respeito. O narrador, a imprensa e a torcida comentam. Ex-jogador aceita voltar com mais facilidade, e o mercado filtra quem já jogou no seu clube.
 - Imagem em alta definição, que baixa sozinha em aparelho lento. Na pausa dá para escolher.
+- Mais de 350 estádios famosos com desenho próprio em 3D, montado por fatos: quantos anéis, que cobertura, pista de atletismo, cor das cadeiras, telões, fachada e o bairro em volta, com mar, rio, morros, prédios ou casas. Os outros saem de regras pelo tamanho, pelo ano e pelo país. Os das Copas e os da Ultraliga mudam com a época. São tipos gerais desenhados pelo jogo: nenhum copia um prédio.
+- A partida em 3D abre com a vista aérea do estádio, com nome, cidade, lugares, ano de abertura e recorde de público. Dá para pular ou desligar.
+- Clássicos e finais têm festa da torcida: mosaico de cartões com o nome do clube, que vira o ano de fundação, bandeirão, fumaça nas cores do time, sinalizadores e papel picado que fica no gramado. Onde sinalizador não é costume, a festa é só de cartões.
+- Estádio de teto que abre fecha quando chove ou neva, e o jogo é no seco. Final em campo neutro tem sede: a que já está marcada na vida real ou um estádio da região.
 - Estádio com o tamanho do clube, torcida nas cores do time, árbitros, bancos, placas, dia e noite, e chuva, neve, vento e calor que mudam o ritmo do jogo.
 - Passe, enfiada, cruzamento e saída do goleiro calculados pelo tempo da bola e pela corrida de cada jogador. O companheiro vai ao encontro da bola e o rival pode cortar.
 - Os times abrem o jogo pelas pontas, viram a bola de lado e cruzam. A zaga recua, fecha o caminho do gol e se joga na frente do chute, e a bola sai em lateral, escanteio e tiro de meta. Troca pedida pelo banco espera a bola parar.
@@ -325,6 +329,8 @@ Este repositório só tem código e dados livres. Ficam de fora os escudos dos c
 | `rosto.js` | Desenho do rosto: pele, olhos, cabelo e barba |
 | `aparencia.js` | Aparência de cada jogador, fotos da pessoa e o editor |
 | `cena.js` | Desenho do estádio: gramado, torcida, bancos, placas e clima |
+| `arenas.js` | Ficha de cada estádio: planta, anéis, cobertura, fachada, cadeiras, bairro, sedes de campo neutro e estádios das Copas |
+| `arena3.js`, `festa3.js` | Estádio em 3D montado pela ficha, com o bairro em volta, e a festa da torcida: mosaico, bandeirão, fumaça, sinalizadores e papel picado |
 | `jogar.js` | Câmera, replay, teclado e toque |
 | `filme.js` | Vídeo do gol: junta os quadros e o som num arquivo MP4, com a cartela do fim |
 | `som.js` | Som da partida: torcida, cantos e lances |
@@ -340,7 +346,7 @@ Este repositório só tem código e dados livres. Ficam de fora os escudos dos c
 | `caras.json` | Aparência lida das fotos das Copas e da Ultraliga, a de jogadores conhecidos sem foto e uma amostra por país |
 | `creditos.json` | Autor, licença e arquivo original de cada foto |
 | `mundo.json` | Países, ligas, clubes e cores |
-| `clubes.json` | Estádio, lugares, treinador e fundação de cada clube, na ordem de `mundo.json` |
+| `clubes.json` | Estádio, lugares, treinador, fundação, capitão, tipo de bairro, ano de abertura, cidade e recorde de público de cada clube, na ordem de `mundo.json` |
 | `kits.json` | Cores e estilo dos uniformes por temporada |
 | `desenhos.json` | Onde está o desenho de cada uniforme nas folhas `img/u*.webp` |
 | `creditos_uniformes.json` | Autor, licença e arquivo original de cada desenho |
