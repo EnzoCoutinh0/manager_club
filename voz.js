@@ -125,6 +125,12 @@ function lance(l,M,vel){ if (!modo||!E||!D) return; E.vel=vel; if (M.min===1) ap
 
 // uma amostra para quem está escolhendo: o gol de um clube e, se houver, de um jogador dele
 async function ouvir(ci,id){ try{ await dados(); const p=MC.G.P[id]; await traz(()=>new Map([doClube(ci),...(p&&clipes(p)||[])].filter(Boolean).map(r=>[r,1])),6e6); }catch{ return false; } const e=E; limpa(); if (!E) E={nm:new Map(),M:null}; const a=await SOM.canal().A; void a; const ok=diz(5,[F('grm'),clube(ci,1.03,-.05),nome(id,1.07,.1)],{k:'amostra',ja:1,val:6}); if (!e) setTimeout(()=>{ if (E&&!E.M) E=null; SOM.descansa(); },9000); return ok; }
-return {abrir,fechar,preparar,campo,lance,gol:(M,g)=>{ if (modo&&E&&D) gol(M,g,{so:1,curto:1}); },pausar,ouvir,get modo(){ return modo; },set modo(v){ modo=cl(v|0,0,2); if (modo) carrega(); else limpa(); },calar:()=>limpa(),get falando(){ return !!agora||fila.length>0; },dados,_:{clipes:p=>clipes(p),diz,get E(){ return E; }}};
+// ---------- narração de um vídeo de gol ----------
+// o grito, o time e o nome, depois como foi e o placar, em pedaços já abertos e com hora marcada a partir do gol. O que passar de lim segundos fica de fora
+async function grito(M,[s,,id,as=-1,tp=0],lim){ if (!modo||SOM.calado) return []; if (!E) abrir(M,{campo:1}); const e=E; await preparar([id,as].filter(i=>i>=0),[],M.t.map(t=>t.c)); if (!D||E!==e) return []; E.nm.delete(id);
+  const n=nome(id,1.07,.1), num=M.t[s].num?.[id], meu=M.eu===s||M.eu==null||M.dois, c=contexto(M,s,id), ex=exde(M,s,id), jeito=ex&&D.b.ex?'ex':JEITO[tp]||c[0], r=[]; let t=.12;
+  const poe=async l=>{ l=l.flat().filter(Boolean); const b=await Promise.all(l.map(x=>pega(x.r).catch(()=>null))), q=[]; let u=t; l.forEach((x,i)=>{ if (!b[i]) return; u+=x.d||0; q.push({b:b[i].b,de:b[i].de,dur:b[i].dur,vel:x.v||1,t:u}); u+=b[i].dur/(x.v||1); }); if (!q.length||u>lim) return false; r.push(...q); t=u; return true; };
+  if (!await poe([F(meu?'grl':'grm'),lado(s,1.03,-.05),n||num&&F('cam'+num,.1)])&&!await poe([F('grc'),n])) return []; if (jeito) await poe([F(jeito,.25)]); await poe([placar(M.g,.25)]); return r; }
+return {abrir,fechar,preparar,grito,campo,lance,gol:(M,g)=>{ if (modo&&E&&D) gol(M,g,{so:1,curto:1}); },pausar,ouvir,get modo(){ return modo; },set modo(v){ modo=cl(v|0,0,2); if (modo) carrega(); else limpa(); },calar:()=>limpa(),get falando(){ return !!agora||fila.length>0; },dados,_:{clipes:p=>clipes(p),diz,get E(){ return E; }}};
 })();
 if (typeof module!=='undefined') module.exports=VOZ;

@@ -135,5 +135,5 @@ function digita(t){ if (!S) return; const k=t.dataset.k, v=t.value; if (t.type==
   if (k==='an'){ S.an=clamp(Math.round(+v)||2027,1850,2027); return; } S[k]=v; if (k==='n'){ if (!S.gm) S.ge=palpite(); const g=$('#fdge'), s=$('#fdsg'), e=$('#fdest'); if (g) g.innerHTML=segGe(); if (s) s.placeholder=u.TC.sigla({n:nome()}); if (e) e.placeholder='Estádio '+Nome('do'); } clearTimeout(te); te=setTimeout(mostra,60); }
 // o escudo do rascunho no botão da lista de clubes
 function amostra(){ const s=S; S=s?.modo==='novo'?s:rascunho(); const e=S?escAt():{f:3,d:2,c:['0a4da2','ffffff','ffd100'],s:'',t:'',l:0,e:3,b:2}; S=s; return B.svg(e,{w:52}); }
-return {tFundar,tKits,tEscudo,amostra,acoes,muda,digita};
+return {aleatorio:novo,tFundar,tKits,tEscudo,amostra,acoes,muda,digita};
 };

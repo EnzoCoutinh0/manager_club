@@ -111,6 +111,13 @@ Depois abra `http://localhost:8000`. O servidor só precisa do [Node](https://no
 - Dois jogadores no mesmo teclado, cada um com um time, com trocas e postura de cada lado no intervalo.
 - Treino dos controles: catorze lições curtas, do passe ao desarme, e depois ataque contra a defesa.
 
+**Draft de lendas**
+
+- Um time montado craque por craque: você escolhe o esquema e o capitão, e cada vaga traz cinco opções de todas as épocas. Fica um, e os outros quatro vão embora.
+- Entrosamento: quem joga perto se entende melhor quando veio do mesmo time, do mesmo clube em outra época ou do mesmo país. O técnico também conta, e o total muda a força de cada um.
+- Mata-mata de quatro jogos, cada adversário mais forte que o anterior, das zebras das Copas às seleções campeãs do mundo. Quem você elimina entrega um dos três melhores jogadores.
+- Todos os jogos podem ser jogados em campo, assistidos ou acompanhados por texto. O draft fica guardado no aparelho e continua de onde parou.
+
 **Treino de habilidades**
 
 - Dez desafios em campo: chute nos alvos, falta, pênalti, passe, enfiada, cruzamento, drible, cara a cara, roubar a bola e goleiro.
@@ -151,6 +158,7 @@ Depois abra `http://localhost:8000`. O servidor só precisa do [Node](https://no
 - Na falta, a bola faz curva por cima da barreira ou passa por baixo dela. O goleiro sai no pé de quem chega na frente dele.
 - O goleiro é seu quando está com a bola na mão, e o time joga sozinho se você parar de mexer.
 - Batedores de falta, pênalti e escanteio, trocas programadas por minuto, notas, melhor em campo e replay dos gols.
+- Vídeo do gol: o replay vira um arquivo de vídeo com o placar, o nome de quem marcou, a comemoração, a torcida e o narrador, deitado no computador e em pé no celular. Nada sai do aparelho, e os créditos dos sons vão no fim do vídeo.
 - Transmissão como na TV: escalações com foto, número e técnico antes do apito inicial, quadros de gol, cartão, troca e lesão com o jogador, e intervalo com quem marcou, os números do jogo e os mais cansados.
 - Dá para jogar, assistir no campo ou acompanhar só os lances.
 - Som de estádio gravado de verdade: apito, chute, rede, trave e torcida. 26 clubes têm cantos gravados com a própria torcida: Flamengo, Vasco da Gama, Atlético-MG, Southampton, Brentford, Benfica, Cambuur, RB Leipzig, Aris, Copenhague, Viking, River Plate, Fenerbahçe, Belgrano, Chelsea, Feyenoord, Portland, Boca Juniors, Union Berlin, New York Red Bulls, Strasbourg, 1. FC Saarbrücken, Lech, Pumas UNAM, Toluca e Real Madrid. Nos outros toca a torcida do país ou da região.
@@ -243,6 +251,7 @@ Este repositório só tem código e dados livres. Ficam de fora os escudos dos c
 | `servidor.js`, `sala.js` | Servidor que entrega o jogo e liga os aparelhos, e o lado do navegador dessa ligação |
 | `campo.js` | Partida jogável: física, passes, goleiros e inteligência dos times |
 | `treino.js` | Lições do treino dos controles |
+| `draft.js`, `draft_telas.js` | Draft de lendas: as opções de cada vaga, o entrosamento, os adversários e os prêmios, e as telas dele |
 | `skills.js`, `skills_telas.js` | Treino de habilidades: os dez desafios, pontos e medalhas, e as telas dele |
 | `cobranca.js` | Falta, pênalti e escanteio com a câmera atrás de quem bate: alvo, força, efeito e canto do goleiro |
 | `olhos.js` | Câmeras de dentro do campo: pelos olhos do jogador ou atrás dele, com o direcional, as marcas e as setas dessas câmeras |
@@ -259,6 +268,7 @@ Este repositório só tem código e dados livres. Ficam de fora os escudos dos c
 | `aparencia.js` | Aparência de cada jogador, fotos da pessoa e o editor |
 | `cena.js` | Desenho do estádio: gramado, torcida, bancos, placas e clima |
 | `jogar.js` | Câmera, replay, teclado e toque |
+| `filme.js` | Vídeo do gol: junta os quadros e o som num arquivo MP4, com a cartela do fim |
 | `som.js` | Som da partida: torcida, cantos e lances |
 | `voz.js` | Narração: o que o narrador diz em cada lance e quando |
 | `telas.js`, `vida_telas.js` | Telas do jogo |

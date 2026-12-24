@@ -25,17 +25,21 @@ function plano(d,ci){ const c=MC.G.C[ci], r=grupo(d,c), k=!c.sg&&d.clube[c.b??ci
 async function preparar(h,a){ if (mudo) return; try{ const d=await dados(), s=new Set(['campo']); for (const [i,ci] of [h,a].entries()){ const p=plano(d,ci); for (const l of i?[p.canto,p.gol]:[p.canto,p.gol,p.uh,p.vaia,p.palmas,p.calmo,p.quente]) for (const id of l) s.add(d.p[d.t[id][0]]); } await Promise.all([...s].map(pacote)); }catch(e){ console.warn('som',e); } }
 
 // ---------- mesa ----------
-function mesa(){ if (A) return; A=new (window.AudioContext||window.webkitAudioContext)(); const g=(v,para)=>{ const n=A.createGain(); n.gain.value=v; n.connect(para); return n; };
+function mesa(){ if (A) return; A=new (window.AudioContext||window.webkitAudioContext)(); bus=monta(A,A.destination); }
+// A: o áudio do jogo ou o de um vídeo, que é misturado fora da hora
+function monta(A,para){ const g=(v,para)=>{ const n=A.createGain(); n.gain.value=v; n.connect(para); return n; };
   // compressor para o gol não estourar e, no fim, uma curva que arredonda o que ainda passar do limite
-  const saida=A.createWaveShaper(), cv=new Float32Array(2049); for (let i=0;i<2049;i++){ const x=(i-1024)/512, v=Math.abs(x); cv[i]=v<.7?x:Math.sign(x)*(.7+.27*Math.tanh((v-.7)/.27)); } saida.curve=cv; saida.connect(A.destination);
+  const saida=A.createWaveShaper(), cv=new Float32Array(2049); for (let i=0;i<2049;i++){ const x=(i-1024)/512, v=Math.abs(x); cv[i]=v<.7?x:Math.sign(x)*(.7+.27*Math.tanh((v-.7)/.27)); } saida.curve=cv; saida.connect(para);
   const comp=A.createDynamicsCompressor(); comp.threshold.value=-14; comp.knee.value=10; comp.ratio.value=3; comp.attack.value=.004; comp.release.value=.25; comp.connect(g(.62,saida)); // o compressor do navegador soma uns 6 dB, descontados em geral
   const geral=g(.55,comp), abafa=A.createBiquadFilter(); abafa.type='lowpass'; abafa.frequency.value=19000; const baixa=g(1,geral); abafa.connect(baixa);
   const torcida=g(1,abafa), longe=A.createBiquadFilter(), lado=A.createStereoPanner?A.createStereoPanner():A.createGain(); longe.type='lowpass'; longe.frequency.value=3200; if (lado.pan) lado.pan.value=.6; longe.connect(lado); lado.connect(torcida);
-  bus={saida,geral,abafa,baixa,voz:g(1,comp),torcida,longe,fundo:g(1,torcida),casa:g(1,torcida),fora:g(1,longe),reac:g(1,torcida),campo:g(1,geral)}; }
+  return {saida,geral,abafa,baixa,voz:g(1,comp),torcida,longe,fundo:g(1,torcida),casa:g(1,torcida),fora:g(1,longe),reac:g(1,torcida),campo:g(1,geral)}; }
+// estádio pequeno soa menor, e a torcida visitante vem de longe
+function ajusta(bus,tam,neutro,t){ const p=(x,v)=>x.setTargetAtTime(v,bus.fundo.context.currentTime,t); p(bus.fundo.gain,.55+.45*tam); p(bus.casa.gain,.62+.38*tam); p(bus.reac.gain,.55+.45*tam); p(bus.fora.gain,neutro?.9:.42); bus.longe.frequency.value=neutro?7000:3200; }
 const vai=(p,v,t=.4)=>{ p.cancelScheduledValues(A.currentTime); p.setTargetAtTime(v,A.currentTime,t); };
 const acorda=()=>{ if (A&&A.state!=='running'&&!document.hidden) A.resume().catch(()=>{}); };
 // toca um trecho com entrada e saída suaves; voltas>0 repete o miolo marcado como laço
-function voz(b,para,{g=1,vel=1,pan=0,ent=.004,sai=.05,de=0,dur=0,laco=null,voltas=0,quando=0}={}){ const s=A.createBufferSource(), v=A.createGain(), t=Math.max(A.currentTime,quando); s.buffer=b; s.playbackRate.value=vel; let fim=(dur||b.duration-de)/vel; if (laco){ s.loop=true; s.loopStart=laco[0]; s.loopEnd=laco[1]; if (voltas) fim=(laco[1]-laco[0])*voltas+laco[0]; else fim=0; }
+function voz(b,para,{g=1,vel=1,pan=0,ent=.004,sai=.05,de=0,dur=0,laco=null,voltas=0,quando=0}={}){ const A=para.context, s=A.createBufferSource(), v=A.createGain(), t=Math.max(A.currentTime,quando); s.buffer=b; s.playbackRate.value=vel; let fim=(dur||b.duration-de)/vel; if (laco){ s.loop=true; s.loopStart=laco[0]; s.loopEnd=laco[1]; if (voltas) fim=(laco[1]-laco[0])*voltas+laco[0]; else fim=0; }
   v.gain.setValueAtTime(0,t); v.gain.linearRampToValueAtTime(g,t+ent); if (fim){ v.gain.setValueAtTime(g,Math.max(t+ent,t+fim-sai)); v.gain.linearRampToValueAtTime(0,t+fim); } let q=v; if (pan&&A.createStereoPanner){ q=A.createStereoPanner(); q.pan.value=cl(pan,-1,1); v.connect(q); } s.connect(v); q.connect(para); s.start(t,de); if (fim) s.stop(t+fim+.05); s.onended=()=>{ s.disconnect(); q.disconnect(); };
   return {fim:t+fim,calar:(q=.5)=>{ const n=A.currentTime; try{ v.gain.cancelScheduledValues(n); v.gain.setTargetAtTime(0,n,q/3); s.stop(n+q*1.6); }catch{} },ganho:v.gain}; }
 
@@ -59,7 +63,7 @@ async function pedaco([n,i,t]){ const p=await pacote(n), A=canal().A, q=p.slice(
 // h e a são os índices dos clubes; neutro deixa as duas torcidas com o mesmo peso; vazio só tem os barulhos do campo
 async function abrir(h,a,{neutro=false,vazio=false}={}){ fechar(); cfg={h,a,neutro,vazio}; if (mudo) return; const j=jogo={clima:.35,alvo:.35,prox:[0,0],ult:[null,null],canta:[null,null],calado:0,vaia:-9,uh:-9,gol:-9,neutro,vazio}; parado=false;
   try{ mesa(); acorda(); const d=await dados(); if (jogo!==j) return; j.d=d; if (vazio){ for (const l of Object.values(d.campo)) for (const id of l) trecho(id).catch(()=>{}); return; } j.t=[plano(d,h),plano(d,a)]; for (const i of [0,1]) for (const x of await meus(i?a:h)) (j.t[i].seus??=[]).push(x); if (jogo!==j) return;
-    const q=j.t[0]; vai(bus.fundo.gain,.55+.45*q.tam,.1); vai(bus.casa.gain,.62+.38*q.tam,.1); vai(bus.reac.gain,.55+.45*q.tam,.1); vai(bus.fora.gain,neutro?.9:.42,.1); bus.longe.frequency.value=neutro?7000:3200;
+    const q=j.t[0]; ajusta(bus,q.tam,neutro,.1);
     for (const l of Object.values(d.campo)) for (const id of l) trecho(id).catch(()=>{});
     const [c,v]=await Promise.all([trecho(sorte(q.calmo)),trecho(sorte(q.quente))].map(p=>p.catch(()=>null))); if (jogo!==j) return; const base=(b,l)=>b&&voz(b,bus.fundo,{g:0,laco:[.3,b.duration-.3],de:entre(.4,Math.max(.5,b.duration-1))}); j.calmo=base(c); j.quente=base(v); volume(1.2);
     const t=A.currentTime; j.prox=[t+entre(1.5,4),t+entre(14,26)]; for (const l of [q.gol,q.uh,q.vaia,q.palmas,j.t[1].gol]) for (const id of l) trecho(id).catch(()=>{}); clearInterval(rel); rel=setInterval(girar,250);
@@ -71,6 +75,25 @@ async function cantar(l){ const j=jogo, p=j.t[l], todos=p.seus?.length&&Math.ran
 const nivel=b=>{ const x=b.getChannelData(0), n=Math.max(1,x.length/60000|0); let s=0,m=0; for (let i=0;i<x.length;i+=n){ s+=x[i]*x[i]; m++; } return cl(.13/(Math.sqrt(s/m)+1e-5),.2,3); };
 function calar(l,q=.6){ const j=jogo; for (const i of l==null?[0,1]:[l]){ j.canta[i]?.calar(q); j.canta[i]=null; } }
 async function um(lista,para,o={}){ if (!A||!lista?.length) return null; const j=jogo, id=sorte(lista), pedido=A.currentTime, b=await trecho(id).catch(()=>null); return !b||jogo!==j||A.currentTime-pedido>.8?null:voz(b,para,{ent:.02,sai:.5,...o}); }
+
+// ---------- trilha de um vídeo de gol ----------
+// torcida, barulhos do campo e narrador num som só, sem tocar nada. O vídeo sai do jogo: só entram sons que podem ir junto, e cred diz de quem são os que pedem crédito.
+// h e a: os clubes. s: quem marcou. toques: [[segundo, barulho, força]]
+let CRS=null;
+async function trilha({h,a,s,neutro,toques=[]}){ mesa(); const d=await dados(), cr=await (CRS=CRS||fetch('creditos_sons.json').then(r=>r.json()).catch(()=>{ CRS=null; return []; })), dono=id=>cr.find(c=>c[5].includes(id)), pode=id=>typeof id==='object'||!!dono(id)&&!/SA|NC|ND/.test(dono(id)[2]), so=(...ls)=>{ for (const l of ls){ const q=(l||[]).filter(pode); if (q.length) return sorte(q); } return null; };
+  const p=[plano(d,h),plano(d,a)], casa=s===0||neutro, reg=grupo(d,MC.G.C[s?a:h]), seus=await meus(s?a:h).catch(()=>[]), sons=[...new Set(toques.map(t=>t[1]))].filter(k=>d.campo[k]), limpo=l=>l.filter(i=>dono(i)?.[2]==='CC0');
+  const id={calmo:so(p[0].calmo),quente:so(p[0].quente),grito:so(p[s].gol),longe:casa?null:so(p[0].uh),canto:seus.length&&Math.random()<.7?sorte(seus):so(p[s].canto,reg.canto)}, bt=sons.map(k=>so(limpo(d.campo[k]),d.campo[k]));
+  const cred=[...new Set([...Object.values(id),...bt].filter(i=>typeof i==='string').map(dono))].filter(c=>c&&c[2]!=='CC0'); return {cred,mix:o=>mistura({d,p,s,casa,neutro,id,bt,sons,toques,...o})}; }
+// seg: duração. gol: quando a bola entra. festa: quando a comemoração começa. fala: pedaços do narrador, com o tempo contado do gol
+async function mistura({d,p,s,casa,neutro,id,bt,sons,toques,seg,gol,festa,fala=[]}){ const T=48000, X=new OfflineAudioContext(2,Math.ceil(seg*T),T), fim=X.createGain(), B=monta(X,fim), pega=i=>i==null?null:trecho(i).catch(()=>null), rampa=(g,l)=>{ g.value=l[0][1]; for (const [t,v,k] of l) g.setTargetAtTime(v,t,k); };
+  fim.connect(X.destination); fim.gain.setValueAtTime(0,0); fim.gain.linearRampToValueAtTime(1,.3); fim.gain.setValueAtTime(1,seg-.7); fim.gain.linearRampToValueAtTime(0,seg-.02); ajusta(B,p[0].tam,neutro,.001);
+  const [calmo,quente,grito,longe,cant,...bb]=await Promise.all([id.calmo,id.quente,id.grito,id.longe,id.canto,...bt].map(pega));
+  // a torcida cresce com o ataque e explode no gol; se o gol é do visitante, a casa se cala
+  const base=(b,f)=>{ if (!b) return; const v=voz(b,B.fundo,{g:.001,laco:[.3,b.duration-.3],de:entre(.4,Math.max(.5,b.duration-1))}).ganho; v.cancelScheduledValues(0); rampa(v,[[0,f(.45),.1],[Math.max(.2,gol-3),f(.8),.9],[gol,f(casa?1:.12),casa?.12:.35]]); }, x=v=>v*Math.PI/2; base(calmo,v=>Math.cos(x(v))*.9); base(quente,v=>Math.sin(x(v)));
+  if (grito) voz(grito,casa?B.reac:B.fora,{g:casa?1.4:1.25,quando:gol,ent:.03,sai:2.5}); if (longe) voz(longe,B.reac,{g:.35,quando:gol,ent:.05,sai:.8}); if (cant){ const seu=typeof id.canto==='object', lc=seu?[]:d.t[id.canto].slice(3); voz(cant,casa?B.casa:B.fora,{g:(seu?nivel(cant):1)*(casa?.9:1.2),ent:1.4,quando:festa+.2,...(lc.length?{laco:lc}:{dur:Math.min(cant.duration,30)})}); }
+  for (const [t,k,f] of toques){ const b=bb[sons.indexOf(k)]; if (b&&t>=0&&t<seg) voz(b,B.campo,{g:FORTE[k]*(.35+.65*f),quando:t,vel:entre(.95,1.05)}); }
+  if (fala.length){ const u=fala.at(-1); for (const f of fala) voz(f.b,B.voz,{g:VOZG,vel:f.vel,de:f.de,dur:f.dur,quando:gol+f.t,ent:.003,sai:.02}); rampa(B.baixa.gain,[[0,1,.01],[gol+fala[0].t,.65,.05],[gol+u.t+u.dur/u.vel,1,.28]]); }
+  return X.startRendering(); }
 
 // trovão feito na hora: ruído grave que estala e vai sumindo
 function trovao(){ if (!A||!jogo||mudo||parado||A.state!=='running') return; const n=A.sampleRate*3.2|0, b=A.createBuffer(1,n,A.sampleRate), x=b.getChannelData(0); let v=0; for (let i=0;i<n;i++){ const t=i/A.sampleRate; v=v*.985+(Math.random()*2-1)*.13; x[i]=v*(Math.exp(-t*1.3)*(.6+.4*Math.sin(t*9+Math.sin(t*4)*2))+Math.exp(-t*14)*.9); } const f=A.createBiquadFilter(); f.type='lowpass'; f.frequency.value=420; f.connect(bus.torcida); voz(b,f,{g:1.5,quando:A.currentTime+entre(.3,1.4),sai:.6}); }
@@ -93,7 +116,7 @@ function ev(k,s=-1,f=1,pan=0){ const j=jogo; if (!j?.d||mudo||parado||A.state!==
   else if (k==='acabou'){ calar(null,1.2); j.calado=t+6; const v=s===0?'palmas':s===1?'vaia':sorte(['palmas','vaia']); um(v==='palmas'&&s===0?j.t[0].gol:j.t[0][v],bus.reac,{g:.9,sai:3}); if (s===1) um(j.t[1].gol,bus.fora,{g:1.2,quando:t+.4}); } }
 // v de 0 (bola no meio, jogo morno) a 1 (lance de gol)
 const clima=v=>{ if (jogo) jogo.alvo=cl(v,0,1); };
-function pausar(s){ parado=s; if (!A||!jogo) return; vai(bus.abafa.frequency,s?650:19000,.15); vai(bus.torcida.gain,s?.45:1,.2); }
+function pausar(s){ parado=s; if (!A||!jogo) return; vai(bus.abafa.frequency,s?650:19000,.15); vai(bus.torcida.gain,s?s===2?0:.45:1,.2); }
 function fechar(){ clearInterval(rel); rel=0; typeof VOZ!=='undefined'&&VOZ.calar(); pararPrevia(); clearTimeout(festaV?.r); festaV=null; jogo=null; cfg=null; if (A){ A.close().catch(()=>{}); A=null; bus=null; } buf.clear(); }
 // depois do apito final a torcida vai embora aos poucos
 function encerrar(s=5){ const j=jogo; if (!A||!j) return fechar(); j.saindo=true; clearInterval(rel); rel=0; pausar(false); calar(null,2); const g=bus.torcida.gain; g.cancelScheduledValues(A.currentTime); g.setTargetAtTime(0,A.currentTime+2,s/3); const acaba=()=>{ if (jogo!==j) return; if (typeof VOZ!=='undefined'&&VOZ.falando) return setTimeout(acaba,600); fechar(); }; setTimeout(acaba,(s+3)*1000); }
@@ -121,5 +144,5 @@ async function festejar(ci,jeito='festa'){ if (mudo||!(ci>=0)||jogo&&!jogo.saind
 function pararFesta(){ const f=festaV; if (!f) return; festaV=null; clearTimeout(f.r); if (A) f.v.forEach(v=>v.calar(.9)); setTimeout(descansa,1800); }
 // confere se o navegador consegue abrir um arquivo e devolve a duração em segundos
 async function testar(b){ mesa(); try{ return (await A.decodeAudioData(b.slice(0))).duration; }catch{ return 0; } }
-return {canal,sinal,fala,baixa,pedaco,_:{ogg,caf,filaO},pacote,larga,descansa:()=>descansa(),get calado(){ return mudo; },festejar,pararFesta,get festa(){ return festaV; },trovao,abrir,preparar,ev,clima,pausar,fechar,encerrar,testar,previa,pararPrevia,acorda,mudo:emudecer,dados,doClube:async ci=>(await dados()).clube[MC.G?.C[ci]?.b??ci]||null,set meus(f){ meus=f; },get aberto(){ return !!jogo; },get mesa(){ return A&&{A,bus,jogo}; }};
+return {canal,sinal,fala,baixa,pedaco,_:{ogg,caf,filaO},pacote,larga,descansa:()=>descansa(),get calado(){ return mudo; },festejar,pararFesta,get festa(){ return festaV; },trovao,trilha,abrir,preparar,ev,clima,pausar,fechar,encerrar,testar,previa,pararPrevia,acorda,mudo:emudecer,dados,doClube:async ci=>(await dados()).clube[MC.G?.C[ci]?.b??ci]||null,set meus(f){ meus=f; },get aberto(){ return !!jogo; },get mesa(){ return A&&{A,bus,jogo}; }};
 })();
