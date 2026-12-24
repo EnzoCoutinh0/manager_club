@@ -128,6 +128,15 @@ Depois abra `http://localhost:8000`. O servidor só precisa do [Node](https://no
 - Dois no mesmo celular: um tempo para cada um. No intervalo o aparelho troca de mão, e nos pênaltis cada um bate os seus.
 - Treino dos controles: catorze lições curtas, do passe ao desarme, e depois ataque contra a defesa.
 
+**Momentos históricos**
+
+- 75 jogos para mudar a história, 57 de Copas e 18 de clubes. Você entra em campo no minuto em que tudo se decidiu: o Maracanazo em 1 a 1, o Sarriá em 2 a 2, os pênaltis de 1994, a final de 2022 em 2 a 0.
+- O placar, os onze, as trocas, os cartões, os uniformes e as regras são os daquele dia. Você escolhe um dos lados, ou cada pessoa fica com um.
+- Três objetivos para cada lado valem medalha de bronze, prata ou ouro.
+- O placar do estádio muda com a época: madeira, lâmpadas, LED e o gráfico da televisão.
+- Os jogos de todas as Copas também entram: do começo, do segundo tempo, da prorrogação, dos pênaltis ou logo depois de cada gol.
+- No fim, uma capa de jornal conta a história que você escreveu, ao lado do que aconteceu na vida real.
+
 **Draft de lendas**
 
 - Um time montado craque por craque: você escolhe o esquema e o capitão, e cada vaga traz cinco opções de todas as épocas. Fica um, e os outros quatro vão embora.
@@ -301,6 +310,8 @@ Este repositório só tem código e dados livres. Ficam de fora os escudos dos c
 | `mesa3.js` | Sala de negociação em 3D: a mesa, as pessoas, os gestos, a assinatura e as câmeras |
 | `ultimodia.js`, `ultimo_telas.js` | Último dia da janela: os negócios de cada hora, as oportunidades, a mesa, o plantão e o balanço |
 | `jornal.js`, `jornal_telas.js` | Capa de jornal: o que vira notícia, a manchete, o desenho da página e a coleção |
+| `momentos_lista.js` | Os 75 momentos históricos: o jogo, o minuto, o lance, o texto e os objetivos |
+| `momentos.js`, `momentos_telas.js` | Momentos históricos: a partida montada no minuto certo, os objetivos, as medalhas e as telas, com o placar de cada época |
 | `foto3.js` | Foto da capa em 3D: a pose de cada momento, o enquadramento e o recorte do jogador |
 | `chega3.js` | Chegada do reforço e do treinador em 3D: a entrada, as embaixadinhas, o cachecol, a camisa e as câmeras |
 | `fila3.js` | Times perfilados antes do jogo em 3D: a fila, os gestos, o cara ou coroa, a câmera e os nomes |
@@ -339,7 +350,7 @@ Este repositório só tem código e dados livres. Ficam de fora os escudos dos c
 | `creditos_sons.json` | Autor, licença e página original de cada gravação |
 | `voz.json`, `som/voz/` | Narração: frases em pacotes MP3, clubes e nomes em pacotes Opus (`o*.opus`, cada gravação é uma fila de pacotes de 60 ms), e onde cada um está |
 | `voz2.json`, `som/voz/r*.mp3` | Reserva em MP3 com os nomes das ligas mais famosas, usada quando o navegador não abre Opus |
-| `copas.json` | Elencos, técnicos, jogos, estádios e cores das Copas do Mundo |
+| `copas.json` | Elencos, técnicos, jogos, escalações, gols, trocas, cartões, estádios e cores das Copas do Mundo |
 | `carreiras.json` | Clubes, anos, partidas de liga e gols de mais de 34 mil jogadores, em ordem dos jogadores de `jogadores_livres.json` |
 | `creditos_copas.json` | Autor, licença e arquivo original das fotos das Copas, nas folhas `img/fc*.webp` |
 | `creditos_kits.json` | Autor, licença e arquivo original dos uniformes das seleções, nas folhas `img/un*.webp` |

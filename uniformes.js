@@ -109,7 +109,7 @@ const longe=(k0,k1)=>{ const x=deLonge(k0),y=deLonge(k1); return Math.hypot((x[0
 // duas camisas com preto precisam de mais diferença: no campo, uma listrada de vermelho e preto parece com uma de azul e preto
 const preta=k=>lum(k.a)<45||!!k.des&&lum(k.b)<45;
 // os uniformes de uma partida: o mandante joga com o dele; o visitante, com o primeiro dos seus que não se confunde com aquele
-function par(c0,c1,ano){ const k0=kit(c0,ano,c0.kt||0), t1=c1.kt||0, l=[t1,...[1,0,2].filter(t=>t!==t1)].map(t=>kit(c1,ano,t)), d=l.map(k=>longe(k0,k)); let i=d.findIndex((v,n)=>v>=(preta(k0)&&preta(l[n])?160:112)); if (i<0) i=d.indexOf(Math.max(...d)); if (d[i]>=78) return [k0,l[i]]; const claro=lum(k0.a)>128; return [k0,{...l[i],a:claro?'16181d':'ffffff',b:claro?'ffffff':'16181d',m:null,cel:null,mod:null,des:0}]; }
+function par(c0,c1,ano){ const k0=kit(c0,ano,c0.kt||0), t1=c1.kt||0, l=[t1,...[1,0,2].filter(t=>t!==t1)].map(t=>kit(c1,ano,t)), d=l.map(k=>longe(k0,k)); let i=d.findIndex((v,n)=>v>=(preta(k0)&&preta(l[n])?160:c1.ktr&&!n?100:112)); if (i<0) i=d.indexOf(Math.max(...d)); if (d[i]>=78) return [k0,l[i]]; const claro=lum(k0.a)>128; return [k0,{...l[i],a:claro?'16181d':'ffffff',b:claro?'ffffff':'16181d',m:null,cel:null,mod:null,des:0}]; }
 const goleiro=(c,ano,o)=>{ const y=c.ka||c.era||(c.sg?ano:9999), h=hash('gk'+c.n+ano), a=(y<1990?['2f3338','f2cf3a','7d868c','2d6a41','1d3f78','a9b0b4']:['f5821f','8dd62f','ffd21f','e84fa0','31c3d6','7a7f87']).slice(h%3).concat('f5821f','2f3338').find(x=>dist(x,o||'000000')>120)||'8dd62f', x=h>>>5&1?a:'111111'; return pronto({a,b:'111111',c:'ffffff',m:a,des:h>>>7&3||y<1992?0:9,cal:x,mei:x},'gk'+c.n+ano,[],y<1992); };
 
 // a tela de abertura usa uma folha pequena, só com os clubes que aparecem nela

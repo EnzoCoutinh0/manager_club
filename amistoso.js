@@ -9,9 +9,9 @@ const {ri,pick,forca,FORM}=x, G=()=>x.G, D=()=>x.D, ANO=2027, FORA=26;
 const solto=(f,p,num,g=G(),paises=D().paises)=>({n:p.n,na:paises[p.na],p:p.p.slice(),o:p.o,pt:p.pt,ft:p.ft,id:g.ano-p.by,bo:p.bo??p.by,pe:x.GR.pers(p),
     ...(p.fc!=null?{fc:p.fc}:{}),...(p.tn!=null?{tn:p.tn}:{}),...(num?{nu:num[p.i]}:p.nu?{nu:p.nu}:{}),...(p.cb?{cb:p.cb}:{}),...(f==='h'?p.y?{y:p.y}:{fj:p.fj??p.i}:{pi:p.pi??-1,...(p.oa?{ui:p.i,...(p.nr?{nr:p.nr}:{})}:{})})});
 // com: alguém que precisa vir junto, mesmo que não esteja entre os melhores do elenco.
-// f: de onde vem (h hoje, u Ultraliga, c Copa do Mundo). O mundo dele precisa estar aberto; i é a posição lá dentro
-function tirar(f,i,com){ const g=G(), d=D(), c=g.C[i], r=forca(c), copa=f==='c', P=k=>g.P[k], num=f==='u'?x.UL.camisas(c):c.sel&&g.eu&&!g.modo&&!g.livre?x.camisas():null;
-  const xi=c.xi.filter(k=>k>=0), no=new Set(xi), res=c.e.filter(k=>!no.has(k)).map(P).sort((a,b)=>b.o-a.o), gol=res.filter(p=>!p.p[0]).slice(0,2), l=xi.map(P).concat(gol,res.filter(p=>p.p[0])).slice(0,FORA); if (com!=null&&!l.some(p=>p.i===com)&&c.e.includes(com)) l[l.length-1]=P(com);
+// f: de onde vem (h hoje, u Ultraliga, c Copa do Mundo). O mundo dele precisa estar aberto; i é a posição lá dentro. ord: o elenco inteiro, na ordem em que ele está guardado
+function tirar(f,i,com,ord){ const g=G(), d=D(), c=g.C[i], r=forca(c), copa=f==='c', P=k=>g.P[k], num=f==='u'?x.UL.camisas(c):c.sel&&g.eu&&!g.modo&&!g.livre?x.camisas():null;
+  const xi=c.xi.filter(k=>k>=0), no=new Set(xi), res=c.e.filter(k=>!no.has(k)).map(P).sort((a,b)=>b.o-a.o), gol=res.filter(p=>!p.p[0]).slice(0,2), l=ord?c.e.map(P):xi.map(P).concat(gol,res.filter(p=>p.p[0])).slice(0,FORA); if (com!=null&&!l.some(p=>p.i===com)&&c.e.includes(com)) l[l.length-1]=P(com);
   const js=l.map(p=>solto(f,p,num));
   const s=copa?x.MU.palco(g.a):null;
   const cd=x.capDono(c); return {f,i,a:copa?g.a:f==='u'?c.era:0,rep:r.f,cp:cd==null?-1:l.findIndex(p=>p.i===cd),pais:copa?c.nac:d.paises[x.paisC(c)],js,tec:copa?c.tec:{n:x.tecDe(i)},xt:copa?s:[x.estadio(c),x.lugares(c)],
