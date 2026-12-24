@@ -10,7 +10,8 @@ const cl=(v,a,b)=>v<a?a:v>b?b:v, entre=(a,b)=>a+Math.random()*(b-a), sorte=l=>l[
 const dados=()=>D||(D=fetch('sons.json').then(r=>{ if (!r.ok) throw new Error('sons.json '+r.status); return r.json(); }).catch(e=>{ D=null; throw e; }));
 // há serviço de hospedagem que põe uma etiqueta ID3 na frente do mp3; as posições de sons.json contam a partir do primeiro som
 const semEtiqueta=b=>{ const u=new Uint8Array(b,0,Math.min(10,b.byteLength)); return u[0]===73&&u[1]===68&&u[2]===51?b.slice(10+(u[6]<<21|u[7]<<14|u[8]<<7|u[9])+(u[5]&16?10:0)):b; };
-function pacote(n){ if (!pac.has(n)) pac.set(n,fetch(`som/${n}.mp3`).then(r=>{ if (!r.ok) throw new Error(n+' '+r.status); return r.arrayBuffer(); }).then(semEtiqueta).catch(e=>{ pac.delete(n); throw e; })); return pac.get(n); }
+const arquivo=n=>`som/${n}.${n.startsWith('voz/o')?'opus':'mp3'}`;
+function pacote(n){ if (!pac.has(n)) pac.set(n,fetch(arquivo(n)).then(r=>{ if (!r.ok) throw new Error(n+' '+r.status); return r.arrayBuffer(); }).then(semEtiqueta).catch(e=>{ pac.delete(n); throw e; })); return pac.get(n); }
 const larga=n=>pac.delete(n);
 // cada trecho é um mp3 inteiro dentro do pacote: [pacote, início, bytes, início e fim do laço]
 function trecho(id){ if (!buf.has(id)) buf.set(id,(async()=>{ if (typeof id==='object') return A.decodeAudioData(id.b.slice(0)); const d=await dados(), [n,ini,tam]=d.t[id], b=await pacote(d.p[n]); return A.decodeAudioData(b.slice(ini,ini+tam)); })().catch(e=>{ buf.delete(id); throw e; })); return buf.get(id); }
@@ -42,8 +43,17 @@ function voz(b,para,{g=1,vel=1,pan=0,ent=.004,sai=.05,de=0,dur=0,laco=null,volta
 // a voz não passa pelo abafador nem pelo volume da torcida; enquanto ele fala, a torcida baixa um pouco
 const canal=()=>{ mesa(); acorda(); return {A,bus}; }, fala=(b,o)=>voz(b.b,bus.voz,{...o,g:(o.g||1)*VOZG,de:b.de,dur:b.dur}), VOZG=1.02;
 const baixa=v=>{ if (A&&bus) vai(bus.baixa.gain,v?.65:1,v?.05:.28); };
-// um pedaço de pacote, já sem o silêncio que o mp3 põe nas pontas
-async function pedaco([n,i,t]){ const p=await pacote(n), b=await canal().A.decodeAudioData(p.slice(i,i+t)), x=b.getChannelData(0), s=b.sampleRate; let a=0, z=x.length-1; while (a<z&&Math.abs(x[a])<.004) a++; while (z>a&&Math.abs(x[z])<.004) z--; const de=Math.max(0,a/s-.01); return {b,de,dur:Math.min(b.duration-de,z/s-de+.03),get duration(){ return this.dur; }}; }
+// os nomes estão em Opus, que ocupa metade do mp3: cada gravação é uma fila de (tamanho, pacote de 60 ms). O navegador só abre Opus dentro de um arquivo, então ele é montado aqui: Ogg, ou CAF nos Safaris antigos
+const filaO=u=>{ const l=[]; for (let i=0;i<u.length;){ let n=u[i++]; if (n>251) n+=u[i++]*4; l.push(u.subarray(i,i+=n)); } return l; }, soma=l=>l.reduce((s,p)=>s+p.length,0), QUADRO=2880, PULA=312;
+let TCRC=null, molde=null;
+function crc(u){ TCRC=TCRC||Uint32Array.from({length:256},(_,i)=>{ let r=i<<24; for (let k=0;k<8;k++) r=r<0?r<<1^0x04c11db7:r<<1; return r; }); let c=0; for (const b of u) c=c<<8^TCRC[c>>>24^b]; return c>>>0; }
+function ogg(l){ const pag=(tipo,ate,n,ps)=>{ const seg=ps.flatMap(p=>[...Array(p.length/255|0).fill(255),p.length%255]), u=new Uint8Array(27+seg.length+soma(ps)), d=new DataView(u.buffer); u.set([79,103,103,83,0,tipo]); d.setUint32(6,ate,true); d.setUint32(14,1,true); d.setUint32(18,n,true); u[26]=seg.length; u.set(seg,27); let i=27+seg.length; for (const p of ps){ u.set(p,i); i+=p.length; } d.setUint32(22,crc(u),true); return u; };
+  const ps=[pag(2,0,0,[new Uint8Array([79,112,117,115,72,101,97,100,1,1,PULA&255,PULA>>8,128,187,0,0,0,0,0])]),pag(0,0,1,[new Uint8Array([79,112,117,115,84,97,103,115,0,0,0,0,0,0,0,0])]),pag(4,l.length*QUADRO,2,l)], u=new Uint8Array(soma(ps)); let i=0; for (const p of ps){ u.set(p,i); i+=p.length; } return u.buffer; }
+function caf(l){ const v=l.flatMap(p=>p.length>127?[p.length>>7|128,p.length&127]:[p.length]), c=soma(l), u=new Uint8Array(104+v.length+c), d=new DataView(u.buffer); let i=0; const t=s=>{ for (const x of s) u[i++]=x.charCodeAt(0); }, w=n=>{ d.setUint32(i,n); i+=4; }, bloco=(s,n)=>{ t(s); w(0); w(n); };
+  t('caff'); w(65536); bloco('desc',32); d.setFloat64(i,48000); i+=8; t('opus'); w(0); w(0); w(QUADRO); w(1); w(0); bloco('pakt',24+v.length); w(0); w(l.length); w(0); w(l.length*QUADRO-PULA); w(PULA); w(0); u.set(v,i); i+=v.length; bloco('data',4+c); w(0); for (const p of l){ u.set(p,i); i+=p.length; } return u.buffer; }
+async function abreOpus(A,b){ const l=filaO(new Uint8Array(b)); for (const f of molde?[molde]:[ogg,caf]) try{ const r=await A.decodeAudioData(f(l)); molde=f; return r; }catch(e){ if (molde) throw e; } throw new Error('sem Opus'); }
+// um pedaço de pacote, já sem o silêncio das pontas
+async function pedaco([n,i,t]){ const p=await pacote(n), A=canal().A, q=p.slice(i,i+t), b=await(n.startsWith('voz/o')?abreOpus(A,q):A.decodeAudioData(q)), x=b.getChannelData(0), s=b.sampleRate; let a=0, z=x.length-1; while (a<z&&Math.abs(x[a])<.004) a++; while (z>a&&Math.abs(x[z])<.004) z--; const de=Math.max(0,a/s-.01); return {b,de,dur:Math.min(b.duration-de,z/s-de+.03),get duration(){ return this.dur; }}; }
 
 // ---------- partida ----------
 // h e a são os índices dos clubes; neutro deixa as duas torcidas com o mesmo peso; vazio só tem os barulhos do campo
@@ -111,5 +121,5 @@ async function festejar(ci,jeito='festa'){ if (mudo||!(ci>=0)||jogo&&!jogo.saind
 function pararFesta(){ const f=festaV; if (!f) return; festaV=null; clearTimeout(f.r); if (A) f.v.forEach(v=>v.calar(.9)); setTimeout(descansa,1800); }
 // confere se o navegador consegue abrir um arquivo e devolve a duração em segundos
 async function testar(b){ mesa(); try{ return (await A.decodeAudioData(b.slice(0))).duration; }catch{ return 0; } }
-return {canal,sinal,fala,baixa,pedaco,pacote,larga,descansa:()=>descansa(),get calado(){ return mudo; },festejar,pararFesta,get festa(){ return festaV; },trovao,abrir,preparar,ev,clima,pausar,fechar,encerrar,testar,previa,pararPrevia,acorda,mudo:emudecer,dados,doClube:async ci=>(await dados()).clube[MC.G?.C[ci]?.b??ci]||null,set meus(f){ meus=f; },get aberto(){ return !!jogo; },get mesa(){ return A&&{A,bus,jogo}; }};
+return {canal,sinal,fala,baixa,pedaco,_:{ogg,caf,filaO},pacote,larga,descansa:()=>descansa(),get calado(){ return mudo; },festejar,pararFesta,get festa(){ return festaV; },trovao,abrir,preparar,ev,clima,pausar,fechar,encerrar,testar,previa,pararPrevia,acorda,mudo:emudecer,dados,doClube:async ci=>(await dados()).clube[MC.G?.C[ci]?.b??ci]||null,set meus(f){ meus=f; },get aberto(){ return !!jogo; },get mesa(){ return A&&{A,bus,jogo}; }};
 })();

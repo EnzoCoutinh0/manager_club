@@ -1,5 +1,5 @@
 // Narração: um narrador conta a partida em português por cima da torcida. Vem desligada, a pessoa liga nas opções.
-// Tudo é gravado: voz.json diz em que pacote (som/voz/*.mp3) e em que ponto dele está cada frase, clube e nome de jogador.
+// Tudo é gravado: voz.json diz em que pacote (frases em som/voz/b*.mp3, nomes em som/voz/o*.opus) e em que ponto dele está cada frase, clube e nome de jogador.
 // Cada liga e cada Copa tem os seus pacotes, e um nome comum aparece em vários: antes do jogo baixam só os que cobrem os dois times.
 'use strict';
 const VOZ=(()=>{
@@ -14,13 +14,19 @@ function indice(d){ const T=[0], g={}, pt={}, le=s=>{ const m=new Map(); for (co
 const dados=()=>pede||(pede=fetch('voz.json').then(r=>{ if (!r.ok) throw new Error('voz.json '+r.status); return r.json(); }).then(d=>D=indice(d)).catch(e=>{ pede=null; throw e; }));
 // pacotes de nomes já baixados, do usado há mais tempo ao mais novo; acima de TETO os antigos saem da memória
 const tem=new Map(), vem=new Map(), TETO=28e6, ha=k=>tem.has(k)||vem.has(k);
-function busca(k){ if (tem.delete(k)) return void tem.set(k,D.pt[k]); if (!vem.has(k)) vem.set(k,SOM.pacote('voz/'+k).then(()=>{ tem.set(k,D.pt[k]); },e=>console.warn('voz',e)).finally(()=>vem.delete(k))); return vem.get(k); }
+function busca(k){ if (tem.delete(k)) return void tem.set(k,D.pt[k]); if (!vem.has(k)) vem.set(k,SOM.pacote('voz/'+k).then(()=>{ if (D.pt[k]) tem.set(k,D.pt[k]); },e=>console.warn('voz',e)).finally(()=>vem.delete(k))); return vem.get(k); }
 const lugar=i=>{ for (const [k,ini] of D.on[i]) if (tem.has(k)) return ['voz/'+k,ini,D.T[i]]; return null; };
 // quais pacotes baixar: os que trazem mais nomes por byte, até lim bytes novos. need: gravação e quanto ela importa
 function escolhe(need,lim){ const q=[]; let falta=[...need].filter(([i])=>!D.on[i].some(o=>ha(o[0]))), g=0; while (falta.length){ const c=new Map(); for (const [i,v] of falta) for (const [k] of D.on[i]) c.set(k,(c.get(k)||0)+v); let m=null, mv=0; for (const [k,v] of c){ const x=v/D.pt[k]**.7; if (x>mv&&g+D.pt[k]<=lim){ mv=x; m=k; } } if (!m) break; q.push(m); g+=D.pt[m]; falta=falta.filter(([i])=>!D.on[i].some(o=>o[0]===m)); } return q; }
 async function baixa(need,lim){ const usa=new Set(escolhe(need,lim)); for (const [i] of need){ const o=D.on[i].find(o=>ha(o[0])); if (o) usa.add(o[0]); }
   await Promise.all([...usa].map(busca)); let s=0; for (const t of tem.values()) s+=t; for (const [k,t] of tem){ if (s<=TETO) break; if (!usa.has(k)){ tem.delete(k); SOM.larga('voz/'+k); s-=t; } } }
 function pega(r){ const k=r[0]+':'+r[1]; let b=buf.get(k); if (b) buf.delete(k); else b=SOM.pedaco(r).catch(e=>{ buf.delete(k); throw e; }); buf.set(k,b); if (buf.size>120) buf.delete(buf.keys().next().value); return b; }
+// os nomes estão em Opus. Se não chegam (quem abre o link como visitante só recebe mp3) ou o aparelho não abre (Safari antigo), entra a reserva em mp3 de voz2.json: menos nomes, os das ligas mais famosas
+let res=null;
+const reserva=()=>res||(res=fetch('voz2.json').then(r=>{ if (!r.ok) throw new Error('voz2.json '+r.status); return r.json(); }).then(d=>{ const {b,g}=D; D=Object.assign(indice(d),{b,g,res:1}); for (const m of [tem,vem,buf]) m.clear(); E?.nm.clear(); return true; }).catch(e=>{ res=null; console.warn('voz',e); return false; }));
+// abre um dos nomes pedidos para saber se os pacotes chegaram e se o aparelho toca
+const abre=async need=>{ const i=[...need.keys()].find(lugar); if (!i) return ![...need.keys()].some(i=>D.on[i].length); try{ await pega(lugar(i)); return true; }catch{ return false; } };
+async function traz(nomes,lim){ for (let k=0;k<4;k++){ const d=D, need=nomes(); try{ await baixa(need,lim); if (d===D&&(D.res||await abre(need)||k&&!await reserva())) return; }catch(e){ if (d===D) throw e; } } }
 // uma frase do assunto k, sem repetir as duas últimas
 function F(k,d=0){ const l=D.b[k]; if (!l) return null; const u=ult[k]=ult[k]||[], q=l.map((_,i)=>i).filter(i=>!u.includes(i)), i=sorte(q.length?q:l.map((_,i)=>i)); u.push(i); if (u.length>Math.min(2,l.length-1)) u.shift(); const [p,a,t]=l[i]; return {r:['voz/b'+p,a,t],v:1,d}; }
 // o nome falado: inteiro, só o da camisa ou, para brasileiros, nome e sobrenome gravados em separado
@@ -51,8 +57,8 @@ function limpa(){ cala(); fila=[]; SOM.baixa(0); }
 
 // ---------- começo e fim da partida ----------
 // baixa as frases e os nomes antes da bola rolar. ids: quem mais importa (titulares), bc: o resto do elenco, cs: os dois clubes
-async function preparar(ids,bc,cs,mais){ if (!modo) return; try{ await dados(); const need=new Map(), poe=(i,v)=>need.set(i,(need.get(i)||0)+v); for (const c of cs){ const i=doClube(c); if (i) poe(i,6); } for (const [l,v] of [[ids,3],[bc,1]]) for (const i of l) for (const r of MC.G.P[i]&&clipes(MC.G.P[i])||[]) poe(r,v);
-  const pouco=navigator.connection?.saveData, lim=pouco?2e6:4e6; await Promise.all([...new Set(D.b.gol.concat(D.b.def,D.b.ini).map(r=>'voz/b'+r[0]))].map(SOM.pacote).concat(baixa(need,lim))); if (mais&&!pouco) await baixa(need,3e6); }catch(e){ console.warn('voz',e); } }
+async function preparar(ids,bc,cs,mais){ if (!modo) return; try{ await dados(); const nomes=()=>{ const need=new Map(), poe=(i,v)=>need.set(i,(need.get(i)||0)+v); for (const c of cs){ const i=doClube(c); if (i) poe(i,6); } for (const [l,v] of [[ids,3],[bc,1]]) for (const i of l) for (const r of MC.G.P[i]&&clipes(MC.G.P[i])||[]) poe(r,v); return need; };
+  const pouco=navigator.connection?.saveData, lim=pouco?2e6:4e6; await Promise.all([...new Set(D.b.gol.concat(D.b.def,D.b.ini).map(r=>'voz/b'+r[0]))].map(SOM.pacote).concat(traz(nomes,lim))); if (mais&&!pouco) await baixa(nomes(),3e6); }catch(e){ console.warn('voz',e); } }
 const todos=(M,k)=>M.t.flatMap(t=>t[k]||[]).filter(i=>i>=0);
 function abrir(M,o={}){ fechar(); if (o.vazio) return; E={M,nm:new Map(),min:M.min,tempos:new Set(),dono:-1,time:-1,passes:0,ditos:[],cor:0,vez:{},...o}; carrega(); }
 // quem liga a narração no meio do jogo também recebe os nomes dos dois times
@@ -116,7 +122,7 @@ function relogio(M,J){ const w=S(), m=M.min, [a,b]=M.g, tot=a+b, dif=Math.abs(a-
 function lance(l,M,vel){ if (!modo||!E||!D) return; E.vel=vel; if (M.min===1) apito(M); if (M.min===46&&!M.pro||M.min===91&&M.pro) apito(M); for (const f of l) texto(f,M,null); if (vel<4&&!l.length&&!agora&&MIN[M.min]&&!M.pro) diz(2,[F(MIN[M.min]),M.min!==90&&M.g[0]+M.g[1]?placar(M.g,.2):null]); }
 
 // uma amostra para quem está escolhendo: o gol de um clube e, se houver, de um jogador dele
-async function ouvir(ci,id){ try{ await dados(); const p=MC.G.P[id], i=doClube(ci); await baixa(new Map([...(i?[[i,1]]:[]),...(p&&clipes(p)||[]).map(r=>[r,1])]),6e6); }catch{ return false; } const e=E; limpa(); if (!E) E={nm:new Map(),M:null}; const a=await SOM.canal().A; void a; const ok=diz(5,[F('grm'),clube(ci,1.03,-.05),nome(id,1.07,.1)],{k:'amostra',ja:1,val:6}); if (!e) setTimeout(()=>{ if (E&&!E.M) E=null; SOM.descansa(); },9000); return ok; }
+async function ouvir(ci,id){ try{ await dados(); const p=MC.G.P[id]; await traz(()=>new Map([doClube(ci),...(p&&clipes(p)||[])].filter(Boolean).map(r=>[r,1])),6e6); }catch{ return false; } const e=E; limpa(); if (!E) E={nm:new Map(),M:null}; const a=await SOM.canal().A; void a; const ok=diz(5,[F('grm'),clube(ci,1.03,-.05),nome(id,1.07,.1)],{k:'amostra',ja:1,val:6}); if (!e) setTimeout(()=>{ if (E&&!E.M) E=null; SOM.descansa(); },9000); return ok; }
 return {abrir,fechar,preparar,campo,lance,gol:(M,g)=>{ if (modo&&E&&D) gol(M,g,{so:1,curto:1}); },pausar,ouvir,get modo(){ return modo; },set modo(v){ modo=cl(v|0,0,2); if (modo) carrega(); else limpa(); },calar:()=>limpa(),get falando(){ return !!agora||fila.length>0; },dados,_:{clipes:p=>clipes(p),diz,get E(){ return E; }}};
 })();
 if (typeof module!=='undefined') module.exports=VOZ;

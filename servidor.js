@@ -4,7 +4,7 @@
 'use strict';
 const http=require('http'), fs=require('fs'), path=require('path'), os=require('os'), zlib=require('zlib'), {createHash,randomBytes}=require('crypto');
 const RAIZ=__dirname+path.sep, PORTA=+(process.argv[2]??process.env.PORT??8000);
-const TIPOS={html:'text/html; charset=utf-8',js:'text/javascript; charset=utf-8',css:'text/css; charset=utf-8',json:'application/json; charset=utf-8',md:'text/plain; charset=utf-8',txt:'text/plain; charset=utf-8',webp:'image/webp',mp3:'audio/mpeg'};
+const TIPOS={html:'text/html; charset=utf-8',js:'text/javascript; charset=utf-8',css:'text/css; charset=utf-8',json:'application/json; charset=utf-8',md:'text/plain; charset=utf-8',txt:'text/plain; charset=utf-8',webp:'image/webp',mp3:'audio/mpeg',opus:'application/octet-stream'};
 const TEXTO=/^(html|js|css|json|md|txt)$/;
 
 // ---------- arquivos ----------
