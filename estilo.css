@@ -384,6 +384,11 @@ input[type=range]{padding:0;border:0;min-height:36px;accent-color:var(--gr1);bac
 .tcb:hover{background:rgba(8,20,14,.85)}
 .tcb:active{transform:scale(.94)}
 .tcb:focus-visible{outline:3px solid #ffd21f;outline-offset:2px}
+.fil{position:absolute;inset:0;z-index:7;cursor:pointer;overflow:hidden}
+.fil>i{position:absolute;inset:0;background:#000;opacity:0;pointer-events:none}
+.fil>.bt{position:absolute;right:max(14px,env(safe-area-inset-right));top:14px;z-index:2;min-height:44px;background:rgba(8,20,14,.86);color:#fff}
+.fil>.tcl{bottom:34px}
+@media(pointer:coarse){.fil>.bt{top:66px}}
 .tcl{position:absolute;left:0;bottom:18px;margin:0;padding:8px 18px 9px 16px;background:rgba(8,20,14,.86);border-left:5px solid #ffd21f;color:#fff;font-size:15px;opacity:0;translate:-12px 0;transition:opacity .22s ease-out,translate .22s ease-out;pointer-events:none}
 .tcl b{display:block;font-size:20px;font-weight:800}
 .tcl span:empty{display:none}

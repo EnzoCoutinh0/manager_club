@@ -24,7 +24,7 @@ Depois abra `http://localhost:8000`. O servidor só precisa do [Node](https://no
 - 75.027 jogadores reais em 3.147 clubes, com os elencos de 2026/27, e cerca de mil jogadores sem clube no mercado.
 - 14.249 fotos reais, com autor e licença na ficha de cada jogador. Quem não tem foto livre ganha um retrato desenhado, com tom de pele, corte de cabelo, barba e a camisa do clube.
 - Foto e aparência de qualquer jogador podem ser trocadas na ficha dele: uma imagem sua, várias de uma vez pelo nome do arquivo, ou pele, cabelo, barba, faixa e formato do rosto no editor. As imagens ficam só no aparelho.
-- Nome, lugares e ano de fundação reais dos estádios e clubes, e 2.911 treinadores reais, que são demitidos e trocam de clube ao longo da carreira.
+- Nome, lugares e ano de fundação reais dos estádios e clubes, e 3.066 treinadores reais, que são demitidos e trocam de clube ao longo da carreira.
 - Torneios continentais com o formato e, na primeira temporada, os participantes reais: Liga dos Campeões, Liga Europa e Liga Conferência com fase de liga de 36 clubes, Libertadores e Sul-Americana com prévia, grupos e mata-mata em ida e volta, e as copas da Concacaf, da América Central, do Caribe, da África, da Ásia e da Oceania.
 - Recopa, Supercopa da UEFA, supercopas nacionais, Copa Intercontinental todo ano e Mundial de Clubes com 32 times em 2029 e 2033.
 - Prorrogação e pênaltis, chave do mata-mata, artilheiros e galeria de campeões de cada copa.
@@ -130,6 +130,7 @@ Depois abra `http://localhost:8000`. O servidor só precisa do [Node](https://no
 
 - Partida jogável em 3D ou em pixel art, no teclado ou no celular, com jogadores de corpo inteiro em 48 movimentos, o uniforme real e número.
 - Câmera de TV em 3D, como numa transmissão: a grua desce do alto do estádio na apresentação dos times, a cabine acompanha o jogo, a festa do gol e o cartão são vistos de perto e o replay mostra outros ângulos. As opções trocam o 3D pelo pixel art, e aparelho lento volta para o pixel art sozinho.
+- Times perfilados em 3D antes de clássico, final, jogo de seleção e da estreia do treinador: os dois times em fila ao lado da arbitragem, a câmera passando de rosto em rosto com o nome dos craques, a mão no peito ou o abraço na hora do hino e os capitães no cara ou coroa. Um toque pula e as opções desligam.
 - Entrega da taça em 3D: num pódio no meio do campo o capitão ergue a taça, que depois passa de mão em mão com o nome de cada um na tela, com medalhas, papel picado, fitas, fogos, fotógrafos e o técnico jogado para o alto. São oito desenhos próprios de taça, e um toque troca a câmera. Também vale para o acesso. Aparelho lento ou sem placa de vídeo fica com a cena em pixel art.
 - Chegada ao clube em 3D: o reforço entra em campo entre os fotógrafos com o nome e o número nas costas, faz embaixadinhas, chuta a bola para a torcida, ergue o cachecol do clube e mostra a camisa ao lado do técnico. Trocar o número muda a camisa na hora. O treinador novo também é recebido, pela torcida e pelo elenco. Um toque passa para a próxima câmera.
 - Capitães de verdade em mais de 1.100 clubes de hoje, em 523 seleções das Copas e nos 50 times da Ultraliga. A faixa com a letra C aparece no braço dos dois times e passa para outro jogador quando o capitão sai.
@@ -245,6 +246,7 @@ Este repositório só tem código e dados livres. Ficam de fora os escudos dos c
 | `tv3.js` | Câmera da TV em 3D: a grua da apresentação, a cabine, a festa do gol, o replay, o cartão e a partida da tela inicial |
 | `taca3.js` | Entrega da taça em 3D: o pódio, as taças, as medalhas, o papel picado, os fogos, os movimentos e as câmeras |
 | `chega3.js` | Chegada do reforço e do treinador em 3D: a entrada, as embaixadinhas, o cachecol, a camisa e as câmeras |
+| `fila3.js` | Times perfilados antes do jogo em 3D: a fila, os gestos, o cara ou coroa, a câmera e os nomes |
 | `palco.js`, `visao.js`, `corpo3.js` | Imagem em 3D: a tela por cima do campo, o estádio com a torcida e a luz, e o corpo dos jogadores |
 | `comemora.js` | Comemorações de gol e quem ficou conhecido por cada uma |
 | `corpo.js` | Desenho dos jogadores: corpo, movimentos, uniforme e cabelo |
