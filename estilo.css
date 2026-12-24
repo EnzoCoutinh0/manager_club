@@ -370,7 +370,7 @@ input[type=range]{padding:0;border:0;min-height:36px;accent-color:var(--gr1);bac
 
 .cn{position:relative}
 .cnsom{position:absolute;right:8px;bottom:8px;width:44px;height:44px;display:grid;place-items:center;padding:0;border:0;border-radius:50%;background:rgba(8,20,14,.62);color:#fff;cursor:pointer}
-.cn-festa .cnsom{bottom:auto;top:8px;z-index:2}
+.cnsom{z-index:2}.cn-festa .cnsom{bottom:auto;top:8px}
 .cnsom:hover{background:rgba(8,20,14,.85)}
 .cnsom:active{transform:scale(.94)}
 .cnsom:focus-visible{outline:3px solid #ffd21f;outline-offset:2px}
@@ -378,7 +378,8 @@ input[type=range]{padding:0;border:0;min-height:36px;accent-color:var(--gr1);bac
 .tc3{position:absolute;inset:0;overflow:hidden;line-height:1.2}
 .tc3 .t3{position:absolute;inset:0;width:100%;height:100%;opacity:0;transition:opacity .35s ease-out}
 .tc3.em3d .t3{opacity:1}
-.tcb{position:absolute;right:8px;top:60px;width:44px;height:44px;display:grid;place-items:center;padding:0;border:0;border-radius:50%;background:rgba(8,20,14,.62);color:#fff;cursor:pointer;opacity:0;visibility:hidden}
+.cn-festa .tcb{top:60px}
+.tcb{position:absolute;right:8px;top:8px;width:44px;height:44px;display:grid;place-items:center;padding:0;border:0;border-radius:50%;background:rgba(8,20,14,.62);color:#fff;cursor:pointer;opacity:0;visibility:hidden}
 .tc3.on .tcb{opacity:1;visibility:visible}
 .tcb:hover{background:rgba(8,20,14,.85)}
 .tcb:active{transform:scale(.94)}
