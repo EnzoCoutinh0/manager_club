@@ -137,6 +137,7 @@ Depois abra `http://localhost:8000`. O servidor só precisa do [Node](https://no
 - Estádio com o tamanho do clube, torcida nas cores do time, árbitros, bancos, placas, dia e noite, e chuva, neve, vento e calor que mudam o ritmo do jogo.
 - Passe, enfiada, cruzamento e saída do goleiro calculados pelo tempo da bola e pela corrida de cada jogador. O companheiro vai ao encontro da bola e o rival pode cortar.
 - Drible com corte, pedalada, caneta e lençol, tabela com o companheiro, e gol de cabeça, voleio, bicicleta, peixinho, cavadinha, olímpico ou entrando com a bola nos pés.
+- Escanteio com a câmera atrás de quem bate: você leva o alvo pela área, dá a força e o efeito, e a bola vai aonde você escolheu. A defesa disputa pelo alto e o goleiro pode sair do gol.
 - Falta para o gol e pênalti em 3D, com a câmera atrás de quem bate: estádio, torcida, barreira e goleiro de perto. Você move o alvo no gol, segura para dar força e puxa para o lado para o efeito. Na hora de defender, escolhe para onde o goleiro pula. Na pausa dá para voltar à câmera da TV.
 - Câmera de primeira pessoa: jogue a partida pelos olhos do jogador que você controla, ou logo atrás dele, no estádio em 3D. A troca é pela tecla V, pelo botão do olho ou pelo menu de pausa. Quando a bola vai para um companheiro, a câmera voa até ele. As marcas no campo mostram quem vai receber o passe, onde a bola cai e a mira do chute, e as setas na borda dizem para que lado estão a bola e o gol. Vale na carreira, na carreira de jogador, no treino de habilidades e contra um amigo pela internet.
 - Controle de videogame com vibração, mouse para olhar em volta na primeira pessoa e tela cheia nas partidas, pelo menu de pausa ou de configurações.
@@ -233,7 +234,7 @@ Este repositório só tem código e dados livres. Ficam de fora os escudos dos c
 | `campo.js` | Partida jogável: física, passes, goleiros e inteligência dos times |
 | `treino.js` | Lições do treino dos controles |
 | `skills.js`, `skills_telas.js` | Treino de habilidades: os dez desafios, pontos e medalhas, e as telas dele |
-| `cobranca.js` | Falta e pênalti com a câmera atrás de quem bate: alvo, força, efeito e canto do goleiro |
+| `cobranca.js` | Falta, pênalti e escanteio com a câmera atrás de quem bate: alvo, força, efeito e canto do goleiro |
 | `olhos.js` | Câmeras de dentro do campo: pelos olhos do jogador ou atrás dele, com o direcional, as marcas e as setas dessas câmeras |
 | `controle.js`, `inteira.js` | Controle de videogame, com vibração, e tela cheia nas partidas, sem deixar a tela do aparelho apagar |
 | `tv3.js` | Câmera da TV em 3D: a grua da apresentação, a cabine, a festa do gol, o replay, o cartão e a partida da tela inicial |
