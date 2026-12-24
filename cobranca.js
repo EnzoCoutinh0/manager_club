@@ -84,7 +84,9 @@ function marcas(J){ const q=J.par, chao=[], cima=[]; chao.push(...alvosHab(J)); 
     cima.push({f:1,p:[E.X,E.y,E.z],t:r*2*pulsa,h:r*1.7*pulsa,c:[...c.slice(0,3),.95],e:'gol'},{f:0,p:[E.X,E.y,E.z],t:.16,c,e:'gol'}); const dif=J.dif??1; if (dif<3){ const o=CAMPO.rumo(J,q,E.cob,max(.2,f),E.y,E.z,ef), n=19, ate=dif===2?.6:1; for (let i=2;i<n;i++){ const s=(i/n)**1.3, t=o.T*s; if (s>ate) break; const bx=q.x+o.vx*t, by=q.y+o.vy*t+.5*o.ay*t*t, bz=max(.11,.11+o.vz*t-.5*(CAMPO.G9+o.az)*t*t); chao.push({f:0,p:[bx,by,bz],t:.075+.0065*hypot(bx-VISAO.cam.x,by-VISAO.cam.y),c:[c[0],c[1],c[2],.9],e:'tela'}); } } }
   if (E.g>=0&&!x.opc.dois) for (const v of [-1,0,1]){ const s=E.esc===v; const k=s?1.15:.8; const p=[E.X,GY+v*E.d*2.35,v?1.25:3.05], z=v?k:k*.8, m=(q,c)=>({f:2,p,t:z*q,h:z*q,c,e:'tela',g:v*PI/2}); cima.push(m(1.3,[.03,.07,.05,s?.9:.62]),m(1,s?AMA:[1,1,1,.92])); }
   if (E.l===1||E.l===0&&x.opc.dois) chao.push({f:1,p:[p.x,p.y,.02],t:1.5,c:E.l?[.25,.82,1,.9]:[1,.82,.12,.9],e:'chao'}); return {chao,cima}; }
-function desenha(J,dt){ const c=camera(J,dt), m=marcas(J); return PALCO.desenha(dt,c,{marcas:m.chao,porCima:m.cima}); }
+function desenha(J,dt){ const c=camera(J,dt), m=marcas(J); const D=(E.X-c.x)*cos(c.th)+(GY-c.y)*sin(c.th)+(E.es?9:2.6);
+  // tudo nítido até a linha do gol; a torcida atrás dele fica levemente fora de foco
+  return PALCO.desenha(dt,c,{marcas:m.chao,porCima:m.cima,cine:1,...(D>4?{lente:[D/2,.0125,D/2]}:{borra:0})}); }
 return {CHAVE,abre,fecha,quadro,desenha,acao,ent,solta,sai,escolhe,get opcao(){ return opcao(); },set opcao(v){ try{ v?localStorage.setItem(CHAVE,v):localStorage.removeItem(CHAVE); }catch{} if (v==='tv') sai(); },get on(){ return !!E?.on; },get E(){ return E; }};
 })();
 if (typeof module!=='undefined') module.exports=COBRANCA;

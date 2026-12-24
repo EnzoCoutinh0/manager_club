@@ -165,6 +165,7 @@ Depois abra `http://localhost:8000`. O servidor só precisa do [Node](https://no
 - Drible com corte, pedalada, caneta e lençol, tabela com o companheiro, e gol de cabeça, voleio, bicicleta, peixinho, cavadinha, olímpico ou entrando com a bola nos pés.
 - Escanteio com a câmera atrás de quem bate: você leva o alvo pela área, dá a força e o efeito, e a bola vai aonde você escolheu. A defesa disputa pelo alto e o goleiro pode sair do gol.
 - Árbitro de vídeo nas partidas: gol por impedimento, pênalti e cartão são revisados com o lance congelado em 3D, as duas linhas no gramado e a distância em centímetros. O árbitro vai ao monitor, os jogadores esperam e a torcida reage. As partidas têm VAR como na vida real (72 campeonatos, copas e Copas do Mundo de 2018 em diante), sempre ou nunca, à sua escolha.
+- Câmera de cinema nas cenas de perto: o fundo sai de foco, o corpo faz sombra nele mesmo, a grama tem fios que balançam com o vento e os contornos ficam lisos. Vale na festa do gol, no cartão, no VAR, na falta e no pênalti, na entrada dos times, na entrega da taça, na coletiva, no vestiário, na negociação e na chegada ao clube. Em aparelho lento ela diminui e desliga sozinha.
 - Falta para o gol e pênalti em 3D, com a câmera atrás de quem bate: estádio, torcida, barreira e goleiro de perto. Você move o alvo no gol, segura para dar força e puxa para o lado para o efeito. Na hora de defender, escolhe para onde o goleiro pula. Na pausa dá para voltar à câmera da TV.
 - Câmera de primeira pessoa: jogue a partida pelos olhos do jogador que você controla, ou logo atrás dele, no estádio em 3D. A troca é pela tecla V, pelo botão do olho ou pelo menu de pausa. Quando a bola vai para um companheiro, a câmera voa até ele. As marcas no campo mostram quem vai receber o passe, onde a bola cai e a mira do chute, e as setas na borda dizem para que lado estão a bola e o gol. Vale na carreira, na carreira de jogador, no treino de habilidades e contra um amigo pela internet.
 - Controle de videogame com vibração, mouse para olhar em volta na primeira pessoa e tela cheia nas partidas, pelo menu de pausa ou de configurações.
@@ -280,6 +281,7 @@ Este repositório só tem código e dados livres. Ficam de fora os escudos dos c
 | `chega3.js` | Chegada do reforço e do treinador em 3D: a entrada, as embaixadinhas, o cachecol, a camisa e as câmeras |
 | `fila3.js` | Times perfilados antes do jogo em 3D: a fila, os gestos, o cara ou coroa, a câmera e os nomes |
 | `palco.js`, `visao.js`, `corpo3.js` | Imagem em 3D: a tela por cima do campo, o estádio com a torcida e a luz, e o corpo dos jogadores |
+| `cinema.js` | Câmera de cinema das cenas de perto: foco e desfoque, sombra do corpo nele mesmo, fios de grama e brilho das luzes |
 | `comemora.js` | Comemorações de gol e quem ficou conhecido por cada uma |
 | `corpo.js` | Desenho dos jogadores: corpo, movimentos, uniforme e cabelo |
 | `rosto.js` | Desenho do rosto: pele, olhos, cabelo e barba |

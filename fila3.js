@@ -7,7 +7,7 @@ const {L,GY,cl}=CAMPO, {B}=CORPO, {sin,cos,atan2,max,min,abs,hypot,PI}=Math, {mi
 // ---------- movimentos ----------
 const POSES={
   // mãos para trás, braços soltos, mão no peito na hora do hino e abraçado com quem está do lado
-  tras:q=>B({alt:.9+.002*onda(q),p:[[.03,.12,.04],[-.01,.12,.04]],b:[[-.62,.12,.5,.95],[-.62,.12,.5,.95]],c:[-.04,0]}),
+  tras:q=>B({alt:.9+.002*onda(q),p:[[.03,.12,.04],[-.01,.12,.04]],b:[[-.4,.1,.74,1.12],[-.4,.1,.74,1.12]],c:[-.04,0]}),
   lado:q=>B({alt:.9+.002*onda(q),p:[[.03,.1,.05],[-.02,.1,.04]],b:[[.03,.1,.16,.06],[.03,.1,.16,.06]],c:[-.04,0]}),
   peito:q=>B({alt:.9+.002*onda(q),p:[[.03,.1,.05],[-.02,.1,.04]],b:[[.5,-.08,2.08,.92],[.03,.1,.16,.06]],c:[-.1,0]}),
   abraco:q=>B({alt:.9+.002*onda(q),lad:.012*onda(q,.5),p:[[.03,.11,.05],[-.02,.11,.04]],b:[[-.1,1.36,.32,0],[-.1,1.36,.32,0]],c:[-.1,0]}),
@@ -50,7 +50,7 @@ function camera(n,w,D){ const as=PALCO.w/max(1,PALCO.h), pe=as<1, v=cl(w/D,0,1),
 // a moeda sobe girando e cai na palma
 function moeda(w){ const s=w-LANCE; if (w<.4||s>1.15) return []; const h=s<0?0:s<1.05?4.9*(s*1.05-s*s):0, g=s>0&&s<1.05?abs(cos(s*34)):1; return [{f:0,p:[L/2-.02,GY-.18,1.22+h],t:.075,h:.075*max(.12,g),c:[1,.8+.15*g,.35,1],e:'tela'}]; }
 function rotulo(n,w,D){ if (n==='geral') return w>.3?x.titulo:null; if (n==='moeda') return w>.3&&w<D-.4?['Cara ou coroa',x.times.join(' x ')]:null; const X=alvoX(w,D)+.1; let q=null; for (const i of astros) if (lugar[i].x-1.3<X) q=i; if (q==null||X-lugar[q].x>1.55) return null; const p=x.J().P[q], num=x.num(q); return [p.nome,q===cap[p.s]?`Capitão${num!=null?`, camisa ${num}`:''}`:num!=null?`Camisa ${num}`:x.times[p.s]]; }
-const OP={bola:false};
+const OP={cine:1,bola:false};
 function desenha(J,dt){ if (!on) return false; const [n,w,D]=plano(); C=camera(n,w,D); OP.pose=i=>gesto(i,n,w); OP.gente=g=>gente(g,n,w); OP.bola=n==='moeda'; OP.marcas=n==='moeda'?moeda(w):null; const r=PALCO.desenha(dt,C,OP); diz(rotulo(n,w,D)); return r; }
 return {abre,fecha,pula,quadro,desenha,pode,DURA,PLANOS,get on(){ return on; },get plano(){ return on?plano()[0]:''; },get t(){ return t; },em(v){ t=v; }};
 })();

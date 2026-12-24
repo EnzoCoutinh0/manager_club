@@ -171,11 +171,11 @@ function gestoColetiva(p,i,dt,fala){ p.hu=''; p.fa=i===0&&fala?1:0; const nome=i
 function gestoVest(p,i,dt,fala,rea){ p.fa=p.tec?fala?1:0:rea>=2&&p.est<.42?1:0; p.hu=p.tec?fala?d.reage<0||d.diz&&/RAÇA/.test(d.diz)?'b':'':rea>=2?'r':'':rea!=null?rea>=0?'r':'t':fala?'':d.clima<0?'t':d.clima>0&&p.est<.6?'r':''; if (p.tec){ const nome=fala?(d.reage<0||d.diz&&/RAÇA/.test(d.diz)?'forte':floor(T*.6)%2?'aponta':'forte'):rea>=2?'palmas':floor(T*.13)%3===2?'espera':floor(T*.13)%3?'fala':'aponta', x=.25+.45*sin(T*.21), g=-FRENTE+.5*sin(T*.33); return [troca(p,nome,T*(nome==='palmas'?1.6:1)+p.f,dt),0,g,0,0,X0+x,p.y]; }
   const de=p.est; let nome=p.jeito; if (rea!=null){ if (rea>=2) nome=de<.42?'punho':'palmas'; else if (rea>=0) nome=de<.62?'bate':'ouve'; else nome=de<.65?'triste':'curvo'; } else if (!fala&&d.clima<0) nome=de<.55?'triste':de<.8?'curvo':nome; else if (!fala&&d.clima>0) nome=de<.3?'bate':nome; else if (fala) nome=de<.5?'ouve':'curvo';
   const pe=nome==='punho'||nome==='palmas', t=P3.J.P[0], o=troca(p,nome,T*p.v*(nome==='palmas'?1.7:1)+p.f,dt), c=nome==='triste'?o:vira(o,p.x,p.y,p.ang,X0+.25+.45*sin(T*.21),t.y), f=pe?.2:0; return [c,0,p.ang,0,0,p.x+cos(p.ang)*f,p.y+sin(p.ang)*f]; }
-const OP={bola:false,chao,solidos};
+const OP={cine:1,bola:false,chao,solidos};
 function desenha(dt){ const {S,J,M}=P3; T=P3.t; if (d.fala>0) d.fala=max(0,d.fala-dt); const fala=d.fala>0; if (falava&&!fala&&tipo==='vest'){ corta('geral'); T=P3.t; } falava=fala; agora=plano(); const [n,w,D]=agora, c=camera(n,w,D), rea=tipo==='vest'&&d.reage!=null&&!fala?d.reage:null, nome=d.tecn||d.nome;
   if (tipo==='coletiva') for (const g of S.gente) if (g.jor){ const alto=!fala&&d.fala==null&&g===S.gente[floor(T/3.1)*5%S.gente.length]; g.pose=troca(g,alto?'pergunta':g.mov,T*.7+g.f,dt); }
   OP.pose=i=>tipo==='vest'?gestoVest(J.P[i],i,dt,fala,rea):gestoColetiva(J.P[i],i,dt,fala); OP.marcas=[]; if (tipo==='coletiva') M.fotos.forEach((p,i)=>{ if (p.lente&&(T*(.7+p.f*.5)+p.f*7+i*.37)%1<(fala?.09:.04)) OP.marcas.push({f:4,p:p.lente,t:1.5,c:[1,1,1,.9],e:'tela'}); });
-  const g=VISAO.AJ.gl?recursos(VISAO.AJ):null; OP.sombras=g?[{f:g.mov,k:UM}]:[]; PALCO.desenha(dt,c,OP);
+  const g=VISAO.AJ.gl?recursos(VISAO.AJ):null; OP.sombras=g?[{f:g.mov,k:UM}]:[]; OP.foco=tipo==='coletiva'&&n!=='plateia'?[X0+(M.xs?.[0]||0),Y0-.45,1.4]:null; PALCO.desenha(dt,c,OP);
   P3.diz(fala&&d.diz?[d.diz,nome||'Técnico']:(n==='perto'||n==='tecnico')&&w>.5&&w<4.6&&nome?[nome,d.eu?'Entrevista coletiva':'Técnico']:null); }
 
 for (const n in ROTEIRO) TACA3.roteiro(n,{sh:{sala:TINTA3},som:.2,arruma:(x,mu)=>arruma(Object.assign(x,{tipo3:n}),mu),monta:n==='vest'?montaVest:montaColetiva,desenha,plano,get prova(){ tipo=n; return 1; },

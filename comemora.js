@@ -46,6 +46,8 @@ function destino(J,p,i){ const F=festa(J), g=J.P[J.golP], t=J.golT; if (F.frio) 
 // um passo da festa na simulação: ir e frear são do campo.js
 function passo(J,dt,ir,frear){ const F=festa(J), t=J.golT, G=F.G; J.P.forEach((p,i)=>{ if (p.fora) return; const d=p.s===J.golS?destino(J,p,i):null; if (d) return ir(J,p,d[0],d[1],dt,d[2]); const eu=i===J.golP;
     if (eu&&G?.escorrega&&t<G.p+1.1){ const v=hypot(p.vx,p.vy)||1, q=max(0,G.escorrega*(1-(t-G.p)/1.1))/v; p.vx*=q; p.vy*=q; p.x+=p.vx*dt; p.y=min(H-1.2,p.y+p.vy*dt); return; }
+    // adversário que ficou no meio da festa sai andando de perto, e só volta a parar quando está longe do grupo
+    if (p.s!==J.golS&&!p.gk){ const g=J.P[J.golP], X=p.x-g.x, Y=p.y-g.y-1, m=hypot(X,Y)||1; if (m<4.6) return ir(J,p,p.x+X/m*4,max(2,min(H-2,p.y+Y/m*4-1)),dt,.46); }
     frear(p,dt); if (p.s===J.golS){ const a=eu?FRENTE:atan2(J.P[J.golP].y+1.5-p.y,J.P[J.golP].x-p.x), m=min(1,dt*9); p.fx+=(cos(a)-p.fx)*m; p.fy+=(sin(a)-p.fy)*m; } }); }
 // o gesto u segundos depois de parar: [movimento, momento, direção, altura do pulo]
 function gesto(G,u){ const l=G.g||[[G.c]], b=FRENTE+(G.lado||0); for (let k=0;;k++){ const [m,d,z=0]=l[k]; if (d&&u<d) return [m,min(.999,u/d),G.giro?b-2*PI*(1-u/d):b,z*max(0,sin(u/d*PI))]; if (k===l.length-1){ const q=u/(G.v||1.4); return [m,q%1,b,z*abs(sin(q*PI))]; } u-=d; } }

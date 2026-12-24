@@ -86,11 +86,11 @@ function deFrente(J,a,ang,as,t,z=1.24){ const pe=as<1, d0=pe?5.6:4.5; if (V.al==
 // depois da decisão do gol a câmera procura quem fez
 const reage=J=>v.k==='imp'&&!v.pe&&v.t>2.45&&J.golP>=0&&!J.P[J.golP]?.fora?J.P[J.golP]:null;
 function desenha(J,dt){ if (!x||!PALCO.w) return false; const as=PALCO.w/max(1,PALCO.h), t=v.t, a=juizDe(), longe={x:-70,y:-70,pose:'parado',q:0,ang:0}; let c, op={};
-  if (et===1&&v.k==='imp'&&med){ c=voo(as,t); const ok=PALCO.desenha(0,c,{marcas:linhas(t),porCima:pontos(t),some:t>TL.d+.4?p=>med.some.has(p):null,gente:o=>o.tipo==='arb'?longe:null}); nomes(t); return ok; }
+  if (et===1&&v.k==='imp'&&med){ c=voo(as,t); const ok=PALCO.desenha(0,c,{cine:1,borra:.7,marcas:linhas(t),porCima:pontos(t),some:t>TL.d+.4?p=>med.some.has(p):null,gente:o=>o.tipo==='arb'?longe:null}); nomes(t); return ok; }
   if (et===1&&g&&R&&t>=NOMON){ c=repete(as,t); const n=naFita(t), k=n[1]&&abs(n[0]-g.f0)<9; op={some:livra(c,v,1.6),gente:o=>o.tipo==='arb'?longe:null,marcas:k?[{f:1,p:[v.x,v.y,.03],t:2.1,c:[1,.85,.15,.95],e:'chao'}]:null}; }
   else if (et===1&&temMon(v)&&a) c=doMonitor(as);
   else { const p=et===2?reage(J):null; if (p){ if (V.quem!==p){ V.quem=p; V.al=null; } const e=CENA.acao(x.S(),J,p,J.golP); c=deFrente(J,p,e[2]??atan2(p.fy,p.fx),as,t-2.45,1.2); op={some:livra(c,p)}; } else if (a){ if (et===2&&V.pose!==(a.pose==='telaVar')){ V.pose=a.pose==='telaVar'; V.al=V.al??null; } c=deFrente(J,a,PI/2-.1,as,t); op={some:livra(c,a)}; } else return false; }
-  return PALCO.desenha(dt,c,op); }
+  return PALCO.desenha(dt,c,{cine:1,...op}); }
 // partida que se vê no lugar da de verdade: o lance congelado ou a fita
 function cena(){ if (!v||et!==1||!R) return null; if (v.k==='imp') return R; if (!g||v.t<NOMON) return null; x.enche(R,g,naFita(v.t)[0]); return R; }
 

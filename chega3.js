@@ -111,7 +111,7 @@ function camera(n,w,D){ const as=PALCO.w/max(1,PALCO.h), v=cl(w/D,0,1), e=v*.45+
   const q={ costas:[[.5,y+2.15,1.5],[1.25,y+4.6,1.8],[0,y,1.3],[-.25,y-1.6,1.42],.95,1.9,1.15,2.6], vira:[[-1.3,5,1.15],[.3,3.7,1.42],[0,0,1.04],[0,0,1.24],1.7,1.25,2.3,1.5], bola:[[-2.7,4.4,.7],[-1.3,4.9,.8],[0,.1,1.04],[.15,.1,1.24],1.9,2.1,2.5,2.9],
     cachecol:[[1,3.4,.95],[-.55,3.1,1.45],[0,0,1.6],[0,0,1.7],2.1,1.9,1.95,1.6], camisa:[[1.05,3.9,1.3],[-.35,3.2,1.32],[.2,0,1.14],[-.12,0,1.16],2.1,1.65,1.95,1.5], geral:[[8.5,13.5,3.3],[-3,10.6,2.3],[0,-2,2.5],[0,-2.4,2.7],10.5,9,6.6,5.2], perto:[[.75,2.5,1.55],[.15,2.1,1.6],[0,0,1.5],[0,0,1.53],.95,.85,1.1,.92] }[n];
   const p=mis(q[0],q[1],e), o=mis(q[2],q[3],e), dx=o[0]-p[0], dy=o[1]-p[1], dz=o[2]-p[2], la=mis(q[4],q[5],e), al=mis(q[6],q[7],e); return {x:X0+p[0],y:Y0+p[1],z:p[2],th:atan2(dy,dx)+sin(T*.9)*.004,fi:atan2(dz,hypot(dx,dy))+sin(T*1.27+1)*.003,fov:min(as<1?1.3:1.15,2*atan(max(al/2,la/2/as)/hypot(dx,dy,dz)))}; }
-const OP={bola:false,solidos};
+const OP={cine:1,bola:false,solidos};
 function desenha(dt){ const {S,J,M}=P3, a=VISAO.AJ; T=P3.t; agora=plano(); const [n,w,D]=agora, c=camera(n,w,D), eu=astro(n,w), g=recursosJa(a); S.canto=n==='cachecol'||n==='geral'?.6:.35; S.E&&(S.Emin=n==='cachecol'?[1,1]:[.75,.75]);
   for (const p of M.fotos){ p.ang=atan2(Y0+eu[3]-p.y,X0+eu[2]-p.x); } J.P[0].x=X0+eu[2]; J.P[0].y=Y0+eu[3];
   if (n==='bola'){ const b=bolaEm(w), s=J.P[0].g.v.esc||1, fx=cos(eu[1]), fy=sin(eu[1]); J.B.x=X0+(fx*b[1]-fy*b[0])*s; J.B.y=Y0+(fy*b[1]+fx*b[0])*s; J.B.z=b[2]*s; } else { J.B.x=-500; J.B.y=0; J.B.z=0; }

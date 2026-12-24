@@ -241,7 +241,7 @@ function fecha(){ pede++; canto=null; cancelAnimationFrame(raf); raf=0; if (cvs&
 const ROT={}; let R=null;
 const sala={VISAO,PALCO,get S(){ return S; },set S(v){ S=v; },get J(){ return J; },set J(v){ J=v; },get M(){ return M; },set M(v){ M=v; },get G(){ return G; },set G(v){ G=v; },get t(){ return t; },set t(v){ t=v; },get u(){ return u; },
   sorte,mis,suave,cf,claro,entre,onda,POSES,MATERIAL,X0,Y0,UM,porcao,PAPEL,FITA,peca,maquinas,malhaMaquina,oficina,folha,escudo,diz:q=>diz(q)};
-const OP={bola:false,pose:i=>gesto(J.P[i]),solidos,luzes};
+const OP={cine:1,bola:false,pose:i=>gesto(J.P[i]),solidos,luzes};
 function desenha(dt){ if (R) return R.desenha(dt); const c=camera(); S.Emin=t<SOBE-.1?[.42,.42]:[1,1]; S.canto=.5; poeTaca(); OP.sombras=[{f:null,k:UM}]; const a=VISAO.AJ; if (a.gl){ const g=recursos(a); OP.sombras=[{f:g.vulto,k:UM}]; if (g.taca) OP.sombras.push({f:g.taca,k:taca.k}); } OP.marcas=clareia(); PALCO.desenha(dt,c,OP); rotulo(); }
 // o nome de quem está com a taça, como na televisão
 let dito=''; function diz(q){ const p=el.querySelector('.tcl'), x=q?q.join('|'):''; if (x===dito&&p.dataset.x===x) return; dito=p.dataset.x=x; p.classList.toggle('on',!!q); if (q){ p.firstChild.textContent=q[0]; p.lastChild.textContent=q[1]; } }

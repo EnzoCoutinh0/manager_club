@@ -161,7 +161,7 @@ function gesto(p,dt){ const c=cena(p), q=p.q3; if (!c) return [B({}),0,0,-50,0,-
   // olha para quem está falando. Quem pensa ou assina olha para o papel
   if (mv!=='pensa'&&mv!=='assina'&&mv!=='anda'&&mv!=='desanima'&&mv!=='cochicha'){ const J=P3.J.P, a=q==='t'?fala('j')&&J[2]||J[1]:fala('a')&&q==='j'?(floor(T*.3)%2?J[1]:J[0]):J[0]; o=vira(o,p.x,p.y,p.ang,a.x,a.y,q==='j'?1.1:.85); }
   p.hu=c.h??(q==='a'?animo():q==='j'?(d.pac>=3?'r':''):''); p.fa=fala(q)?1:0; return [o,0,p.ang,0,0,p.x,p.y]; }
-const OP={bola:false,chao,solidos,marcas:[]};
+const OP={cine:1,bola:false,chao,solidos,marcas:[]};
 function desenha(dt){ const {S,J}=P3; T=P3.t; if (d.fala>0) d.fala=max(0,d.fala-dt); const [n,w,D]=plano(), c=camera(n,w,D); S.o.sala.sol=SOL[n]||[.08,.62,.78]; OP.pose=i=>gesto(J.P[i],dt); const g=VISAO.AJ.gl?recursos(VISAO.AJ):null; OP.sombras=g?[{f:g.mov,k:UM}]:[]; PALCO.desenha(dt,c,OP);
   const q=d.quem||'a'; P3.diz(d.fala>0&&d.diz?[d.diz,q==='t'?d.tecn||'Técnico':q==='j'?d.nome||'':d.empn||'Empresário']:null); }
 
