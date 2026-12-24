@@ -187,6 +187,8 @@ if (typeof document!=='undefined'){
 }
 // os modelos de um estilo, na ordem do arquivo: [número, cor da manga (0 camisa, 1 segunda, 2 terceira)]
 const modelos=des=>lista[des]||[];
-return {kit,par,longe,goleiro,abertura,tela,textura,rgb,pintar,dist,lum,mix,tom,hash,tradicao,carregar,historico,pronto,modelos,ANO0};
+// de que time é um uniforme, para o escudo no peito dos bonecos
+const donos=new WeakMap(), marca1=(k,c)=>{ if (k&&typeof k==='object') donos.set(k,c); return k; };
+return {kit:(c,ano,tipo)=>marca1(kit(c,ano,tipo),c),goleiro:(c,ano,o)=>marca1(goleiro(c,ano,o),c),dono:k=>donos.get(k),doTime:marca1,par,longe,abertura,tela,textura,rgb,pintar,dist,lum,mix,tom,hash,tradicao,carregar,historico,pronto,modelos,ANO0};
 })();
 if (typeof module!=='undefined') module.exports=UNI;

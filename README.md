@@ -147,6 +147,7 @@ Depois abra `http://localhost:8000`. O servidor só precisa do [Node](https://no
 **Partida**
 
 - Partida jogável em 3D ou em pixel art, no teclado ou no celular, com jogadores de corpo inteiro em 48 movimentos, o uniforme real e número.
+- Jogadores em 3D com ombro, cotovelo, cintura e joelho que dobram sem emenda, queixo, nariz e nuca, 22 cortes de cabelo com volume, o escudo do clube no peito e o nome e o número nas costas. O técnico e a imprensa vestem terno, colete, jaqueta, moletom, agasalho, polo ou sobretudo, com gravata, cachecol, crachá e boné.
 - Câmera de TV em 3D, como numa transmissão: a grua desce do alto do estádio na apresentação dos times, a cabine acompanha o jogo, a festa do gol e o cartão são vistos de perto e o replay mostra outros ângulos. As opções trocam o 3D pelo pixel art, e aparelho lento volta para o pixel art sozinho.
 - Times perfilados em 3D antes de clássico, final, jogo de seleção e da estreia do treinador: os dois times em fila ao lado da arbitragem, a câmera passando de rosto em rosto com o nome dos craques, a mão no peito ou o abraço na hora do hino e os capitães no cara ou coroa. Um toque pula e as opções desligam.
 - Entrega da taça em 3D: num pódio no meio do campo o capitão ergue a taça, que depois passa de mão em mão com o nome de cada um na tela, com medalhas, papel picado, fitas, fogos, fotógrafos e o técnico jogado para o alto. São oito desenhos próprios de taça, e um toque troca a câmera. Também vale para o acesso. Aparelho lento ou sem placa de vídeo fica com a cena em pixel art.

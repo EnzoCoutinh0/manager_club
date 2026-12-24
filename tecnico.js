@@ -30,6 +30,8 @@ function visual(o){ o={...PADRAO,...o}; const a=h(o.c1), b=h(o.c2), g=h(o.c3), q
   // cachecol em volta do pescoço, com uma ponta na frente; crachá com cordão
   if (+o.cc){ const r=v.roupa, l=claro(x)>140?[40,40,44]:[244,244,240]; v.gola=x; v.roupa=(s,f,t)=>t>.86&&abs(s)<.62?x:f>0&&t>.3&&abs(s-.3)<.13?((t*9)%1<.3?l:x):r(s,f,t); }
   if (+o.cr){ const r=v.roupa; v.roupa=(s,f,t)=>f>0?t>.3&&t<.47&&abs(s)<.15?(t>.41?[30,90,200]:[248,248,246]):t>=.47&&t<.9&&abs(abs(s)-(t-.47)*.62)<.035?[30,90,200]:r(s,f,t):r(s,f,t); }
+  // para o boneco em 3D: a roupa e as cores, que lá é desenhada com linhas
+  v.corte={t:o.tr,a,b,g,x:+o.cc?x:null,cr:+o.cr?1:0,z:o.tr==='agasalho'?(claro(a)>128?[24,26,30]:[244,244,240]):null,y:1};
   const k=+o.bo; if (k){ const esp=v.traje>1; v.bone=k===3?esc(q,claro(q)<40?1.7:.95):+o.cc?x:esp?esc(a,.8):q; if (k===2) v.gorro=esc(v.bone,claro(v.bone)<60?1.7:.72); if (k===3){ v.chapeu=1; v.gorro=[24,22,22]; } } return v; }
 // uma pessoa desenhada, com fundo transparente. Devolve a tela e onde ficam os pés
 function boneco(o,pose,ang,k,q=.1){ const s=C.desenhar(visual(o),pose,ang,k,{q}), cv=document.createElement('canvas'); cv.width=s.w; cv.height=s.h; const g=cv.getContext('2d'), im=g.createImageData(s.w,s.h); new Uint32Array(im.data.buffer).set(s.px); g.putImageData(im,0,0); return {cv,ox:s.ox,oy:s.oy,cab:s.cab}; }

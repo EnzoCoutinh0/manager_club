@@ -25,8 +25,13 @@ function pontos(img,w,h,{sx=0,sy=0,sw=img.width,sh=img.height,borda=true}={}){ c
 const semente=ROSTO.semente;
 // o tecido do uniforme chega depois da imagem: até lá vale a cor chapada, e a cena se repinta quando ele vem
 function tecido(S,k){ const id=JSON.stringify([k.a,k.b,k.c,k.m,k.des,k.cal,k.mei,k.d]); let t=S.tx.get(id); if (!t){ t={id}; S.tx.set(id,t); t.t=UNI.textura(k,(r,ok)=>{ if (ok){ t.t=r; t.ok=1; S.sp.clear(); S.suja=1; } }); } return t; }
+// o escudo do time para o peito dos bonecos em 3D: ok vira 1 quando a figura chega e -1 quando não existe
+const folhasE=new Map(), brasoes=new WeakMap();
+function bordado(c){ if (!c||!u?.escudo) return null; let e=brasoes.get(c); if (e) return e; e={ok:0,im:null,r:null,band:!!c.nac}; brasoes.set(c,e); let f=null; try { f=u.escudo(c); } catch(x){} if (!f||!f.src&&!f.svg){ e.ok=-1; return e; }
+  const src=f.src||desenhoSvg(f.svg,c.nac?210:160,c.nac?140:184); let im=folhasE.get(src); if (!im){ im=new Image(); if (f.src) folhasE.set(src,im); im.src=src; }
+  const veio=()=>{ const W=im.naturalWidth, H=im.naturalHeight, l=f.n!=null?W/f.cols:0; e.im=im; e.r=l?[f.n%f.cols*l,floor(f.n/f.cols)*l,l,l]:[0,0,W,H]; e.ok=W?1:-1; }; if (im.complete&&im.naturalWidth) veio(); else { im.addEventListener('load',veio,{once:true}); im.addEventListener('error',()=>{ e.ok=-1; },{once:true}); } return e; }
 const corDoNumero=(k)=>{ const m=rgb(k.a); return [rgb(k.b),[250,250,248],[18,20,24]].sort((x,y)=>abs(claro(y)-claro(m))-abs(claro(x)-claro(m)))[0]; };
-function jogador(S,p,k,o={}){ let m=null; const v=u.look(p), q=semente('x'+p.n), tx=tecido(S,k), id='j'+p.i+tx.id+(o.cap?'c':'')+(o.num??''); return {id,k,tx,p,v:{pele:ROSTO.PELE[v.pe],cab:ROSTO.CAB[v.ca],cabB:ROSTO.CAB[v.cb??v.ca],est:v.es,barba:v.ba,fa:v.fa===1?[246,246,244]:v.fa===2?[26,26,30]:null,face:()=>m||(m=ROSTO.mapa(v)),cabecao:.158,esc:cl(1+(v.al-181)/181*1.15,.9,1.12),lg:1,chut:CORPO.CHUT[q(7)],get kit(){ return tx.t; },num:o.num,corN:corDoNumero(k),manga1:p.p?.[0]===0||q(5)===0?1:0,luva:o.luva&&p.p?.[0]===0?[240,240,236]:null,faixa:o.cap?[255,214,30]:null}}; }
+function jogador(S,p,k,o={}){ let m=null; const v=u.look(p), q=semente('x'+p.n), tx=tecido(S,k), id='j'+p.i+tx.id+(o.cap?'c':'')+(o.num??''); return {id,k,tx,p,v:{pele:ROSTO.PELE[v.pe],cab:ROSTO.CAB[v.ca],cabB:ROSTO.CAB[v.cb??v.ca],est:v.es,barba:v.ba,fa:v.fa===1?[246,246,244]:v.fa===2?[26,26,30]:null,face:()=>m||(m=ROSTO.mapa(v)),cabecao:.158,esc:cl(1+(v.al-181)/181*1.15,.9,1.12),lg:1,chut:CORPO.CHUT[q(7)],get kit(){ return tx.t; },num:o.num,corN:corDoNumero(k),brasao:bordado(UNI.dono(k)),manga1:p.p?.[0]===0||q(5)===0?1:0,luva:o.luva&&p.p?.[0]===0?[240,240,236]:null,faixa:o.cap?[255,214,30]:null}}; }
 // rosto do retrato (52 por 52) sem a camisa, para as cenas de perto. est: 1 de olhos fechados, 2 falando
 function rosto(S,p,est=0){ const id='r'+p.i+'|'+est; let s=S.sp.get(id); if (s) return s; s={w:52,h:52,ox:26,oy:43,px:ROSTO.metade(ROSTO.desenha(u.look(p),undefined,{limpo:1,semCamisa:1,dorme:est===1,fala:est===2}))}; S.sp.set(id,s); return s; }
 // jogador de perto: corpo do boneco com o rosto do retrato
@@ -236,7 +241,7 @@ if (typeof window!=='undefined'){ let z=0; document.addEventListener('click',e=>
 function muda(tipo,d){ for (const id of vivas){ const x=guardadas.get(id); if (x?.tipo===tipo&&x.S){ Object.assign(x.d,d); x.S.C.mudou?.(x.S); x.S.suja=1; if (x.S.C.tres&&typeof TACA3!=='undefined'&&TACA3.dentro(x.S.cv.parentElement)) TACA3.muda(d); } } }
 // a pessoa ligou o som com a cena na tela
 function toca(){ for (const id of vivas){ const x=guardadas.get(id); if (x?.S?.C.som) u.som?.(x.S.C.som,x.d,1); } }
-return {usar:o=>{ u=o; },toca,muda,tela,ligar,guardadas,TIPOS,POSES,
+return {usar:o=>{ u=o; },bordado,toca,muda,tela,ligar,guardadas,TIPOS,POSES,
   // para a festa em três dimensões, de taca3.js
   gente:{jogador,tecnico,tecido,desenho:desenhoSvg,look:p=>u.look(p),anoK:()=>u.anoK(),escudo:c=>u.escudo(c)},
   // para os testes: para o relógio e pinta a cena num instante exato
