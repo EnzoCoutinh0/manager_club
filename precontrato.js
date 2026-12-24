@@ -19,9 +19,10 @@ function topa(p){ const c=C(p.c), k=x.rankNoClube(p), h=hash(p.n+'pc'+G().ano)%1
 // a folha do ano que vem: sai quem não renovou, entra quem já assinou
 const reservado=()=>(G().pcs||[]).filter(q=>q.c===G().eu.c).reduce((s,q)=>s+(q.w||0),0);
 const livra=()=>meu().e.map(P).filter(acaba).reduce((s,p)=>s+(p.w||0),0);
-function propor(p,w,anos){ if (!podeOferecer(p)) return {r:'nao',x:'Ele não pode mais assinar pré-contrato.'}; const g=G(), t=topa(p); if (!t.ok) return {r:'nao',x:t.x}; if (!x.NG.cabe(w+reservado(),livra())) return {r:'teto',x:`A diretoria não aprova: a folha do ano que vem passaria do teto de ${dm(g.tsal)} por mês.`};
+const cabe=w=>x.NG.cabe(w+reservado(),livra());
+function propor(p,w,anos){ if (!podeOferecer(p)) return {r:'nao',x:'Ele não pode mais assinar pré-contrato.'}; const g=G(), t=topa(p); if (!t.ok) return {r:'nao',x:t.x}; if (!cabe(w)) return {r:'teto',x:`A diretoria não aprova: a folha do ano que vem passaria do teto de ${dm(g.tsal)} por mês.`};
   const n=x.nego(p), q=n.wp||pedida(p), k=anos===1&&idade(p)<29?1.08:anos>=4&&idade(p)<30?.98:1; if (n.xp) return {r:'nao',x:'Ele não quer mais negociar.'}; if (w>=q*k*.98) return {r:'sim'}; n.sp=(n.sp||0)+1; if (n.sp>=4){ n.xp=1; return {r:'nao',x:'Ele perdeu o interesse na proposta.'}; } n.wp=cem(q*.97); return {r:'contra',v:cem(n.wp*k)}; }
-function assinar(p,w,anos){ const g=G(), v=luvas(p); garantir(); if (g.cx<v) return false; caixa(-v,'Luvas do pré-contrato: '+p.n); g.pcs.push({p:p.i,c:g.eu.c,w,an:anos}); noticia(`${meu().n} acerta pré-contrato com ${p.n} (${C(p.c).n}).`); msg('contrato',`${p.n} assinou pré-contrato`,`Ele joga até o fim do ano ${art(C(p.c),'no')} e chega de graça em janeiro de ${g.ano+1}.`,{p:p.i}); x.torcida(['pc'],{j:p.n},2); return true; }
+function assinar(p,w,anos,o){ const g=G(), v=Math.max(luvas(p),o?.lu||0); garantir(); if (g.cx<v) return false; caixa(-v,'Luvas do pré-contrato: '+p.n); g.pcs.push({p:p.i,c:g.eu.c,w,an:anos,...(o?{o:{pa:o.pa,bg:o.bg||0,mc:o.mc||0}}:{})}); noticia(`${meu().n} acerta pré-contrato com ${p.n} (${C(p.c).n}).`); msg('contrato',`${p.n} assinou pré-contrato`,`Ele joga até o fim do ano ${art(C(p.c),'no')} e chega de graça em janeiro de ${g.ano+1}.`,{p:p.i}); x.torcida(['pc'],{j:p.n},2); return true; }
 
 // ---------- perder ----------
 // um clube de fora procura quem está em fim de contrato; você tem duas semanas para renovar
@@ -38,8 +39,8 @@ function outros(){ const g=G(); if (R()>.4) return; for (let k=0;k<400;k++){ con
 // ---------- virada do ano ----------
 // chamada quando o contrato de p acabou. Devolve o clube de destino, ou nulo
 function destino(p){ const q=de(p.i); return q&&C(q.c)&&q.c!==p.c?q:null; }
-function chegar(p,q){ const g=G(), a=C(p.c), eu=!g.livre&&q.c===g.eu.c, sai=!g.livre&&p.c===g.eu.c; x.mover(p,q.c); if (eu){ p.w=q.w||p.w; p.ce=g.ano+(q.an||2)-1; p.mo=80; p.jc=0; delete p.lst; g.trans.unshift([g.ano,0,'+',p.n,a.n+' (pré-contrato)',0]); } else { p.ce=g.ano+1+ri(4); if (sai) g.trans.unshift([g.ano,0,'-',p.n,C(q.c).n+' (fim de contrato)',0]); } return eu?1:0; }
+function chegar(p,q){ const g=G(), a=C(p.c), eu=!g.livre&&q.c===g.eu.c, sai=!g.livre&&p.c===g.eu.c; x.mover(p,q.c); if (eu){ p.w=q.w||p.w; p.ce=g.ano+(q.an||2)-1; p.mo=80; p.jc=0; delete p.lst; x.aplicar?.(p,q.o); g.trans.unshift([g.ano,0,'+',p.n,a.n+' (pré-contrato)',0]); } else { p.ce=g.ano+1+ri(4); if (sai) g.trans.unshift([g.ano,0,'-',p.n,C(q.c).n+' (fim de contrato)',0]); } return eu?1:0; }
 const meusNovos=()=>{ const g=G(); return g.livre?[]:(g.pcs||[]).filter(q=>q.c===g.eu.c).map(q=>[P(q.p),q]).filter(z=>z[0]); };
-return {INI,aberto,garantir,de,acaba,podeOferecer,luvas,pedida,topa,propor,assinar,semana,destino,chegar,meusNovos,reservado};
+return {cabe,INI,aberto,garantir,de,acaba,podeOferecer,luvas,pedida,topa,propor,assinar,semana,destino,chegar,meusNovos,reservado};
 };
 if (typeof module!=='undefined') module.exports=PRECONTRATO;

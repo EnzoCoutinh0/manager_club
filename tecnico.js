@@ -13,9 +13,9 @@ const TRD=['terno','blazer','colete','agasalho','polo','sobretudo'];
 // peito do terno: s é o lado (-1 a 1), f a frente, t a altura (0 cintura, 1 ombro)
 const peito=(a,b,g,cor)=>(s,f,t)=>{ if (f<=0) return a; const w=abs(s), v=.52*(t-.25)/.75; if (t>.28&&w<v) return g&&w<.09+.05*(1-t)?g:b; if (t>.2&&w<v+.1&&w>v-.02) return cor||esc(a,.78); return t<.24&&w<.05?esc(a,.5):a; };
 // o rosto fica guardado pela aparência, porque a mesma pessoa é desenhada muitas vezes
-const CARAS=new Map(), cara=(v,o)=>{ if (typeof ROSTO==='undefined') return; const id=[o.pe,o.ca,o.es,o.ba,o.oc,o.fx,o.so,o.ol,o.id].join(); let q=CARAS.get(id); if (!q){ if (CARAS.size>300) CARAS.clear(); CARAS.set(id,q=ROSTO.daCor(v,'tecnico'+(o.id||''),{fx:+o.fx||0,so:+o.so,ol:+o.ol})); } return ROSTO.mapa(q); };
+const CARAS=new Map(), cara=(v,o,f,c)=>{ if (typeof ROSTO==='undefined') return; const id=[o.pe,o.ca,o.es,o.ba,o.oc,o.fx,o.so,o.ol,o.id].join(); let q=CARAS.get(id); if (!q){ if (CARAS.size>300) CARAS.clear(); CARAS.set(id,q=ROSTO.daCor(v,'tecnico'+(o.id||''),{fx:+o.fx||0,so:+o.so,ol:+o.ol})); } return ROSTO.mapa(q,f,c); };
 const PADRAO={fx:0,so:1,ol:0,pe:1,ca:0,es:8,ba:0,tr:'terno',c1:'26324a',c2:'f4f4f2',c3:'b3202c',c4:'1f2533',c5:'0b7a3e',oc:0,bo:0,cc:0,cr:0,po:1};
-function visual(o){ o={...PADRAO,...o}; const a=h(o.c1), b=h(o.c2), g=h(o.c3), q=h(o.c4), x=h(o.c5), v={pele:C.PELE[o.pe]||C.PELE[1],cab:C.CAB[o.ca]||C.CAB[0],est:+o.es,barba:+o.ba,chut:/agas|cami|molet/.test(o.tr)&&o.tr!=='camisa'?[236,236,232]:[26,21,18],traje:1,manga:a,calca:q,oculos:+o.oc||0,lg:(PORTES[o.po]||PORTES[1])[0]}; v.face=()=>cara(v,o);
+function visual(o){ o={...PADRAO,...o}; const a=h(o.c1), b=h(o.c2), g=h(o.c3), q=h(o.c4), x=h(o.c5), v={pele:C.PELE[o.pe]||C.PELE[1],cab:C.CAB[o.ca]||C.CAB[0],est:+o.es,barba:+o.ba,chut:/agas|cami|molet/.test(o.tr)&&o.tr!=='camisa'?[236,236,232]:[26,21,18],traje:1,manga:a,calca:q,oculos:+o.oc||0,lg:(PORTES[o.po]||PORTES[1])[0]}; v.face=(f,c)=>cara(v,o,f,c);
   const cinto=[34,26,20];
   if (o.tr==='terno') v.roupa=peito(a,b,g);
   else if (o.tr==='blazer') v.roupa=peito(a,b,null);

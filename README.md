@@ -39,6 +39,8 @@ Depois abra `http://localhost:8000`. O servidor só precisa do [Node](https://no
 - Entrevistas que mexem com o grupo, a diretoria e a torcida, e clássicos reais com peso maior.
 - Cenas desenhadas com o seu elenco: a festa do título com o capitão levantando a taça e o técnico jogado para o alto, a apresentação do reforço, a chegada ao clube, a coletiva e o vestiário. A torcida do clube canta na festa, e um botão desliga o som.
 - Com o 3D ligado, a coletiva e o vestiário também são em 3D: o treinador fala na mesa dos microfones, os jornalistas perguntam, e o elenco ouve sentado nos bancos e reage à conversa.
+- Negociação frente a frente, em 3D: na compra, no contrato, na renovação, no pré-contrato e na venda você senta à mesa com o diretor do outro clube ou com o empresário e o jogador. Cada empresário tem um jeito e uma paciência. Ele pensa, sorri, fecha a cara, aperta a mão e assina, ou levanta e vai embora. O contrato tem papel no time, luvas, bônus por gol e multa rescisória, e o papel combinado é conferido a cada 10 jogos. O seu contrato com o presidente e as propostas do modo jogador usam a mesma sala. Em Opções dá para negociar só pelos números. Os empresários, diretores e presidentes são personagens inventados.
+- Os rostos em 3D piscam, falam e mostram o que sentem: quem faz o gol sorri e grita, quem leva abaixa a cara, e o elenco reage à conversa no vestiário.
 - Pré-temporada: treinar em casa, jogar um torneio no país ou viajar para um no exterior, com cota, prêmio e o cansaço da viagem.
 - Oito torcedores de cada clube comentam resultados, contratações, títulos, lesões e o preço do ingresso.
 - Conversa com o time antes do jogo e no intervalo: acalmar, motivar ou cobrar. O efeito vale só naquela partida e depende do placar, do adversário e do momento do grupo.
@@ -247,8 +249,10 @@ Este repositório só tem código e dados livres. Ficam de fora os escudos dos c
 | `pretemporada.js` | Convites, torneios amistosos e o treino antes da estreia |
 | `medico.js` | Lesões, tratamento e risco de cada jogador |
 | `precontrato.js` | Acertos de graça com quem está em fim de contrato |
+| `mesa.js` | Regras da negociação: empresários, paciência, papel no time, luvas, bônus e multa rescisória |
 | `arquibancada.js` | Torcedores de cada clube e o que eles comentam |
 | `rotina_telas.js` | Telas da pré-temporada, do médico, dos pré-contratos e da torcida |
+| `mesa_telas.js` | Telas da negociação frente a frente |
 | `copas.js`, `copas_telas.js` | Formatos, sorteios e calendário das copas, e as telas delas |
 | `mundial.js`, `mundial_telas.js` | Copas do Mundo: regras de cada época, tabela, chave, prêmios e as telas delas |
 | `proxima.js` | Eliminatórias, sorteio e convocação da próxima Copa |
@@ -270,6 +274,7 @@ Este repositório só tem código e dados livres. Ficam de fora os escudos dos c
 | `tv3.js` | Câmera da TV em 3D: a grua da apresentação, a cabine, a festa do gol, o replay, o cartão e a partida da tela inicial |
 | `taca3.js` | Entrega da taça em 3D: o pódio, as taças, as medalhas, o papel picado, os fogos, os movimentos e as câmeras |
 | `sala3.js` | Coletiva e vestiário em 3D: a sala, o elenco, os jornalistas, as reações e as câmeras |
+| `mesa3.js` | Sala de negociação em 3D: a mesa, as pessoas, os gestos, a assinatura e as câmeras |
 | `chega3.js` | Chegada do reforço e do treinador em 3D: a entrada, as embaixadinhas, o cachecol, a camisa e as câmeras |
 | `fila3.js` | Times perfilados antes do jogo em 3D: a fila, os gestos, o cara ou coroa, a câmera e os nomes |
 | `palco.js`, `visao.js`, `corpo3.js` | Imagem em 3D: a tela por cima do campo, o estádio com a torcida e a luz, e o corpo dos jogadores |

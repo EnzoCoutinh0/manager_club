@@ -163,16 +163,16 @@ function desenhar(v,pose,ang,k,o={}){
   // pescoço e cabeça
   const olha=q.c[0]-.34*se/SE*max(0,fy)*(1-min(1,abs(q.r[0])+abs(q.r[1]))), cb=p=>tronco(rz(rx(p,olha),q.c[1])), ce=soma(gola,cb([0,.02,.17])), r=(v.cabecao||.142)*k, cc=proj(ce); capsula(proj(soma(quad,tronco([0,0,.52]))),R(.06),proj(soma(gola,cb([0,.01,.06]))),R(.055),16,v.gola||pele);
   const Fh=cam(cb([0,1,0])),Sh=cam(cb([1,0,0])),Uh=cam(cb([0,0,1])), est=v.est||0, cab=v.cab, ras=est===1?f3(pele,cab,.55):cab, deg=f3(pele,cab,.42), tra=f3(cab,pele,.4), brb=v.barba?f3(pele,v.cabB||cab,v.barba===1?.38:v.barba===6?.6:.8):null;
-  const fm=LISO&&!o.semCabeca&&v.face?(typeof v.face==='function'?v.face():v.face):null, chap=!!(v.bone||v.gorro); if (fm) deperto(fm); const hx=fm?.8:1, hy=fm?.9:1;
+  const fm=LISO&&!o.semCabeca&&v.face?(typeof v.face==='function'?v.face(v.fino):v.face):null, chap=!!(v.bone||v.gorro); if (fm) deperto(fm); const hx=fm?.8:1, hy=fm?.9:1;
   // rosto do retrato na frente, cabelo com volume, orelhas e o nariz saindo de perfil
-  function deperto(m){ if (m.T>52&&r<18&&!GRAVA) m=menor(m); const T=m.T, crespo=est===9||est===13||est===5||est===20||est===15, kx=r/.158*.94, pl=f3(pele,[255,243,224],pele[0]<150?.08:.13), ax=[.131*kx,.15*kx,.176*kx], A=[Sh,Fh,Uh], [et,el]=ESPESSO[est]||[1,.5], naCara=(s,f)=>f>0&&abs(s)<.985, tem=k=>m.cabelo[k], P=(s,f,u)=>proj(soma(ce,cb([s*.131*kx/k,f*.15*kx/k,u*.176*kx/k]))), hb=cab, tufo=(s,f,u)=>{ const a=Math.atan2(s,f), n=crespo?ROSTO.cacho(a*8.5,u*8.5,3)*.9+.12:ROSTO.onda(a*17+ROSTO.onda(a*4,u*3,5)*1.6,u*2.2,2); return n>.5?f3(hb,[255,236,214],(n-.5)*(crespo?.4:.34)):f3(hb,[6,4,6],(.5-n)*(crespo?1.1:.8)); };
+  function deperto(m){ if (m.T>52&&r<18&&!GRAVA) m=menor(m); const T=m.T, crespo=est===9||est===13||est===5||est===20||est===15, kx=r/.158*.94, pl=f3(pele,[255,243,224],pele[0]<150?.08:.13), ax=[.131*kx,.15*kx,.176*kx], A=[Sh,Fh,Uh], [et,el]=ESPESSO[est]||[1,.5], naCara=(s,f)=>f>0&&abs(s)<.985, tem=k=>m.cabelo[k], P=(s,f,u)=>proj(soma(ce,cb([s*.131*kx/k,f*.15*kx/k,u*.176*kx/k]))), hb=est===1||est===21?f3(pl,cab,.7):cab, tufo=(s,f,u)=>{ const a=Math.atan2(s,f), n=crespo?ROSTO.cacho(a*8.5,u*8.5,3)*.9+.12:ROSTO.onda(a*17+ROSTO.onda(a*4,u*3,5)*1.6,u*2.2,2); return n>.5?f3(hb,[255,236,214],(n-.5)*(crespo?.4:.34)):f3(hb,[6,4,6],(.5-n)*(crespo?1.1:.8)); };
     // atrás, o corte curto sobe perto da orelha e clareia até a nuca: de 2 a 3 é a mistura de pele e cabelo
     const longo=[3,4,5,11,12,15,17].includes(est), tras=(s,f,u)=>{ const h=temCabelo(est,f,s,u); if (!h||longo||f>.02||u>.3) return h; const x=min(1,max(0,(abs(s)-.35)/.55)), q=(u+.37-.25*x*x*(3-2*x))/.33; return q<=0?0:q>=1?h:2+q*(h===2?.5:.92); };
     if (est===5&&!chap) ovo(proj(soma(ce,cb([0,-.022,.022]))),[ax[0]*1.42,ax[1]*1.3,ax[2]*1.18],A,18,tufo,0,[.27,.36]);
     ovo(cc,ax,A,17,(s,f,u)=>{ const t=tras(s,f,u), b=t>=2?f3(pl,cab,t===2?.5:t-2):t?tufo(s,f,u):v.barba>2&&v.barba!==4&&f>-.2&&f<.5&&u<-.3?f3(pl,v.cabB||cab,.7):pl; if (!naCara(s,f)) return b; const c=cor2(m.tudo,T,CX+s*LR*.985,CY-u*AR); return !c?u>.2&&est!==7?hb:pl:f<.42?f3(b,c,f/.42):c; },1);
     if (chap){ if (v.gorro&&!v.chapeu) ovo(cc,[ax[0]*1.09,ax[1]*1.08,ax[2]*1.07],A,19,(s,f,u)=>u<.3?null:u<.47?v.gorro:v.bone); }
     else if (est!==7&&est!==5&&et>.3) ovo(proj(soma(ce,cb([0,-.004,.004]))),[ax[0]*(1+el/LR),ax[1]*(1+el/LR*.9),ax[2]*(1+et/AR)],A,18,(s,f,u)=>{ if (f>.02&&abs(s)<.97){ const X=CX+s*(LR+el*.7), Y=CY-u*(AR+et*.7)+et*.12, k0=floor(Y*T/52)*T+floor(X*T/52); if (est===10||Y<0||!m.cabelo[k0]||m.cabelo[k0]===2) return null; const c=cor2(m.tudo,T,X,max(1,Y),tem), b=tufo(s,f,u); return c?f<.42?f3(b,c,f/.42):c:b; } const t=est===3?(u>.1&&abs(s)<.3?1:0):tras(s,f,u); return t===1||t===true?tufo(s,f,u):null; });
-    if (![4,12,15,17,5].includes(est)) for (const l of [-1,1]){ const c=P(l*1.03,-.06,-.12); ovo(c,[.02*kx,.032*kx,.05*kx],A,17,(s,f,u)=>f3(pl,[90,40,24],hypot(f,u)<.5?.26:.08)); }
+    if (![4,12,15,17,5].includes(est)) for (const l of [-1,1]){ const c=GRAVA?P(l*1.015,-.1,-.11):P(l*1.03,-.06,-.12); if (GRAVA) ovo(c,[.0165*kx,.0265*kx,.04*kx],A,17,(s,f,u)=>f3(pl,[90,40,24],u>-.55&&hypot((f-.12)/.52,(u-.02)/.6)<1?.34:u>-.6&&hypot((f-.02)/.8,u/.84)<1?.02:.13)); else ovo(c,[.02*kx,.032*kx,.05*kx],A,17,(s,f,u)=>f3(pl,[90,40,24],hypot(f,u)<.5?.26:.08)); }
     if (Fh[2]<.84) capsula(P(0,.95,-.02),R(.012),P(0,1.03,-.25),R(.021),17,f3(pl,[255,240,220],.06)); }
   if (!o.semCabeca){
   if (!fm) cabeca(cc,r,Fh,Sh,Uh,17,(f,s,u)=>{ if (v.gorro&&!v.chapeu&&u>.24) return u<.4?v.gorro:v.bone; if (v.fa&&u>.3&&u<.5&&est!==5) return v.fa; const tc=temCabelo(est,f,s,u); if (tc) return tc===2?deg:est===16&&(floor((s+1)*5.5+(f<0?.5:0))&1)?tra:ras; if (v.tiara&&u>.26&&u<.44) return v.tiara; if (brb&&f>-.05&&(v.barba===4?u<-.17&&u>-.36&&abs(s)<.42&&f>.4:v.barba===3||v.barba>4?u<-.02&&f>.0&&!(u>-.42&&abs(s)<.45&&f>.6)||u<-.45:v.barba===2?u<-.4&&f>.2:u<-.18)) return brb; return pele; });
@@ -237,6 +237,8 @@ function sombra(linhas,ce,S0,F0,k,luzes){ const pts=[]; let x0=1e9,x1=-1e9,y0=1e
 const REPOUSO=B({alt:.9,inc:0,p:[[0,0,0],[0,0,0]],b:[[0,.1,0,0],[0,.1,0,0]]});
 function pecas(v){ const l=GRAVA=[]; let ox=0; try { desenhar({...v,esc:1},REPOUSO,-PI/2,1,{perto:true,fino:1e-9,se:0,ce:1}); ox=W/2|0; } finally { GRAVA=null; } const oy=H-2-ceil(.22); return {l,ponto:p=>[p[0]-ox,-p[2],-(p[1]-oy)],dir:p=>[p[0],-p[2],-p[1]]}; }
 const luzPadrao=()=>{ LUZ=[-.42,-.62,.66]; };
-return {desenhar,pecas,REPOUSO,luzPadrao,POSE,PELE,CAB,CHUT,rgb,pac,f3,escuro,B,espelho,FONTE,SE,CE};
+// a cor da cara num ponto da cabeça: s para o lado e u para cima, de -1 a 1. m: um mapa de ROSTO
+const daCara=(m,s,u)=>cor2(m.tudo,m.T,CX+s*LR*.985,CY-u*AR);
+return {desenhar,pecas,daCara,REPOUSO,luzPadrao,POSE,PELE,CAB,CHUT,rgb,pac,f3,escuro,B,espelho,FONTE,SE,CE};
 })();
 if (typeof module!=='undefined') module.exports=CORPO;

@@ -54,7 +54,7 @@ function astro(n,w){ const q=T*1.1; if (n==='costas'){ const y=onde(w), f=(INICI
   if (n==='perto') return [entre(POSES.escudo(w*1.6),POSES.acena(w*1.2),suave((w-2.1)/.35)),FRENTE,0,0,0];
   return [POSES.cachecol(w*.9),FRENTE,0,0,0]; }
 // o técnico ao lado do reforço, ou o elenco atrás do treinador novo: batem palmas e olham para quem chega
-function gesto(p,n,w){ const a=P3.J.P[0]; if (p===a){ const [o,g,x,y,z]=astro(n,w); return [o,0,g,z,0,X0+x,Y0+y]; } let x=p.x, y=p.y; if (p.tec){ x=n==='camisa'?.72:2.5; y=n==='camisa'?-.16:-1.5; } const [,,ax,ay]=astro(n,w), g=n==='camisa'?FRENTE+.16:atan2(ay-y,ax-x), v=n==='camisa'?cl(g,FRENTE-.6,FRENTE+.6):g; return [POSES.palmas(T*1.7*p.v+p.f),0,v,0,0,X0+x,Y0+y]; }
+function gesto(p,n,w){ p.hu='r'; const a=P3.J.P[0]; if (p===a){ const [o,g,x,y,z]=astro(n,w); return [o,0,g,z,0,X0+x,Y0+y]; } let x=p.x, y=p.y; if (p.tec){ x=n==='camisa'?.72:2.5; y=n==='camisa'?-.16:-1.5; } const [,,ax,ay]=astro(n,w), g=n==='camisa'?FRENTE+.16:atan2(ay-y,ax-x), v=n==='camisa'?cl(g,FRENTE-.6,FRENTE+.6):g; return [POSES.palmas(T*1.7*p.v+p.f),0,v,0,0,X0+x,Y0+y]; }
 
 // ---------- quem está em campo e o estádio ----------
 function arruma(x,mu){ d=x; tipo=x.tipo3; total=ROTEIRO[tipo].reduce((s,l)=>s+l[1],0); const N=s=>String(s||'').toUpperCase(), star=x.p?cl((x.p.o-62)/20,0,1):.7; mu.titulo='BEM-VINDO'; mu.nome=N(tipo==='apres'?x.nome:x.tecn); mu.ano=tipo==='apres'?`CAMISA ${x.num}`:'NOVO TÉCNICO';
@@ -62,7 +62,7 @@ function arruma(x,mu){ d=x; tipo=x.tipo3; total=ROTEIRO[tipo].reduce((s,l)=>s+l[
 function monta(x,mu){ const P=CENAS.gente, r=sorte(x.c.i*17+(x.p?.i||0)+5), J=P3.J={P:[],B:{x:-500,y:0,z:0,own:-1},dir:[1,-1],fase:'festa',par:null,M:{}}, M=P3.M={...mu,W:4.4,can:[[-5.1,-2.1],[5.1,-2.1]]}; const poe=(g,o)=>J.P.push({id:-1,nome:'',s:0,gk:false,fora:0,g,f:r(),v:.92+r()*.28,h:.8,est:r(),x:0,y:0,z:0,...o});
   const kit=x.p?.p[0]===0?mu.kg:mu.k; if (tipo==='apres'){ poe(P.jogador(mu.S,x.p,kit,{luva:0,num:x.num}),{id:x.p.i,nome:x.nome}); if (x.tec) poe(P.tecnico(x.tec,kit),{id:-9,tec:1}); }
   else { poe(P.tecnico(x.tec,mu.k),{id:-9,nome:x.tecn}); const l=(x.xi||[]).filter(p=>p).slice(0,10); l.forEach((p,i)=>{ const s=i&1?1:-1, n=i>>1; poe(P.jogador(mu.S,p,p.p[0]===0?mu.kg:mu.k,{cap:p.i===x.cap,luva:0,num:x.xnum?.[p.i]}),{id:p.i,nome:p.n,x:s*(1.75+n*.82),y:-1.35-n*.1+(n&1?-.34:0)}); }); }
-  M.kit=kit; const S=P3.S=CENA.criar(mu.o); S.gente=[]; S.Emin=[.75,.75]; M.fotos=[]; const poseF=[POSES.foto(),POSES.empe()]; for (let i=0;i<8;i++){ const s=i&1?1:-1, n=i>>1, gx=s*(2.05+(n%2)*.55+r()*.2), gy=1.9+n*1.18+(s>0?.4:0), g={x:X0+gx,y:Y0+gy,v:CENA.visual({s:0,seed:(r()*1e9)|0,tr:2,o:S.o,solto:1}),tipo:'cer',s:-1,ang:atan2(-gy,-gx),pose:poseF[n&1],q:0,t:0,f:r(),pul:0}; g.v.est=[2,8,9,14,18,17,4,12][i]; g.v.cab=CORPO.CAB[i*3%5]; S.gente.push(g); M.fotos.push(g); }
+  M.kit=kit; J.P.forEach((p,i)=>{ if (!i||p.tec) p.g.v.fino=1; }); const S=P3.S=CENA.criar(mu.o); S.gente=[]; S.Emin=[.75,.75]; M.fotos=[]; const poseF=[POSES.foto(),POSES.empe()]; for (let i=0;i<8;i++){ const s=i&1?1:-1, n=i>>1, gx=s*(2.05+(n%2)*.55+r()*.2), gy=1.9+n*1.18+(s>0?.4:0), g={x:X0+gx,y:Y0+gy,v:CENA.visual({s:0,seed:(r()*1e9)|0,tr:2,o:S.o,solto:1}),tipo:'cer',s:-1,ang:atan2(-gy,-gx),pose:poseF[n&1],q:0,t:0,f:r(),pul:0}; g.v.est=[2,8,9,14,18,17,4,12][i]; g.v.cab=CORPO.CAB[i*3%5]; S.gente.push(g); M.fotos.push(g); }
   P3.t=0; G=null; }
 
 // ---------- panos ----------
