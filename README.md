@@ -109,6 +109,7 @@ Depois abra `http://localhost:8000`. O servidor só precisa do [Node](https://no
 - Você escolhe o lado que dirige, os titulares, o esquema, o uniforme, o clima, o estádio, o que vale em caso de empate e se as forças são as reais ou iguais.
 - Só os pênaltis: cinco cobranças para cada lado, com a lista de quem bateu. Na hora de defender, você escolhe o canto do goleiro.
 - Dois jogadores no mesmo teclado, cada um com um time, com trocas e postura de cada lado no intervalo.
+- Dois no mesmo celular: um tempo para cada um. No intervalo o aparelho troca de mão, e nos pênaltis cada um bate os seus.
 - Treino dos controles: catorze lições curtas, do passe ao desarme, e depois ataque contra a defesa.
 
 **Draft de lendas**
@@ -117,6 +118,14 @@ Depois abra `http://localhost:8000`. O servidor só precisa do [Node](https://no
 - Entrosamento: quem joga perto se entende melhor quando veio do mesmo time, do mesmo clube em outra época ou do mesmo país. O técnico também conta, e o total muda a força de cada um.
 - Mata-mata de quatro jogos, cada adversário mais forte que o anterior, das zebras das Copas às seleções campeãs do mundo. Quem você elimina entrega um dos três melhores jogadores.
 - Todos os jogos podem ser jogados em campo, assistidos ou acompanhados por texto. O draft fica guardado no aparelho e continua de onde parou.
+
+**Campeonato entre amigos**
+
+- Até oito pessoas no mesmo aparelho, cada uma com o seu time: histórico, de Copa, de hoje ou o da carreira salva. O computador completa a tabela.
+- Mata-mata de 4 a 32 times, pontos corridos de 4 a 20, com turno e returno se quiser, ou grupos com mata-mata. Os amigos ficam longe uns dos outros até o mais tarde possível.
+- Nos jogos entre dois amigos dá para dividir o teclado, jogar um tempo cada um no mesmo celular ou, no mata-mata, decidir só nos pênaltis. Contra o computador, vale jogar, assistir ou simular.
+- Classificação, chave, artilheiros com foto, disputa do 3º lugar, seis taças para escolher, festa do campeão, pódio e revanche.
+- Fica guardado no aparelho: o campeonato continua de onde parou, e a galeria mostra os campeões e quantas taças cada pessoa tem.
 
 **Treino de habilidades**
 
@@ -252,6 +261,7 @@ Este repositório só tem código e dados livres. Ficam de fora os escudos dos c
 | `campo.js` | Partida jogável: física, passes, goleiros e inteligência dos times |
 | `treino.js` | Lições do treino dos controles |
 | `draft.js`, `draft_telas.js` | Draft de lendas: as opções de cada vaga, o entrosamento, os adversários e os prêmios, e as telas dele |
+| `torneio.js`, `torneio_telas.js` | Campeonato entre amigos: sorteio, tabela, grupos, chave, desempate e artilheiros, e as telas dele |
 | `skills.js`, `skills_telas.js` | Treino de habilidades: os dez desafios, pontos e medalhas, e as telas dele |
 | `cobranca.js` | Falta, pênalti e escanteio com a câmera atrás de quem bate: alvo, força, efeito e canto do goleiro |
 | `olhos.js` | Câmeras de dentro do campo: pelos olhos do jogador ou atrás dele, com o direcional, as marcas e as setas dessas câmeras |
