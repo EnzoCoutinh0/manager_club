@@ -27,6 +27,8 @@ Depois abra `http://localhost:8000`. O servidor só precisa do [Node](https://no
 - Foto e aparência de qualquer jogador podem ser trocadas na ficha dele: uma imagem sua, várias de uma vez pelo nome do arquivo, ou pele, cabelo, barba, faixa e formato do rosto no editor. As imagens ficam só no aparelho.
 - Nome, lugares e ano de fundação reais dos estádios e clubes, e 3.066 treinadores reais, que são demitidos e trocam de clube ao longo da carreira.
 - Torneios continentais com o formato e, na primeira temporada, os participantes reais: Liga dos Campeões, Liga Europa e Liga Conferência com fase de liga de 36 clubes, Libertadores e Sul-Americana com prévia, grupos e mata-mata em ida e volta, e as copas da Concacaf, da América Central, do Caribe, da África, da Ásia e da Oceania.
+- A tabela da liga mostra durante o ano quem está indo para cada torneio continental e quem começa na fase prévia. As vagas de cada país saem da força dele no começo da temporada, e os campeões das copas entram na conta.
+- Cada clube joga no esquema que combina com o elenco dele, entre oito formações.
 - Recopa, Supercopa da UEFA, supercopas nacionais, Copa Intercontinental todo ano e Mundial de Clubes com 32 times em 2029 e 2033.
 - Prorrogação e pênaltis, chave do mata-mata, artilheiros e galeria de campeões de cada copa.
 
@@ -162,6 +164,7 @@ Depois abra `http://localhost:8000`. O servidor só precisa do [Node](https://no
 - Imagem em alta definição, que baixa sozinha em aparelho lento. Na pausa dá para escolher.
 - Estádio com o tamanho do clube, torcida nas cores do time, árbitros, bancos, placas, dia e noite, e chuva, neve, vento e calor que mudam o ritmo do jogo.
 - Passe, enfiada, cruzamento e saída do goleiro calculados pelo tempo da bola e pela corrida de cada jogador. O companheiro vai ao encontro da bola e o rival pode cortar.
+- Os times abrem o jogo pelas pontas, viram a bola de lado e cruzam. A zaga recua, fecha o caminho do gol e se joga na frente do chute, e a bola sai em lateral, escanteio e tiro de meta. Troca pedida pelo banco espera a bola parar.
 - Drible com corte, pedalada, caneta e lençol, tabela com o companheiro, e gol de cabeça, voleio, bicicleta, peixinho, cavadinha, olímpico ou entrando com a bola nos pés.
 - Escanteio com a câmera atrás de quem bate: você leva o alvo pela área, dá a força e o efeito, e a bola vai aonde você escolheu. A defesa disputa pelo alto e o goleiro pode sair do gol.
 - Árbitro de vídeo nas partidas: gol por impedimento, pênalti e cartão são revisados com o lance congelado em 3D, as duas linhas no gramado e a distância em centímetros. O árbitro vai ao monitor, os jogadores esperam e a torcida reage. As partidas têm VAR como na vida real (72 campeonatos, copas e Copas do Mundo de 2018 em diante), sempre ou nunca, à sua escolha.
