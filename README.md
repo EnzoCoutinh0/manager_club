@@ -28,7 +28,7 @@ Depois abra `http://localhost:8000`. O servidor só precisa do [Node](https://no
 - Nome, lugares e ano de fundação reais dos estádios e clubes, e 3.066 treinadores reais, que são demitidos e trocam de clube ao longo da carreira.
 - Torneios continentais com o formato e, na primeira temporada, os participantes reais: Liga dos Campeões, Liga Europa e Liga Conferência com fase de liga de 36 clubes, Libertadores e Sul-Americana com prévia, grupos e mata-mata em ida e volta, e as copas da Concacaf, da América Central, do Caribe, da África, da Ásia e da Oceania.
 - A tabela da liga mostra durante o ano quem está indo para cada torneio continental e quem começa na fase prévia. As vagas de cada país saem da força dele no começo da temporada, e os campeões das copas entram na conta.
-- Cada clube joga no esquema que combina com o elenco dele, entre oito formações.
+- Cada clube joga no esquema que combina com o elenco dele e tem um jeito próprio, que muda conforme a força do adversário.
 - Sorteio das copas em uma cerimônia: o globo de vidro, as bolinhas de cada pote e o papel com o nome que vai para o grupo. Mostra os grupos, os oito adversários da fase de liga, o mata-mata, a Copa de 2030 e o campeonato entre amigos, e depois diz se o seu grupo é dos mais fortes.
 - Recopa, Supercopa da UEFA, supercopas nacionais, Copa Intercontinental todo ano e Mundial de Clubes com 32 times em 2029 e 2033.
 - Prorrogação e pênaltis, chave do mata-mata, artilheiros e galeria de campeões de cada copa.
@@ -47,6 +47,15 @@ Depois abra `http://localhost:8000`. O servidor só precisa do [Node](https://no
 - Pré-temporada: treinar em casa, jogar um torneio no país ou viajar para um no exterior, com cota, prêmio e o cansaço da viagem.
 - Oito torcedores de cada clube comentam resultados, contratações, títulos, lesões e o preço do ingresso.
 - Conversa com o time antes do jogo e no intervalo: acalmar, motivar ou cobrar. O efeito vale só naquela partida e depende do placar, do adversário e do momento do grupo.
+
+**Tática e análise**
+
+- Quadro tático com 20 formações prontas ou com o seu próprio esquema: arraste os jogadores no campo com o mouse, o dedo, o teclado ou o controle. Até 12 esquemas ficam guardados no aparelho.
+- 29 funções, do goleiro líbero ao falso 9. Cada uma muda o lugar, as corridas e as decisões do jogador em campo, e combina mais ou menos com os atributos dele.
+- Sete jeitos de jogar prontos, como posse de bola, contra-ataque e ferrolho, e nove instruções para quando o time tem a bola, está sem ela ou acabou de trocar.
+- Planos A, B e C: três táticas prontas para trocar no meio do jogo com um toque.
+- O auxiliar lê o seu time e o próximo rival, diz o que combina e sugere um jeito de jogar.
+- Análise da partida, no intervalo e no fim: mapa de chutes com a chance de cada um, quem mandou em cada trecho, mapa de calor de cada jogador e a rede de passes do time.
 
 **Crie o seu clube**
 
@@ -111,7 +120,7 @@ Depois abra `http://localhost:8000`. O servidor só precisa do [Node](https://no
 - Dois times de qualquer época num jogo só: os 50 da Ultraliga, as seleções de todas as Copas e os clubes de hoje. A busca aceita time, país, ano ou nome de jogador.
 - 15 duelos prontos, como o Flamengo de 1981 contra o de 2019 e a final de 1970 de novo, e um sorteio de confrontos parelhos.
 - O time da sua carreira também entra, com o elenco, os titulares, o esquema e o uniforme de agora.
-- Você escolhe o lado que dirige, os titulares, o esquema, o uniforme, o clima, o estádio, o que vale em caso de empate e se as forças são as reais ou iguais.
+- Você escolhe o lado que dirige, os titulares, o esquema, o jeito de jogar, o uniforme, o clima, o estádio, o que vale em caso de empate e se as forças são as reais ou iguais.
 - Só os pênaltis: cinco cobranças para cada lado, com a lista de quem bateu. Na hora de defender, você escolhe o canto do goleiro.
 - Dois jogadores no mesmo teclado, cada um com um time, com trocas e postura de cada lado no intervalo.
 - Dois no mesmo celular: um tempo para cada um. No intervalo o aparelho troca de mão, e nos pênaltis cada um bate os seus.
@@ -251,6 +260,8 @@ Este repositório só tem código e dados livres. Ficam de fora os escudos dos c
 |---|---|
 | `carreira.js` | Carreira de cada jogador: por onde passou, partidas e gols, e quem reencontra o antigo clube |
 | `motor.js` | Regras: calendário, mercado, treino, finanças e simulação dos jogos |
+| `tatica.js`, `tatica_telas.js` | Tática: esquemas próprios, funções, instruções, planos, o auxiliar e o técnico do outro time |
+| `analise.js`, `analise_telas.js` | Análise da partida: chance de cada chute, domínio, calor e passes |
 | `grupo.js` | Vestiário: personalidade, moral, conversas e quem força a saída |
 | `vida.js` | Vida do treinador: contrato, vagas, metas, desafios, entrevistas, notas, prêmios e troca de técnicos |
 | `classicos.js` | Clássicos reais de cada país |

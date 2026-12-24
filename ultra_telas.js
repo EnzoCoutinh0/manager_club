@@ -26,7 +26,7 @@ const onze=(c,xi,fm)=>`<div class="campo ent">${u.linhas}${xi.map((id,k)=>{ if (
 function previa(i){ const c=C(i), t=T(i), r=MC.G.C.slice().sort((a,b)=>b.rep-a.rep).indexOf(c)+1, dif=r<=8?'Favorito: a diretoria quer título':r<=20?'Briga em cima':r<=36?'Meio de tabela':'Difícil: elenco abaixo da média';
   u.abrir(`<div class="dt">${escudo(c,64)}<div><h2>${esc(c.n)}</h2><p class="fra">${band(c.p)}${esc(nomePais(c.p))}</p></div>${u.X}</div><div class="fei"><p><b>${esc(t[10])}.</b> ${esc(t[11])}</p></div>${u.trio(c,72)}
   <dl class="fic"><div><dt>Força</dt><dd>${Math.round(c.rep)}, ${r}º da liga</dd></div><div><dt>Desafio</dt><dd>${dif}</dd></div><div><dt>Verba inicial</dt><dd>${din(u.cx(c.rep))}</dd></div><div><dt>Técnico</dt><dd>${esc(MC.VD.tecDe(i)||'Interino')}</dd></div><div><dt>Capitão</dt><dd>${esc(P(MC.capTime(c)).n)}</dd></div><div><dt>Estádio</dt><dd>${esc(MC.estadio(c))}<span class="fra pq">, ${br(MC.lugares(c))} lugares</span></dd></div><div><dt>Elenco</dt><dd>${c.e.length} jogadores</dd></div></dl>${u.verba(u.cx(c.rep))}
-  <div><h3 style="margin-bottom:8px">Time titular, no ${c.fm}</h3>${onze(c,MC.escalar(c.e,c.fm),c.fm)}</div><button class="bt p cheio fixo" data-a="assumir" data-v="${i}">Assumir ${esc(MC.art(c,'o'))}</button>`); }
+  <div><h3 style="margin-bottom:8px">Time titular, no ${u.esc(MC.TT.nome(c.fm))}</h3>${onze(c,MC.escalar(c.e,c.fm),c.fm)}</div><button class="bt p cheio fixo" data-a="assumir" data-v="${i}">Assumir ${esc(MC.art(c,'o'))}</button>`); }
 // o que aquele time fez, na ficha e na tela do clube
 const feito=c=>on()?`<section class="fei"><p><b>${esc(T(c.i)[10])}.</b> ${esc(T(c.i)[11])}</p></section>`:'';
 // três uniformes do ano do time; tocar em um abre o desenho grande

@@ -2,6 +2,7 @@
 'use strict';
 const NEGOCIOS = x => {
 const {R,ri,rr,pick,clamp,hash,idade,valor,msg,noticia,dm,caixa,salBase,semAbs,mover,dom,art,Art,D}=x, G=()=>x.G, meu=()=>x.meu(), P=i=>x.G.P[i], C=i=>x.G.C[i];
+const conta=(p,f)=>{ const j=Math.max(0,p.j-f.j), g=Math.max(0,p.g-f.g); return `${j} ${j===1?'jogo':'jogos'}, ${g} ${g===1?'gol':'gols'}`; };
 const mil=v=>Math.round(v/1e3)*1e3, conf=c=>x.D.conf[G().L[c.l].p], pais=c=>x.paisC(c);
 
 // ---------- emprestar jogadores seus ----------
@@ -15,7 +16,7 @@ function emprestarPara(p,o){ const g=G(), c=C(o.c); if (!podeSair(p)) return fal
 function trazer(i){ const g=G(), f=g.fora[i], p=P(i); delete g.fora[i]; if (!p||p.c===-2||p.par!==g.eu.c) return null; p.w=f.w; mover(p,g.eu.c); p.jc=f.jc; p.mo=clamp((f.mo||70)+(p.j-f.j>=12?8:-4),40,95); if (f.bs){ p.bs=f.bs; p.tj=f.tj; } if (f.cl) Object.assign(p,f.cl); return p; }
 const podeChamar=i=>x.janela()&&semAbs()-G().fora[i].ini>=6;
 // fim do ano: todos voltam e o relatório diz como foi
-function voltarTodos(){ const g=G(), o=[]; for (const i of Object.keys(g.fora).map(Number)){ const de=C(P(i)?.c)?.n, f=g.fora[i], p=trazer(i); if (p) o.push(`${p.n} (${de}): ${Math.max(0,p.j-f.j)} jogos, ${Math.max(0,p.g-f.g)} gols`); } if (o.length) msg('elenco','Emprestados de volta',o.join('. ')+'.'); }
+function voltarTodos(){ const g=G(), o=[]; for (const i of Object.keys(g.fora).map(Number)){ const de=C(P(i)?.c)?.n, f=g.fora[i], p=trazer(i); if (p) o.push(`${p.n} (${de}): ${conta(p,f)}`); } if (o.length) msg('elenco','Emprestados de volta',o.join('. ')+'.'); }
 const custoFora=()=>Object.values(G().fora||{}).reduce((s,f)=>s+f.w*(1-f.pct),0);
 
 // ---------- proposta com troca, bônus e parte da revenda ----------
@@ -54,7 +55,7 @@ function observar(p){ const g=G(); if (g.olh.length>=3||g.cx<custoObs()||g.vis[p
 function semana(){ const g=G(); avisosFav();
   for (const b of g.bon.slice()){ const p=P(b.p); if (!p||p.c!==g.eu.c){ g.bon.splice(g.bon.indexOf(b),1); continue; } if ((p.jc||0)>=20){ g.bon.splice(g.bon.indexOf(b),1); caixa(-b.v,'Bônus por 20 jogos: '+p.n); msg('mercado','Bônus pago por '+p.n,`Ele chegou a 20 jogos e ${C(b.c)?art(C(b.c),'o'):'o antigo clube'} recebeu ${dm(b.v)}.`,{p:p.i}); } }
   if (x.janela()) for (const r of g.rvd.slice()){ const p=P(r.p); if (!p||p.c<0){ g.rvd.splice(g.rvd.indexOf(r),1); continue; } if (R()<.02&&p.par<0&&p.c!==g.eu.c){ const c=x.compradorPara(p,-4,10); if (c){ const v=mil(valor(p)*rr(.95,1.3)); noticia(`${c.n} contrata ${p.n} (${C(p.c).n}) por ${dm(v)}.`); mover(p,c.i); p.ce=g.ano+2+ri(3); revenda(p,v); } } }
-  if (g.sem%12===0&&g.sem&&g.sem<44){ const l=Object.keys(g.fora).map(i=>[P(i),g.fora[i]]).filter(z=>z[0]&&C(z[0].c)); if (l.length) msg('elenco','Como estão os emprestados',l.map(([p,f])=>`${p.n} (${C(p.c).n}): ${Math.max(0,p.j-f.j)} jogos, ${Math.max(0,p.g-f.g)} gols`).join('. ')+'.'); }
+  if (g.sem%12===0&&g.sem&&g.sem<44){ const l=Object.keys(g.fora).map(i=>[P(i),g.fora[i]]).filter(z=>z[0]&&C(z[0].c)); if (l.length) msg('elenco','Como estão os emprestados',l.map(([p,f])=>`${p.n} (${C(p.c).n}): ${conta(p,f)}`).join('. ')+'.'); }
   if (g.sem===40) for (const i in g.opc){ const p=P(i); if (p?.c===g.eu.c) msg('mercado',`A opção de compra de ${p.n} está acabando`,`Você pode comprar por ${dm(g.opc[i].v)} até o fim da temporada, na ficha dele.`,{p:p.i,pare:1}); }
   if (g.sem%8===3&&g.tsal&&x.folha()+custoFora()>g.tsal*1.04){ g.conf=clamp(g.conf-3,0,100); msg('diretoria','A folha passou do teto',`O elenco custa ${dm(x.folha()+custoFora())} por mês e o teto é ${dm(g.tsal)}. A diretoria quer que você corte salários.`); } }
 // troca de clube: o que era do clube antigo fica com ele

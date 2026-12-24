@@ -29,7 +29,9 @@ function custo(o,r,d){ const ve=d==='u'||d==='d', s=d==='d'||d==='r'?1:-1, p=d==
 function melhor(o,l,d){ let m=null, v=1/0, re=null; for (const e of l){ const r=ret(e), k=custo(o,r,d); if (k<v){ v=k; m=e; re=r; } } return m&&{e:m,r:re}; }
 // numa fila de opções em que só uma vale, chega-se pela que já está escolhida
 const marcada=e=>{ if (!e?.hasAttribute('aria-pressed')) return e; const l=[...e.parentElement.children].filter(x=>x.getAttribute('aria-pressed')==='true'); return l.length===1&&vale(l[0])?l[0]:e; };
-function anda(d){ acende(); const c=ctx(), L=itens(c); if (!L.length) return rolar(c,d); const a=atual(c), v=vista(c), H=v.b-v.t; if (!a) return foca(volta(c)||padrao(c));
+function anda(d){ const ap=document.activeElement?.closest?.('[role=application]'); if (ap){ ap.dispatchEvent(new KeyboardEvent('keydown',{key:{u:'ArrowUp',d:'ArrowDown',l:'ArrowLeft',r:'ArrowRight'}[d],bubbles:true,cancelable:true})); return; } acende(); const c=ctx(), L=itens(c); if (!L.length) return rolar(c,d); const a=atual(c), v=vista(c), H=v.b-v.t; if (!a) return foca(volta(c)||padrao(c));
+  // grupos em ordem, como os chutes no mapa: para os lados vai ao anterior ou ao próximo, mesmo um em cima do outro
+  if (a.dataset.ord!=null&&(d==='l'||d==='r')){ const z=L.find(e=>e.dataset.ord===String(+a.dataset.ord+(d==='r'?1:-1))); if (z) return foca(z); }
   const ca=camadas(c), ja=ca(a), r0=ret(a), fora=!ja&&(r0.bottom<v.t||r0.top>v.b), o=fora?{left:r0.left,right:r0.right,width:r0.width,height:0,top:d==='u'?v.b:v.t,bottom:d==='u'?v.b:v.t}:r0;
   let m=melhor(o,L.filter(e=>e!==a&&ca(e)===ja),d); const ve=d==='u'||d==='d';
   // longe demais: primeiro rola, para dar para ler o que está no caminho
@@ -51,7 +53,7 @@ function confere(){ if (!liga) return; const c=ctx(); const nova=c!==ctxA; ctxA=
 const logo=()=>{ for (const t of [40,300,800]) setTimeout(confere,t); };
 
 // ---------- escolher e voltar ----------
-function escolhe(){ acende(); const c=ctx(), a=atual(c); if (!a) return foca(volta(c)||padrao(c)); guarda(a); if (a.tagName==='SELECT') return lista(a); if (texto(a)) return pad?teclado(a):undefined; if (a.type==='range') return; entrou(a); a.click(); logo(); }
+function escolhe(){ acende(); const c=ctx(), a=atual(c); if (!a) return foca(volta(c)||padrao(c)); guarda(a); if (a.tagName==='SELECT') return lista(a); if (texto(a)) return pad?teclado(a):undefined; if (a.type==='range') return; entrou(a); if (a.click) a.click(); else a.dispatchEvent(new MouseEvent('click',{bubbles:true,cancelable:true})); logo(); }
 // ao voltar de uma tela, a marca cai no botão que levou até ela
 const entrou=a=>{ if (ctx()===document.body){ pilha.push(chave(a)); if (pilha.length>9) pilha.shift(); } }, sai=b=>{ veio=pilha.pop()||''; b.click(); logo(); };
 const NAO=/^(?:apvolta|fdset|fdtira|sair|nsai|onsai)$/, SIM=/^(?:fechar|copas|posfesta|tpula)$/;
