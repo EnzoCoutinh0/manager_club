@@ -9,6 +9,8 @@ const RELVA=`uniform vec3 g0,g1,fora,terra,cal; uniform float corte,gasto;
  float ate(float v,float m,float a){ return clamp((m-v)/a+.5,0.,1.); }
  vec3 relva(vec2 w,vec2 e,float el,vec3 n1,vec3 n2,vec3 n3,out float tr,out float k){ float s;
   if(corte<.5) s=li(w.x/5.8333,e.x/5.8333); else if(corte<1.5){ float a=li(w.x/5.8333,e.x/5.8333), b=li(w.y/5.6667,e.y/5.6667); s=a+b-2.*a*b; } else if(corte<2.5) s=li(w.y/5.6667,e.y/5.6667); else if(corte<3.5) s=li((w.x+w.y)/5.8,(e.x+e.y)/5.8); else if(corte<4.5) s=li(length(w-vec2(52.5,34.))/4.6,el*1.3/4.6); else s=.5;
+  // canteiro de obra: terra batida, depois nivelada, depois a grama nascendo
+  if(corte>7.5){ vec3 b=corte<8.15?vec3(.588,.455,.322):vec3(.643,.518,.376); if(corte>8.5) b=mix(b,vec3(.42,.55,.27),step(-1.2,min(w.x,105.-w.x))*step(abs(w.y-34.),35.2)*(.62+.38*n3.b)); tr=0.; k=0.; return b*(.80+.40*n1.r)*(.86+.28*n2.b)*(.92+.16*n3.g); }
   float gr=.80+.40*n1.r; vec3 c=mix(g0,g1,s)*gr*(.93+.14*n2.b)*(.95+.1*n3.g); float X=min(w.x,105.-w.x), Y=abs(w.y-34.);
   float dentro=step(-1.2,X)*step(Y,35.2); c=mix(fora*gr*(.94+.12*n2.b),c,dentro);
   float g=0.; g=max(g,1.-length(vec2((X-3.)/4.4,Y/5.2))); g=max(g,(1.-length(vec2((X-11.)/1.7,Y/1.9)))*1.1); g=max(g,(1.-length(vec2((w.x-52.5)/3.2,Y/3.2)))*.6); tr=clamp((g*gasto*2.1-n3.g*.55-n1.g*.35)*2.2,0.,.8)*dentro; c=mix(c,terra*(.82+.36*n1.r),tr);

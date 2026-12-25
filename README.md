@@ -45,6 +45,10 @@ Depois abra `http://localhost:8000`. O servidor só precisa do [Node](https://no
 - Negociação frente a frente, em 3D: na compra, no contrato, na renovação, no pré-contrato e na venda você senta à mesa com o diretor do outro clube ou com o empresário e o jogador. Cada empresário tem um jeito e uma paciência. Ele pensa, sorri, fecha a cara, aperta a mão e assina, ou levanta e vai embora. O contrato tem papel no time, luvas, bônus por gol e multa rescisória, e o papel combinado é conferido a cada 10 jogos. O seu contrato com o presidente e as propostas do modo jogador usam a mesma sala. Em Opções dá para negociar só pelos números. Os empresários, diretores e presidentes são personagens inventados.
 - Os rostos em 3D piscam, falam e mostram o que sentem: quem faz o gol sorri e grita, quem leva abaixa a cara, e o elenco reage à conversa no vestiário.
 - Capa de jornal: estreia, goleada, virada, clássico, classificação, título e derrota dura viram a primeira página de um jornal inventado, com manchete, placar, chamadas e a foto do lance em 3D, nas cores do clube. A imagem pode ser salva como página ou em tela de celular, e todas ficam numa coleção. Vale para treinador, para jogador e nas Copas, com cara de jornal antigo até 1966.
+- O estádio do seu clube em 3D, para girar, aproximar e olhar de cima, da rua, da arquibancada ou do campo, de dia ou em noite de jogo.
+- Obras no estádio: ampliar um lado ou todos, cobertura, teto que fecha, telão, camarotes, luzes, fachada, cadeiras e gramado. Você vê como fica antes de pagar. Cada obra leva semanas e mexe na renda, no público, no apoio da torcida ou nas lesões.
+- Estádio novo do zero, com seis tipos, tamanho, nome, cores e ritmo da obra. O clube paga uma entrada e parcelas, e dá para ver a construção inteira acelerada. Guindastes e andaimes aparecem também nas partidas. Na inauguração a casa enche, a torcida faz um mosaico com o nome do estádio e ele sai na capa do jornal.
+- O nome do estádio pode ser vendido por alguns anos a marcas inventadas pelo jogo, e parte da torcida reclama. Os outros clubes do mundo também ampliam os estádios com o passar das temporadas.
 - Pré-temporada: treinar em casa, jogar um torneio no país ou viajar para um no exterior, com cota, prêmio e o cansaço da viagem.
 - Oito torcedores de cada clube comentam resultados, contratações, títulos, lesões e o preço do ingresso.
 - Conversa com o time antes do jogo e no intervalo: acalmar, motivar ou cobrar. O efeito vale só naquela partida e depende do placar, do adversário e do momento do grupo.
@@ -331,6 +335,8 @@ Este repositório só tem código e dados livres. Ficam de fora os escudos dos c
 | `cena.js` | Desenho do estádio: gramado, torcida, bancos, placas e clima |
 | `arenas.js` | Ficha de cada estádio: planta, anéis, cobertura, fachada, cadeiras, bairro, sedes de campo neutro e estádios das Copas |
 | `arena3.js`, `festa3.js` | Estádio em 3D montado pela ficha, com o bairro em volta, e a festa da torcida: mosaico, bandeirão, fumaça, sinalizadores e papel picado |
+| `obras.js`, `obras_telas.js` | Obras e estádio novo: custo, prazo, parcelas, efeito em cada jogo, nome vendido e as telas |
+| `obra3.js`, `maquete3.js` | A construção em 3D, da terra batida à arquibancada pronta, com guindastes e andaimes, e o estádio para girar |
 | `jogar.js` | Câmera, replay, teclado e toque |
 | `filme.js` | Vídeo do gol: junta os quadros e o som num arquivo MP4, com a cartela do fim |
 | `som.js` | Som da partida: torcida, cantos e lances |

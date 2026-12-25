@@ -262,6 +262,33 @@ tc|n|{t} chegou. Página nova no caderno.
 tc|s|Já vi muito técnico passar por aqui. Boa sorte, {t}.
 tc|h|{t}, a corneta fica no setor norte. Não estranhe.
 tc|f|{t}, as crianças já decoraram o seu nome.
+ob|o|Tem trator dentro do estádio! Adoro barulho de obra.
+ob|c|Obra no estádio? E o reforço do ataque, fica para quando?
+ob|n|Medi o canteiro da calçada. Já está no caderno.
+ob|s|Vi esse estádio nascer. Agora vejo crescer de novo.
+ob|h|Fui comprar pipoca e saí com um capacete de obra.
+ob|f|As crianças querem morar em cima do guindaste.
+ob+|o|Ficou lindo demais. Vou chegar três horas antes do jogo.
+ob+|c|Ficou bom, admito. Só não contem para ninguém.
+ob+|n|Obra entregue. Risquei mais um item da lista.
+ob+|s|Mudou bastante. A alma continua a mesma.
+ob+|f|Já escolhemos o nosso lugar novo para a família toda.
+nv|o|Estádio novo! Eu vou estar lá no primeiro dia.
+nv|c|Bonito no desenho. Quero ver ficar pronto.
+nv|n|Fiz as contas dos guindastes. São muitos.
+nv|s|Vou guardar um pedacinho da casa antiga comigo.
+nv|h|Se faltar pedreiro, eu levo a minha pá.
+nv|f|Passamos na frente do terreno todo domingo.
+ina|o|Chorei quando vi o gramado pela primeira vez.
+ina|c|Casa nova, corneta nova.
+ina|n|Primeiro ingresso guardado na pasta de recordes.
+ina|s|A casa antiga fica na memória. Essa aqui agora é nossa.
+ina|h|Já me perdi duas vezes procurando a cadeira.
+ina|f|Três gerações da família na mesma fileira. Que dia.
+nm|c|Venderam o nome do estádio. Para mim continua o mesmo de sempre.
+nm|s|Eu vou chamar pelo nome antigo até o fim.
+nm|h|Quanto será que pagam pelo nome da minha rua?
+nm|o|Se o dinheiro virar time bom, eu aprendo o nome novo.
 i+|c|Com esse preço, vou a um jogo sim e outro não.
 i+|f|Ingresso caro para uma família de cinco. Vamos ver pela janela do vizinho.
 i-|f|Com esse preço vai a família toda. Obrigad{oa}, {t}!

@@ -26,7 +26,7 @@ const DIAS=['domingo','segunda-feira','terça-feira','quarta-feira','quinta-feir
 function fatos(M,r,lado=M.eu){ const g=G(), eu=lado, mh=M.jg.mh, c=C(M.t[eu].c), op=C(M.t[1-eu].c), gp=M.g[eu], gc=M.g[1-eu], pn=M.pen?[M.pen[eu],M.pen[1-eu]]:null, v=Math.sign(pn?pn[0]-pn[1]:gp-gc), gs=(M.gols||[]).slice().sort((a,b)=>a[1]-b[1]), k=mh||M.jg.k==null?null:g.cups.find(z=>z.id===M.jg.k)||null, lg=mh||k||x.naCopa()?null:g.L[meu().l];
   let a=0,b=0,pior=0,dec=null; for (const q of gs){ const antes=a-b; q[0]===eu?a++:b++; pior=Math.min(pior,a-b); if (v>0&&q[0]===eu&&antes<=0&&a-b>0) dec=q; } const meus=gs.filter(q=>q[0]===eu&&P(q[2])&&M.t[eu].xi.concat(M.t[eu].sai||[],M.t[eu].ex||[]).includes(q[2])), conta=new Map(); for (const q of meus) conta.set(q[2],(conta.get(q[2])||0)+1);
   const mais=[...conta].sort((p,q)=>q[1]-p[1]||(P(q[0]).o-P(p[0]).o))[0]||null, eleJ=g.jg&&M.jog&&conta.get(g.jg.p)?g.jg.p:null;
-  const f={M,r,g,c,op,eu,gp,gc,pn,v,gs,meus,conta,mais,dec:dec&&conta.has(dec[2])?dec:null,pior,dif:gp-gc,k,lg,casa:eu===0&&!M.jg.neutro,neutro:!!M.jg.neutro,mata:!!M.jg.mata&&!(x.naCopa()&&!v),passa:x.naCopa()?v>0:!!M.passa,final:M.dec===2,comp:k?.n||M.jg.comp||lg?.n||'',fase:M.jg.fase||'',cla:M.cla||'',forca:(op.rep||50)-(c.rep||50),ele:eleJ};
+  const f={M,r,g,c,op,eu,gp,gc,pn,v,gs,meus,conta,mais,dec:dec&&conta.has(dec[2])?dec:null,pior,dif:gp-gc,k,lg,casa:eu===0&&!M.jg.neutro,neutro:!!M.jg.neutro,mata:!!M.jg.mata&&!(x.naCopa()&&!v),passa:x.naCopa()?v>0:!!M.passa,inaug:!!M.inaug&&eu===0,final:M.dec===2,comp:k?.n||M.jg.comp||lg?.n||'',fase:M.jg.fase||'',cla:M.cla||'',forca:(op.rep||50)-(c.rep||50),ele:eleJ};
   // quem vai na foto: o seu jogador, quem fez três, quem decidiu ou quem fez mais
   f.heroi=eleJ??(mais&&mais[1]>=3?mais[0]:f.dec?f.dec[2]:mais?.[0]??null); f.nh=f.heroi!=null?conta.get(f.heroi)||0:0; f.mh=f.heroi!=null?meus.filter(q=>q[2]===f.heroi).at(-1)?.[1]:null; if (lg){ const t=x.tabela(lg); f.tab=t; f.pos=t.findIndex(z=>z.i===c.i)+1; f.pts=c.t?.[0]||0; f.rest=resta(lg); } return f; }
 // quantas rodadas a liga ainda tem, e se a colocação já não muda mais
@@ -51,11 +51,13 @@ function avalia(f){ const {M,v,dif,g}=f, z=g.jo.z, l=[], poe=(t,p)=>l.push([t,p]
   if (v>0&&f.forca>=12) poe('zeb',58+Math.min(8,f.forca/3|0));
   const inv=g.an?.inv||0, vit=g.an?.vit||0; if (v>=0&&inv>=10&&inv%5===0) poe('inv',56+Math.min(8,inv/5)); if (v>0&&vit>=6&&vit%2===0) poe('ser',55+vit/2);
   if (!g.jg&&v>0&&g.eu?.j===1&&!x.naCopa()) poe('est',60);
+  if (f.inaug) poe('cas',95);
   return l.sort((a,b)=>b[1]-a[1])[0]||null; }
 
 // ---------- a manchete ----------
 const lugar=f=>/semi/i.test(f)?'na final':/quartas/i.test(f)?'na semifinal':/oitavas/i.test(f)?'nas quartas de final':'na próxima fase', ordinal=['','','bi','tri','tetra','penta','hexa','hepta','octa'];
 const MANCHETES={
+  cas:()=>['Casa nova','Portas abertas','Enfim em casa'],
   deu:f=>[`Deu ${curto(f.c)}`,f.heroi!=null&&`${f.M.cl?.noite?'Noite':'Tarde'} de ${chama(P(f.heroi).n)}`,'Valeu cada minuto'], nao:()=>['Não deu','Dia difícil','Faltou pouco'], igual:()=>['Tudo igual','Ninguém cedeu','Até o fim'],
   tit:f=>[f.seg>=2&&ordinal[f.seg]&&`${maius(ordinal[f.seg]+campeao(f.c))}!`,`É ${campeao(f.c)}!`,f.dono&&`${genero(f.c,'Dono','Dona','Donos','Donas')} ${f.dono}`,`A taça é ${art(f.c,'do')}`,'Para a história','Grito solto',`${curto(f.c)} no topo`,'A festa não tem hora'],
   vic:f=>[f.pn&&'Cruel','Faltou um passo','Tão perto','A taça escapou','O sonho parou na final','Doeu'],
@@ -84,7 +86,7 @@ function linha(t,f){ const {c,op,gp,gc,pn,v,M}=f, O=Art(c,'o'), o=art(op,'o'), p
     case 'vic': return junta(`${vb('fica','ficam')} com o vice ${comp(f.comp,'do')}${soma}.`); case 'ace': return junta(`${vb('garante','garantem')} o acesso${f.cima?`: no ano que vem ${vb('joga','jogam')} ${comp(f.cima,'o')}`:''}.`); case 'que': return junta(`${vb('está','estão')} ${genero(c,'rebaixado','rebaixada','rebaixados','rebaixadas')}. No ano que vem, a volta por cima começa ${f.baixo?comp(f.baixo,'no'):'uma divisão abaixo'}.`);
     case 'pev': case 'pas': return junta(`${vb('está','estão')} ${lugar(f.fase)} ${comp(f.comp,'do')}${soma}.`); case 'ped': case 'eli': return junta(`${vb('está','estão')} fora ${lugar(f.fase)==='na final'?'da final ':''}${comp(f.comp,'do')}${soma}.`);
     case 'lid': return junta(`${vb('assume','assumem')} a ponta ${comp(f.comp,'do')} com ${plural(f.pts,'ponto','pontos')}.`); case 'inv': return junta(`${vb('chega','chegam')} a ${f.g.an.inv} jogos sem perder na temporada.`); case 'ser': return junta(`${vb('chega','chegam')} a ${num(f.g.an.vit)} vitórias seguidas.`);
-    case 'est': return `Na estreia de ${f.g.eu.n}, ${base[0].toLowerCase()+base.slice(1)}${com}.`; case 'pri': return `${base}. ${N}, de ${idade(P(f.heroi))} anos, faz o primeiro gol como profissional.`; }
+    case 'cas': return `${x.estadio(c)} abre com ${(M.pub||0).toLocaleString('pt-BR')} pessoas. ${base}${com}.`; case 'est': return `Na estreia de ${f.g.eu.n}, ${base[0].toLowerCase()+base.slice(1)}${com}.`; case 'pri': return `${base}. ${N}, de ${idade(P(f.heroi))} anos, faz o primeiro gol como profissional.`; }
   const onde=f.cla&&(t==='clv'||t==='cld')&&!/^(el|le|il|der|the|la) /i.test(f.cla)?` no ${f.cla==='Clássico'?'clássico':f.cla}`:''; return f.lg?`${base}${onde}${com}. ${maius(vb('está','estão'))} em ${f.pos}º lugar, com ${plural(f.pts,'ponto','pontos')}.`:`${base}${onde}${com}, ${comp(f.comp,'pelo')}.`; }
 
 // ---------- as chamadas ----------
@@ -100,7 +102,7 @@ function chamadas(f){ const l=[], {c,g,M,r}=f, cu=curto; const fer=(M.les||[]).m
 
 // ---------- a capa ----------
 const DONO={lib:'da América',ucl:'da Europa',afc:'da Ásia',caf:'da África',inter:'do mundo',mun:'do mundo'};
-const FOTO={tit:'taca',vic:'triste',ace:'grupo',que:'triste',pev:'luva',ped:'triste',pas:'grupo',eli:'triste',cld:'triste',god:'triste',gov:'grupo',est:'tec',inv:'grupo',ser:'grupo',lid:'gol',nao:'triste',igual:'grupo'};
+const FOTO={tit:'taca',vic:'triste',ace:'grupo',que:'triste',pev:'luva',ped:'triste',pas:'grupo',eli:'triste',cld:'triste',god:'triste',gov:'grupo',est:'tec',inv:'grupo',ser:'grupo',lid:'gol',nao:'triste',igual:'grupo',cas:'casa'};
 const garante=()=>{ const g=G(), j=g.jo||(g.jo={n:9,z:{a:g.ano},l:[]}); if (j.z.a!==g.ano) j.z={a:g.ano}; return j; };
 // depois de cada jogo seu, com o dia já passado. Devolve a capa, ou nada
 function aposJogo(M,r){ if (!M||M.jg.k==='pre'||M.jg.am||!r) return null; const j=garante(); j.n++; const f=fatos(M,r), q=avalia(f); if (!q) return null; const [t,p]=q; if (p<56||!x.naCopa()&&(j.n<=1&&p<80||j.n<=3&&p<68||j.n<=6&&p<62)) return null;
@@ -119,7 +121,7 @@ function momento(M,o){ garante(); const l=o.lado, f=fatos(M,null,l), w=o.seu===l
 // o que fica guardado de quem está na foto, para a capa poder ser refeita anos depois
 const quem=p=>({i:p.i,n:p.n,p:[...p.p],nr:p.nr??p.by??null,na:p.na??0});
 function diaSeguinte(){ const d=x.data(); return [d.getUTCFullYear(),d.getUTCMonth()+1,d.getUTCDate(),d.getUTCDay()]; }
-const lista=()=>G()?.jo?.l||[], NOMES={tit:'Título',vic:'Final perdida',ace:'Acesso',que:'Rebaixamento',pev:'Pênaltis',ped:'Pênaltis',pas:'Classificação',eli:'Eliminação',clv:'Clássico',cld:'Clássico',gov:'Goleada',god:'Goleada sofrida',vir:'Virada',fim:'Gol no fim',tri:'Dono do jogo',zeb:'Surpresa',lid:'Liderança',inv:'Invencibilidade',ser:'Sequência',est:'Estreia',pri:'Primeiro gol',deu:'Vitória',nao:'Derrota',igual:'Empate'};
+const lista=()=>G()?.jo?.l||[], NOMES={tit:'Título',vic:'Final perdida',ace:'Acesso',que:'Rebaixamento',pev:'Pênaltis',ped:'Pênaltis',pas:'Classificação',eli:'Eliminação',clv:'Clássico',cld:'Clássico',gov:'Goleada',god:'Goleada sofrida',vir:'Virada',fim:'Gol no fim',tri:'Dono do jogo',zeb:'Surpresa',lid:'Liderança',inv:'Invencibilidade',ser:'Sequência',est:'Estreia',cas:'Casa nova',pri:'Primeiro gol',deu:'Vitória',nao:'Derrota',igual:'Empate'};
 return {aposJogo,momento,lista,JORNAIS,NOMES,MAX,lingua,chama,comp,_:{fatos,avalia,garantido,MANCHETES,linha,chamadas}};
 };
 if (typeof module!=='undefined') module.exports=JORNAL;

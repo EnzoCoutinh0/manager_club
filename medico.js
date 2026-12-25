@@ -21,7 +21,7 @@ const dias=(p,le=p.le)=>le*7-(G().dia||0), prazo=d=>d<14?`${d} dia${d===1?'':'s'
 
 // ---------- risco ----------
 // 1 é o risco normal de um titular descansado. Conta energia, idade, volta recente, lesões seguidas e o trabalho do departamento
-function risco(p,en=p.en??100){ const g=G(), a=idade(p)-(p.p[0]===0?4:0); let v=en>=85?.85:en>=70?1:en>=55?1.5:2.3; if (a>=30) v*=1+(a-29)*.07; if (p.rl&&semAbs()<p.rl[0]) v*=p.rl[1]; v*=1+Math.min(.6,(g.med?.n?.[p.i]||0)*.2); return v*x.PR.protege()*(1-(nivel()-2)*.08)*(1-x.dom('fisico')*.06)*(p.p[0]===0?.55:1); }
+function risco(p,en=p.en??100){ const g=G(), a=idade(p)-(p.p[0]===0?4:0); let v=en>=85?.85:en>=70?1:en>=55?1.5:2.3; if (a>=30) v*=1+(a-29)*.07; if (p.rl&&semAbs()<p.rl[0]) v*=p.rl[1]; v*=1+Math.min(.6,(g.med?.n?.[p.i]||0)*.2); return v*(x.gramado?.()||1)*x.PR.protege()*(1-(nivel()-2)*.08)*(1-x.dom('fisico')*.06)*(p.p[0]===0?.55:1); }
 const faixa=v=>v<1.2?0:v<2?1:2;
 // chance, em porcento, de sair machucado de uma partida inteira
 const chance=p=>Math.max(1,Math.round(1.15*risco(p)));
